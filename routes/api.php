@@ -17,6 +17,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/{session}/status', [SimulationController::class, 'status'])->whereNumber('session');
         Route::post('/{session}/chat', [SimulationController::class, 'chat'])->whereNumber('session');
         Route::post('/{session}/order', [SimulationController::class, 'order'])->whereNumber('session');
+        Route::post('/{session}/logbook', [SimulationController::class, 'logbook'])->whereNumber('session');
     });
 });
 

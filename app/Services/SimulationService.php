@@ -203,6 +203,110 @@ class SimulationService
         });
     }
 
+
+    public function logbook(int $userId, int $id, string $requestId, array $answers): array
+    {
+        // Normalize the payload before hashing/storing; keep stable key order for
+        // idempotent retries. Never trust client-supplied case facts or scores.
+        $fields = ['customer_name', 'phone_number', 'order_code', 'complaint', 'inquiry_result',
+            'alternative_1', 'alternative_2', 'comparison'];
+        $input = [];
+        foreach ($fields as $field) {
+            $input[$field] = trim((string) ($answers[$field] ?? ''));
+        }
+        $input['selected_alternative'] = (int) $answers['selected_alternative'];
+        $input['follow_up_completed'] = (bool) $answers['follow_up_completed'];
+        $encoded = json_encode($input, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+
+        return DB::transaction(function () use ($userId, $id, $requestId, $input, $encoded) {
+            $session = SimulationSession::where('user_id', $userId)->lockForUpdate()->findOrFail($id);
+            abort_unless($session->status === 'passed' && $session->stars === 3
+                && $session->current_step === 8 && $session->order_found, 409, 'Selesaikan Stage 1 terlebih dahulu.');
+            $existing = $session->messages()->where('request_id', $requestId)->first();
+            if ($existing) {
+                abort_unless($existing->kind === 'logbook' && $existing->input === $encoded, 409, 'Request ID telah digunakan.');
+                return $existing->result;
+            }
+
+            // Use the actual successful lookup snapshot from this session.
+            $lookup = $session->messages()->where('kind', 'order')->orderByDesc('id')->get()
+                ->first(fn ($turn) => ($turn->result['evaluation'] ?? '') === 'passed'
+                    && is_array($turn->result['state']['order_details'] ?? null));
+            abort_unless($lookup, 409, 'Riwayat pemeriksaan pesanan tidak tersedia.');
+            $case = $lookup->result['state']['order_details'];
+            foreach (['customer_name', 'phone_number', 'order_code', 'complaint', 'shipping_status', 'cause'] as $key) {
+                abort_unless(is_string($case[$key] ?? null), 409, 'Data kasus sesi tidak lengkap.');
+            }
+            $normal = fn (string $v) => mb_strtolower(trim(preg_replace('/\s+/u', ' ', $v) ?? ''));
+            $phone = fn (string $v) => preg_replace('/[\s().-]+/u', '', $v);
+            $notes = [
+                'name' => $normal($input['customer_name']) === $normal($case['customer_name']),
+                'phone' => $phone($input['phone_number']) === $phone($case['phone_number']),
+                'code' => $normal($input['order_code']) === $normal($case['order_code']),
+                'status' => !$input['follow_up_completed'],
+            ];
+            $ai = array_fill_keys(['complaint_ok', 'inquiry_ok', 'alternative_1_ok', 'alternative_2_ok', 'distinct', 'comparison_ok'], false);
+            // Do not call AI until the objective fields and both notes are present.
+            if (!in_array(false, $notes, true) && $input['complaint'] !== '' && $input['inquiry_result'] !== '') {
+                $history = $session->messages()->where('kind', 'chat')->orderBy('id')->get()
+                    ->filter(fn ($turn) => ($turn->result['evaluation'] ?? '') === 'passed')
+                    ->take(8)->map(fn ($turn) => [
+                        'siswa' => mb_substr($turn->input, 0, 220),
+                        'pelanggan' => mb_substr((string) ($turn->result['customer_reply'] ?? ''), 0, 220),
+                    ])->values()->all();
+                try {
+                    $ai = $this->ollama->evaluateLogbook($case, $history, array_intersect_key($input,
+                        array_flip(['complaint', 'inquiry_result', 'alternative_1', 'alternative_2', 'comparison'])));
+                } catch (Throwable $e) {
+                    throw new HttpException(503, 'AI penilaian belum tersedia. Silakan coba lagi.');
+                }
+            }
+            $notes['complaint'] = $input['complaint'] !== '' && $ai['complaint_ok'];
+            $notes['result'] = $input['inquiry_result'] !== '' && $ai['inquiry_ok'];
+            $notesValid = !in_array(false, $notes, true);
+            $a = $input['alternative_1'] !== '' && $ai['alternative_1_ok'];
+            $b = $input['alternative_2'] !== '' && $ai['alternative_2_ok'];
+            $distinct = $a && $b && $ai['distinct']
+                && $normal($input['alternative_1']) !== $normal($input['alternative_2']);
+            $comparison = $distinct && $input['comparison'] !== '' && $ai['comparison_ok'];
+            $choice = ($input['selected_alternative'] === 1 && $a)
+                || ($input['selected_alternative'] === 2 && $b);
+            $stars = !$notesValid ? 0 : (($a || $b) ? 1 : 0) + (int) $distinct + (int) ($comparison && $choice);
+            $feedback = [];
+            if (!$notesValid) {
+                if (!$notes['name'] || !$notes['phone'] || !$notes['code']) {
+                    $feedback[] = 'Periksa kembali identitas penelpon dan kode pesanan.';
+                }
+                if (!$notes['status']) {
+                    $feedback[] = 'Periksa kembali status penyelesaian keluhan.';
+                }
+                if (!$notes['complaint'] || !$notes['result']) {
+                    $feedback[] = 'Periksa ringkasan keluhan dan hasil pemeriksaan sesuai percakapan.';
+                }
+            } else {
+                if (!$a || !$b) $feedback[] = 'Susun dua tindakan penanganan yang konkret dan realistis sesuai kasus.';
+                elseif (!$distinct) $feedback[] = 'Gunakan dua alternatif yang berbeda secara substansial.';
+                if (!$comparison) $feedback[] = 'Bandingkan manfaat dan keterbatasan masing-masing alternatif.';
+                if (!$choice) $feedback[] = 'Pilih alternatif yang valid sebagai tindak lanjut.';
+                if ($stars === 3) $feedback[] = 'Catatan akurat, dua alternatif realistis dan perbandingan tepat. Silakan lanjut ke Stage 3.';
+            }
+            $result = [
+                'session_id' => $session->id, 'notes_valid' => $notesValid,
+                'notes' => $notes, 'stars' => $stars,
+                'criteria' => ['alternative_1' => $a, 'alternative_2' => $b, 'distinct' => $distinct,
+                    'comparison' => $comparison, 'choice' => $choice],
+                'feedback' => implode("\n", $feedback),
+                'can_open_stage_3' => $stars === 3,
+                'selected_follow_up' => $choice ? $input['alternative_'.$input['selected_alternative']] : '',
+                'assessment_mode' => 'ollama_contextual',
+            ];
+            $session->messages()->create([
+                'request_id' => $requestId, 'kind' => 'logbook', 'input' => $encoded, 'result' => $result,
+            ]);
+            return $result;
+        });
+    }
+
     private function mutate(int $userId, int $id, string $requestId, string $kind, string $input, callable $action): array
     {
         // Serialize mutations per session. A duplicate request returns its original

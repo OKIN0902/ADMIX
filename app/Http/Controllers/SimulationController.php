@@ -43,4 +43,27 @@ class SimulationController extends Controller
             (int) $request->user()->id, $session, $data['request_id'], $data['code']
         ));
     }
+
+    public function logbook(Request $request, int $session): JsonResponse
+    {
+        $data = $request->validate([
+            'request_id' => ['required', 'uuid'],
+            'customer_name' => ['present', 'nullable', 'string', 'max:100'],
+            'phone_number' => ['present', 'nullable', 'string', 'max:100'],
+            'order_code' => ['present', 'nullable', 'string', 'max:64'],
+            'complaint' => ['present', 'nullable', 'string', 'max:600'],
+            'inquiry_result' => ['present', 'nullable', 'string', 'max:600'],
+            'alternative_1' => ['present', 'nullable', 'string', 'max:600'],
+            'alternative_2' => ['present', 'nullable', 'string', 'max:600'],
+            'comparison' => ['present', 'nullable', 'string', 'max:1000'],
+            'selected_alternative' => ['required', 'integer', 'in:0,1,2'],
+            'follow_up_completed' => ['required', 'boolean'],
+        ]);
+        $requestId = $data['request_id'];
+        unset($data['request_id']);
+
+        return response()->json($this->simulation->logbook(
+            (int) $request->user()->id, $session, $requestId, $data
+        ));
+    }
 }
