@@ -36,7 +36,7 @@ class SimulationService
         ['Meminta nomor telepon', 'Meminta nomor telepon atau nomor kontak yang dapat dihubungi secara sopan. Konfirmasi seperti baik Pak atau tawaran bantuan tanpa meminta kontak adalah incomplete, bukan failed.',
             ['Nomor telepon saya 0812-0000-1234.', 'Bisa hubungi saya di 0812-0000-1234.'],
             'Silakan tanyakan nomor kontak pelanggan.'],
-        ['Meminta kode pesanan', 'Meminta kode atau nomor pesanan agar dapat diperiksa.',
+        ['Meminta kode pesanan', 'Meminta identitas transaksi secara jelas, misalnya nomor pesanan, kode order, nomor pemesanan, nomor transaksi, atau referensi pembelian. Jangan samakan nomor telepon dengan nomor pesanan. Permintaan nomor pelanggan kembali setelah nomor telepon diberikan adalah incomplete. Nomor tanpa referen transaksi yang jelas juga incomplete. Contoh: Maaf apakah boleh mengetahui nomor Bapak kembali? => incomplete, variant 1 (ulang nomor telepon). Bisa ulangi nomor HP Bapak? => incomplete, variant 1. Boleh tahu nomornya? => incomplete, variant 0 (klarifikasi). Boleh minta nomor pemesanan agar dapat kami cek? => passed. Untuk incomplete, variant 1 hanya jika siswa meminta ulang atau mengonfirmasi kontak telepon; variant 0 jika ambigu atau belum meminta identitas transaksi.',
             ['Kode pesanan saya ADM-260914. Tolong diperiksa, ya.', 'Nomor pesanan saya ADM-260914.'],
             'Silakan tanyakan kode pesanan.'],
         ['Menjelaskan status pesanan', 'Menjelaskan secara benar bahwa pesanan tertahan pada proses sortir atau penyortiran di Surabaya. Kedua fakta harus disampaikan. Paket belum diterima.',
@@ -121,6 +121,13 @@ class SimulationService
                 $label = 'incomplete';
             }
 
+            // A standalone request to repeat the already-disclosed phone number
+            // must never disclose the next fact or consume a mistake.
+            if ($step === 3 && $this->isStandaloneContactRepeat($message)) {
+                $label = 'incomplete';
+                $variant = 1;
+            }
+
             if ($label === 'passed') {
                 $session->current_step++;
                 $reply = $rule[2][$variant];
@@ -128,6 +135,11 @@ class SimulationService
             } elseif ($label === 'incomplete') {
                 $reply = ['Baik, apakah ada informasi lain yang Anda perlukan?', 'Saya masih membutuhkan bantuan untuk pesanan saya.'][$variant];
                 $feedback = $rule[3];
+                if ($step === 3) {
+                    $reply = $variant === 1
+                        ? 'Tentu, nomor telepon saya '.self::ORDER['phone_number'].'.'
+                        : 'Nomor yang Anda maksud nomor telepon saya atau nomor pesanan?';
+                }
             } else {
                 $session->mistakes = min(3, $session->mistakes + 1);
                 $reply = ['Mohon fokus pada keluhan pesanan saya.', 'Saya berharap Anda dapat membantu menyelesaikan masalah pesanan saya.'][$variant];
@@ -138,6 +150,20 @@ class SimulationService
 
             return ['evaluation' => $label, 'customer_reply' => $reply, 'feedback' => $feedback];
         });
+    }
+
+    private function isStandaloneContactRepeat(string $message): bool
+    {
+        $normalized = trim(preg_replace('/[\s,.!?]+/u', ' ', mb_strtolower($message)) ?? '');
+        // Full-message patterns only. Never accept a substring of an unrelated,
+        // abusive or instruction-manipulating message as a harmless repetition.
+        return preg_match(
+            '/^(?:(?:maaf|mohon maaf|permisi) )?(?:apakah )?(?:boleh|bisa|dapat)(?: saya| kami)? (?:mengetahui|tahu|minta|meminta|konfirmasi|mengonfirmasi) (?:nomor|nomor telepon|nomor hp|nomor kontak|nomor ponsel) (?:bapak|pak|anda|ibu|bu) (?:kembali|lagi)(?: ya)?$/u',
+            $normalized
+        ) === 1 || preg_match(
+            '/^(?:(?:maaf|mohon maaf|permisi) )?(?:apakah )?(?:boleh|bisa|dapat)(?: saya| kami)? (?:ulangi|mengulang|mengulangi|sebutkan kembali|menyebutkan kembali) (?:nomor telepon|nomor hp|nomor kontak|nomor ponsel|nomor) (?:bapak|pak|anda|ibu|bu)(?: kembali| lagi)?(?: ya)?$/u',
+            $normalized
+        ) === 1;
     }
 
     private function isGenericAcknowledgment(string $message): bool
