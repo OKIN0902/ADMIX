@@ -1,0 +1,212 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\SimulationSession;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+use Throwable;
+
+class SimulationService
+{
+    public const INITIAL_MESSAGE = 'Selamat pagi. Saya ingin mengeluhkan pesanan yang sudah terlambat tiga hari. Barang saya belum juga diterima.';
+
+    private const ORDER = [
+        'customer_name' => 'Budi Santoso',
+        'phone_number' => '0812-0000-1234',
+        'order_code' => 'ADM-260914',
+        'product' => 'Printer Canon PIXMA',
+        'order_date' => '14 September 2026',
+        'delivery_estimate' => '20 September 2026',
+        'simulation_date' => '23 September 2026',
+        'shipping_status' => 'Tertahan pada proses sortir di Surabaya',
+        'cause' => 'Kendala penyortiran barang',
+        'complaint' => 'Paket terlambat tiga hari dan belum diterima',
+        'follow_up' => 'Pemeriksaan dan koordinasi dengan bagian logistik',
+    ];
+
+    private const STEPS = [
+        ['Membuka komunikasi', 'Menyapa pelanggan dan menunjukkan kesiapan membantu keluhannya dengan sopan. Tidak wajib memakai kata tertentu.',
+            ['Saya ingin menyampaikan keluhan. Pesanan saya belum juga datang.', 'Bisa bantu saya? Pesanan saya belum diterima.'],
+            'Silakan sapa pelanggan dan tawarkan bantuan.'],
+        ['Meminta identitas pelanggan', 'Menanyakan nama atau identitas pelanggan secara sopan.',
+            ['Nama saya Budi Santoso.', 'Saya Budi Santoso.'],
+            'Silakan tanyakan identitas pelanggan.'],
+        ['Meminta nomor telepon', 'Meminta nomor telepon atau nomor kontak yang dapat dihubungi secara sopan.',
+            ['Nomor telepon saya 0812-0000-1234.', 'Bisa hubungi saya di 0812-0000-1234.'],
+            'Silakan tanyakan nomor kontak pelanggan.'],
+        ['Meminta kode pesanan', 'Meminta kode atau nomor pesanan agar dapat diperiksa.',
+            ['Kode pesanan saya ADM-260914. Tolong diperiksa, ya.', 'Nomor pesanan saya ADM-260914.'],
+            'Silakan tanyakan kode pesanan.'],
+        ['Menjelaskan status pesanan', 'Menjelaskan secara benar bahwa pesanan tertahan pada proses sortir atau penyortiran di Surabaya. Kedua fakta harus disampaikan. Paket belum diterima.',
+            ['Oh begitu. Tetapi mengapa paket saya sampai terlambat?', 'Baik, saya mengerti. Mengapa ada keterlambatan?'],
+            'Gunakan informasi status pengiriman yang telah diperiksa.'],
+        ['Memberikan empati', 'Menyampaikan permintaan maaf atau empati yang jelas atas keterlambatan atau ketidaknyamanan pelanggan, tanpa menyalahkan pelanggan.',
+            ['Baik. Lalu apa solusi yang akan dilakukan perusahaan?', 'Terima kasih. Apa tindak lanjutnya?'],
+            'Tunjukkan empati atas kendala pelanggan.'],
+        ['Menyampaikan tindak lanjut', 'Menawarkan pemeriksaan atau koordinasi dengan logistik, kurir, atau bagian pengiriman. Jangan menjanjikan waktu tiba atau kompensasi yang tidak diketahui.',
+            ['Baik. Bagaimana saya mengetahui perkembangan penanganannya?', 'Lalu bagaimana saya mendapatkan kabar selanjutnya?'],
+            'Sampaikan tindak lanjut yang realistis dengan pihak pengiriman.'],
+        ['Menutup komunikasi', 'Menjelaskan bahwa pelanggan akan diberi kabar perkembangan dan menutup komunikasi secara sopan.',
+            ['Baik, terima kasih atas bantuan dan informasinya.', 'Terima kasih, saya menunggu kabar selanjutnya.'],
+            'Jelaskan cara tindak lanjut informasi dan tutup percakapan dengan sopan.'],
+    ];
+
+    public function __construct(private OllamaService $ollama) {}
+
+    public function start(int $userId): array
+    {
+        $session = SimulationSession::create([
+            'user_id' => $userId, 'current_step' => 0, 'mistakes' => 0,
+            'order_found' => false, 'status' => 'active', 'stars' => 0,
+        ]);
+
+        return ['state' => $this->state($session), 'customer_reply' => self::INITIAL_MESSAGE];
+    }
+
+    public function status(int $userId, int $id): array
+    {
+        $session = SimulationSession::where('user_id', $userId)->findOrFail($id);
+
+        $history = $session->messages()->where('kind', 'chat')->orderBy('id')->get()
+            ->map(fn ($turn) => [
+                'message' => $turn->input,
+                'customer_reply' => $turn->result['customer_reply'] ?? '',
+                'evaluation' => $turn->result['evaluation'] ?? null,
+                'feedback' => $turn->result['feedback'] ?? '',
+            ])->all();
+
+        return ['state' => $this->state($session), 'initial_message' => self::INITIAL_MESSAGE, 'history' => $history];
+    }
+
+    public function chat(int $userId, int $id, string $requestId, string $message): array
+    {
+        $message = trim($message);
+        if ($message === '') {
+            throw ValidationException::withMessages(['message' => 'Pesan tidak boleh kosong.']);
+        }
+
+        return $this->mutate($userId, $id, $requestId, 'chat', $message, function (SimulationSession $session) use ($message) {
+            $step = $session->current_step;
+            if ($step === 4 && !$session->order_found) {
+                return [
+                    'evaluation' => 'incomplete',
+                    'customer_reply' => 'Tolong periksa pesanan saya terlebih dahulu.',
+                    'feedback' => 'Gunakan Cek Informasi Pesanan sebelum menjelaskan status.',
+                ];
+            }
+
+            $rule = self::STEPS[$step];
+            $history = $session->messages()->where('kind', 'chat')->latest('id')->limit(4)->get()->reverse()
+                ->map(fn ($turn) => [
+                    'siswa' => $turn->input, 'pelanggan' => $turn->result['customer_reply'] ?? '',
+                ])->values()->all();
+
+            try {
+                $evaluation = $this->ollama->evaluate($rule[1], $message, $history);
+            } catch (Throwable $e) {
+                // Do not save a message, advance progress or count an AI failure.
+                // Do not send exception details or student messages to the client.
+                throw new HttpException(503, 'AI belum tersedia. Silakan kirim ulang pesan.');
+            }
+
+            $label = $evaluation['evaluation'];
+            $variant = $evaluation['variant'];
+
+            if ($label === 'passed') {
+                $session->current_step++;
+                $reply = $rule[2][$variant];
+                $feedback = 'Kompetensi terpenuhi: '.$rule[0].'.';
+            } elseif ($label === 'incomplete') {
+                $reply = ['Baik, apakah ada informasi lain yang Anda perlukan?', 'Saya masih membutuhkan bantuan untuk pesanan saya.'][$variant];
+                $feedback = $rule[3];
+            } else {
+                $session->mistakes = min(3, $session->mistakes + 1);
+                $reply = ['Mohon fokus pada keluhan pesanan saya.', 'Saya berharap Anda dapat membantu menyelesaikan masalah pesanan saya.'][$variant];
+                $feedback = 'Jawaban belum sesuai konteks atau standar komunikasi. '.$rule[3];
+            }
+
+            $this->finishIfNeeded($session);
+
+            return ['evaluation' => $label, 'customer_reply' => $reply, 'feedback' => $feedback];
+        });
+    }
+
+    public function order(int $userId, int $id, string $requestId, string $code): array
+    {
+        $code = strtoupper(trim($code));
+        if ($code === '') {
+            throw ValidationException::withMessages(['code' => 'Kode pesanan tidak boleh kosong.']);
+        }
+
+        return $this->mutate($userId, $id, $requestId, 'order', $code, function (SimulationSession $session) use ($code) {
+            if ($session->current_step < 4) {
+                return ['evaluation' => 'incomplete', 'feedback' => 'Tanyakan kode pesanan kepada pelanggan dahulu.'];
+            }
+            if ($code !== self::ORDER['order_code']) {
+                $session->mistakes = min(3, $session->mistakes + 1);
+                $this->finishIfNeeded($session);
+                return ['evaluation' => 'failed', 'feedback' => 'Kode pesanan tidak ditemukan.'];
+            }
+
+            $session->order_found = true;
+            $this->finishIfNeeded($session);
+            return ['evaluation' => 'passed', 'feedback' => 'Pesanan ditemukan.'];
+        });
+    }
+
+    private function mutate(int $userId, int $id, string $requestId, string $kind, string $input, callable $action): array
+    {
+        // Serialize mutations per session. A duplicate request returns its original
+        // result; the client should retry with the same UUID after network failure.
+        return DB::transaction(function () use ($userId, $id, $requestId, $kind, $input, $action) {
+            $session = SimulationSession::where('user_id', $userId)->lockForUpdate()->findOrFail($id);
+            $existing = $session->messages()->where('request_id', $requestId)->first();
+            if ($existing) {
+                abort_unless($existing->kind === $kind && $existing->input === $input, 409, 'Request ID telah digunakan.');
+                return $existing->result;
+            }
+            abort_unless($session->status === 'active', 409, 'Simulasi sudah berakhir.');
+
+            $result = $action($session);
+            $session->save();
+            $result['state'] = $this->state($session);
+            $session->messages()->create([
+                'request_id' => $requestId, 'kind' => $kind, 'input' => $input, 'result' => $result,
+            ]);
+
+            return $result;
+        });
+    }
+
+    private function finishIfNeeded(SimulationSession $session): void
+    {
+        $session->stars = (int) ($session->current_step >= 4)
+            + (int) ($session->order_found && $session->current_step >= 5)
+            + (int) ($session->current_step >= 8 && $session->mistakes < 3);
+
+        if ($session->mistakes >= 3) {
+            $session->status = 'failed';
+        } elseif ($session->current_step >= 8 && $session->stars === 3) {
+            $session->status = 'passed';
+        }
+    }
+
+    private function state(SimulationSession $session): array
+    {
+        return [
+            'session_id' => $session->id,
+            'current_step' => $session->current_step,
+            'total_steps' => 8,
+            'progress' => min(5, intdiv($session->current_step, 2) + 1),
+            'mistakes' => $session->mistakes,
+            'max_mistakes' => 3,
+            'order_found' => $session->order_found,
+            'order_details' => $session->order_found ? self::ORDER : null,
+            'status' => $session->status,
+            'stars' => $session->stars,
+            'can_open_stage_2' => $session->status === 'passed' && $session->stars === 3,
+        ];
+    }
+}
