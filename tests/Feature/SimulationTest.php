@@ -1,0 +1,129 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\SimulationSession;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
+
+class SimulationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function startSession(): int
+    {
+        Sanctum::actingAs(User::factory()->create());
+        return $this->postJson('/api/simulation/start')->assertCreated()
+            ->assertJsonPath('state.progress', 1)
+            ->assertJsonPath('state.mistakes', 0)
+            ->json('state.session_id');
+    }
+
+    private function fakeEvaluation(string $label): void
+    {
+        Http::fake(['*/api/chat' => Http::response([
+            'done' => true, 'done_reason' => 'stop',
+            'message' => ['content' => json_encode(['evaluation' => $label, 'variant' => 0])],
+        ])]);
+    }
+
+    private function sendChat(int $id, string $message = 'Pesan uji', ?string $requestId = null)
+    {
+        return $this->postJson("/api/simulation/$id/chat", [
+            'message' => $message, 'request_id' => $requestId ?? (string) Str::uuid(),
+        ]);
+    }
+
+    public function test_authentication_and_ownership(): void
+    {
+        $this->postJson('/api/simulation/start')->assertUnauthorized();
+        $id = $this->startSession();
+        Sanctum::actingAs(User::factory()->create());
+        $this->getJson("/api/simulation/$id/status")->assertNotFound();
+        $this->sendChat($id)->assertNotFound();
+    }
+
+    public function test_full_stage_requires_order_and_eight_passes(): void
+    {
+        $this->fakeEvaluation('passed');
+        $id = $this->startSession();
+        for ($i = 1; $i <= 4; $i++) {
+            $this->sendChat($id)->assertOk()->assertJsonPath('state.current_step', $i);
+        }
+        $this->sendChat($id)->assertOk()->assertJsonPath('evaluation', 'incomplete')
+            ->assertJsonPath('state.current_step', 4)->assertJsonPath('state.mistakes', 0);
+        $this->postJson("/api/simulation/$id/order", [
+            'code' => 'ADM-260914', 'request_id' => (string) Str::uuid(),
+        ])->assertOk()->assertJsonPath('state.order_found', true);
+        for ($i = 5; $i <= 7; $i++) {
+            $this->sendChat($id)->assertOk()->assertJsonPath('state.current_step', $i);
+        }
+        $this->sendChat($id)->assertOk()->assertJsonPath('state.status', 'passed')
+            ->assertJsonPath('state.progress', 5)->assertJsonPath('state.stars', 3)
+            ->assertJsonPath('state.can_open_stage_2', true);
+        $this->sendChat($id)->assertConflict();
+    }
+
+    public function test_failed_turns_are_capped_and_duplicate_request_is_not_counted_twice(): void
+    {
+        $this->fakeEvaluation('failed');
+        $id = $this->startSession();
+        $uuid = (string) Str::uuid();
+        $this->sendChat($id, 'Game?', $uuid)->assertOk()->assertJsonPath('state.mistakes', 1);
+        $this->sendChat($id, 'Game?', $uuid)->assertOk()->assertJsonPath('state.mistakes', 1);
+        $this->sendChat($id, 'Different', $uuid)->assertConflict();
+        $this->sendChat($id)->assertOk()->assertJsonPath('state.mistakes', 2);
+        $this->sendChat($id)->assertOk()->assertJsonPath('state.mistakes', 3)
+            ->assertJsonPath('state.status', 'failed')->assertJsonPath('state.can_open_stage_2', false);
+        $this->sendChat($id)->assertConflict();
+        $this->assertDatabaseCount('simulation_messages', 3);
+    }
+
+    public function test_incomplete_does_not_penalize(): void
+    {
+        $this->fakeEvaluation('incomplete');
+        $id = $this->startSession();
+        $this->sendChat($id)->assertOk()->assertJsonPath('state.current_step', 0)
+            ->assertJsonPath('state.mistakes', 0);
+    }
+
+    public function test_ai_unavailable_leaves_state_unchanged(): void
+    {
+        Http::fake(['*/api/chat' => Http::response([], 503)]);
+        $id = $this->startSession();
+        $this->sendChat($id)->assertServiceUnavailable();
+        $this->assertDatabaseCount('simulation_messages', 0);
+        $this->assertSame(0, SimulationSession::findOrFail($id)->mistakes);
+        $this->assertSame(0, SimulationSession::findOrFail($id)->current_step);
+    }
+
+    public function test_invalid_ai_output_does_not_advance(): void
+    {
+        Http::fake(['*/api/chat' => Http::response([
+            'done' => true, 'message' => ['content' => '{"evaluation":"passed","variant":7}'],
+        ])]);
+        $id = $this->startSession();
+        $this->sendChat($id)->assertServiceUnavailable();
+        $this->assertDatabaseCount('simulation_messages', 0);
+    }
+
+    public function test_order_is_hidden_until_requested_and_wrong_code_counts(): void
+    {
+        $this->fakeEvaluation('passed');
+        $id = $this->startSession();
+        $order = fn (string $code) => $this->postJson("/api/simulation/$id/order", [
+            'code' => $code, 'request_id' => (string) Str::uuid(),
+        ]);
+        $order('ADM-260914')->assertOk()->assertJsonPath('state.order_found', false)
+            ->assertJsonPath('state.order_details', null);
+        for ($i = 0; $i < 4; $i++) {
+            $this->sendChat($id)->assertOk();
+        }
+        $order('wrong')->assertOk()->assertJsonPath('state.mistakes', 1);
+        $order('adm-260914')->assertOk()->assertJsonPath('state.order_details.order_code', 'ADM-260914');
+    }
+}
