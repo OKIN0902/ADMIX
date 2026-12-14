@@ -91,6 +91,33 @@ class SimulationTest extends TestCase
             ->assertJsonPath('state.mistakes', 0);
     }
 
+    public function test_generic_acknowledgment_cannot_advance_or_penalize_later_steps(): void
+    {
+        $id = $this->startSession();
+        $this->fakeEvaluation('passed');
+        $this->sendChat($id, 'Selamat pagi, ada yang bisa dibantu?')->assertOk();
+        $this->sendChat($id, 'Boleh tahu nama Bapak?')->assertOk()
+            ->assertJsonPath('state.current_step', 2);
+
+        $this->fakeEvaluation('failed');
+        $this->sendChat($id, 'Baik Pak, saya akan membantu.')->assertOk()
+            ->assertJsonPath('evaluation', 'incomplete')
+            ->assertJsonPath('state.current_step', 2)
+            ->assertJsonPath('state.mistakes', 0);
+
+        $this->sendChat($id, 'Baik Pak, saya akan membantu. Kamu suka bermain game?')->assertOk()
+            ->assertJsonPath('evaluation', 'failed')
+            ->assertJsonPath('state.mistakes', 1);
+
+        $this->fakeEvaluation('passed');
+        $this->sendChat($id, 'Baik Pak, saya akan membantu.')->assertOk()
+            ->assertJsonPath('evaluation', 'incomplete')
+            ->assertJsonPath('state.current_step', 2)
+            ->assertJsonPath('state.mistakes', 1);
+        $this->sendChat($id, 'Boleh tahu nomor yang bisa dihubungi?')->assertOk()
+            ->assertJsonPath('state.current_step', 3);
+    }
+
     public function test_ai_unavailable_leaves_state_unchanged(): void
     {
         Http::fake(['*/api/chat' => Http::response([], 503)]);

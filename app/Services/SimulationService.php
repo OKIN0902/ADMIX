@@ -33,7 +33,7 @@ class SimulationService
         ['Meminta identitas pelanggan', 'Menanyakan nama atau identitas pelanggan secara sopan.',
             ['Nama saya Budi Santoso.', 'Saya Budi Santoso.'],
             'Silakan tanyakan identitas pelanggan.'],
-        ['Meminta nomor telepon', 'Meminta nomor telepon atau nomor kontak yang dapat dihubungi secara sopan.',
+        ['Meminta nomor telepon', 'Meminta nomor telepon atau nomor kontak yang dapat dihubungi secara sopan. Konfirmasi seperti baik Pak atau tawaran bantuan tanpa meminta kontak adalah incomplete, bukan failed.',
             ['Nomor telepon saya 0812-0000-1234.', 'Bisa hubungi saya di 0812-0000-1234.'],
             'Silakan tanyakan nomor kontak pelanggan.'],
         ['Meminta kode pesanan', 'Meminta kode atau nomor pesanan agar dapat diperiksa.',
@@ -114,6 +114,13 @@ class SimulationService
             $label = $evaluation['evaluation'];
             $variant = $evaluation['variant'];
 
+            // Narrow deterministic safeguard: common standalone acknowledgments
+            // are relevant but cannot complete any later competency. Match the
+            // entire normalized message, never a substring with other content.
+            if ($step > 0 && $this->isGenericAcknowledgment($message)) {
+                $label = 'incomplete';
+            }
+
             if ($label === 'passed') {
                 $session->current_step++;
                 $reply = $rule[2][$variant];
@@ -131,6 +138,20 @@ class SimulationService
 
             return ['evaluation' => $label, 'customer_reply' => $reply, 'feedback' => $feedback];
         });
+    }
+
+    private function isGenericAcknowledgment(string $message): bool
+    {
+        $normalized = preg_replace('/[\s,.!?]+/u', ' ', mb_strtolower($message));
+        return in_array(trim($normalized ?? ''), [
+            'baik', 'baik pak', 'baik bu', 'baik bapak', 'baik ibu',
+            'baik pak saya akan membantu', 'baik bu saya akan membantu',
+            'baik saya akan membantu', 'saya akan membantu',
+            'baik pak akan saya bantu', 'baik bu akan saya bantu',
+            'baik akan saya bantu', 'akan saya bantu',
+            'terima kasih', 'terima kasih pak', 'terima kasih bu',
+            'terima kasih pak budi', 'baik pak budi',
+        ], true);
     }
 
     public function order(int $userId, int $id, string $requestId, string $code): array
