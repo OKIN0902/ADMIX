@@ -66,4 +66,21 @@ class SimulationController extends Controller
             (int) $request->user()->id, $session, $requestId, $data
         ));
     }
+
+    public function letter(Request $request, int $session, \App\Services\LetterAssessmentService $assessment): JsonResponse
+    {
+        $data = $request->validate([
+            'request_id' => ['required', 'uuid'],
+            'logbook_request_id' => ['required', 'uuid'],
+            'recipient' => ['present', 'nullable', 'string', 'max:100'],
+            'opening' => ['present', 'nullable', 'string', 'max:400'],
+            'problem_explanation' => ['present', 'nullable', 'string', 'max:400'],
+            'follow_up_explanation' => ['present', 'nullable', 'string', 'max:400'],
+            'consequence' => ['present', 'nullable', 'string', 'max:400'],
+            'evaluation' => ['present', 'nullable', 'string', 'max:400'],
+            'closing' => ['present', 'nullable', 'string', 'max:400'],
+            'preview_opened_after_last_edit' => ['required', 'accepted'],
+        ]);
+        return response()->json($assessment->assess((int) $request->user()->id, $session, $data));
+    }
 }
