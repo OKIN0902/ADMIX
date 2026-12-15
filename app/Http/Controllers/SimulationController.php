@@ -12,7 +12,8 @@ class SimulationController extends Controller
 
     public function start(Request $request): JsonResponse
     {
-        return response()->json($this->simulation->start((int) $request->user()->id), 201);
+        $data = $request->validate(['request_id' => ['nullable', 'uuid'], 'retry_of' => ['nullable', 'integer', 'min:1']]);
+        return response()->json($this->simulation->start((int) $request->user()->id, $data['request_id'] ?? null, isset($data['retry_of']) ? (int) $data['retry_of'] : null), 201);
     }
 
     public function status(Request $request, int $session): JsonResponse

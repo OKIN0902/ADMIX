@@ -47,7 +47,7 @@ class LetterAssessmentService
                 ->first(fn ($turn) => ($turn->result['evaluation'] ?? '') === 'passed'
                     && is_array($turn->result['state']['order_details'] ?? null));
             abort_unless($lookup, 409, 'Riwayat pesanan tidak tersedia.');
-            $case = $lookup->result['state']['order_details'];
+            $case = $session->case_snapshot ?? $lookup->result['state']['order_details'];
             abort_unless(is_string($case['customer_name'] ?? null), 409, 'Data kasus tidak lengkap.');
             $normalize = fn (string $v) => mb_strtolower(trim(preg_replace('/\s+/u', ' ', $v) ?? ''));
             // Honorifics are acceptable; the actual recipient must match.

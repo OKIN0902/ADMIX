@@ -14,6 +14,12 @@ class LogbookAssessmentTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['simulation_cases' => [\App\Services\SimulationService::legacyCase()]]);
+    }
+
     private function session(): int
     {
         Sanctum::actingAs(User::factory()->create());

@@ -14,6 +14,12 @@ class LetterAssessmentTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['simulation_cases' => [\App\Services\SimulationService::legacyCase()]]);
+    }
+
     private function context(): array
     {
         Sanctum::actingAs(User::factory()->create());

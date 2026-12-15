@@ -55,14 +55,68 @@ class SimulationService
 
     public function __construct(private OllamaService $ollama) {}
 
-    public function start(int $userId): array
+    public static function legacyCase(): array
     {
-        $session = SimulationSession::create([
-            'user_id' => $userId, 'current_step' => 0, 'mistakes' => 0,
-            'order_found' => false, 'status' => 'active', 'stars' => 0,
-        ]);
+        return self::ORDER + ['case_code' => 'LEGACY', 'title' => 'Keterlambatan pengiriman',
+            'reference_label' => 'nomor pesanan', 'initial_message' => self::INITIAL_MESSAGE,
+            'tone' => 'kecewa dan kooperatif', 'expectation' => 'status dan tindak lanjut', 'evidence' => []];
+    }
 
-        return ['state' => $this->state($session), 'customer_reply' => self::INITIAL_MESSAGE];
+    private function caseFor(SimulationSession $session): array
+    {
+        return $session->case_snapshot ?? self::legacyCase();
+    }
+
+    public function start(int $userId, ?string $requestId = null, ?int $retryOf = null): array
+    {
+        return DB::transaction(function () use ($userId, $requestId, $retryOf) {
+            \App\Models\User::whereKey($userId)->lockForUpdate()->firstOrFail();
+            if ($requestId) {
+                $existing = SimulationSession::where('user_id', $userId)->where('start_request_id', $requestId)->first();
+                if ($existing) {
+                    abort_unless($existing->retry_of === $retryOf, 409, 'Request ID telah digunakan.');
+                    return ['state' => $this->state($existing), 'customer_reply' => $this->caseFor($existing)['initial_message']];
+                }
+            }
+            if ($retryOf !== null) {
+                $previous = SimulationSession::where('user_id', $userId)->findOrFail($retryOf);
+                abort_unless($previous->status === 'failed', 409, 'Hanya sesi gagal yang dapat diulangi.');
+                $case = $this->caseFor($previous);
+            } else {
+                $bank = config('simulation_cases');
+                abort_unless(is_array($bank) && count($bank) > 0, 503, 'Bank kasus belum tersedia.');
+                $counts = SimulationSession::where('user_id', $userId)->whereNull('retry_of')
+                    ->whereNotNull('case_code')->select('case_code', DB::raw('COUNT(*) as uses_count'))
+                    ->groupBy('case_code')->pluck('uses_count', 'case_code');
+                $min = min(array_map(fn ($v) => (int) ($counts[$v['case_code']] ?? 0), $bank));
+                $pool = array_values(array_filter($bank, fn ($v) => (int) ($counts[$v['case_code']] ?? 0) === $min));
+                $case = $pool[random_int(0, count($pool) - 1)];
+            }
+            $session = SimulationSession::create([
+                'user_id' => $userId, 'current_step' => 0, 'mistakes' => 0,
+                'order_found' => false, 'status' => 'active', 'stars' => 0,
+                'case_code' => $case['case_code'], 'case_snapshot' => $case,
+                'start_request_id' => $requestId, 'retry_of' => $retryOf,
+            ]);
+            return ['state' => $this->state($session), 'customer_reply' => $case['initial_message']];
+        });
+    }
+
+    private function rules(array $case): array
+    {
+        if ($case['case_code'] === 'LEGACY') return self::STEPS;
+        $rules = self::STEPS;
+        $rules[0][2] = [$case['complaint'], $case['complaint'].' Mohon bantuannya.'];
+        $rules[1][2] = ['Nama saya '.$case['customer_name'].'.', 'Saya '.$case['customer_name'].'.'];
+        $rules[2][2] = ['Nomor telepon saya '.$case['phone_number'].'.', 'Bisa hubungi saya di '.$case['phone_number'].'.'];
+        $rules[3] = ['Meminta nomor referensi', 'Meminta referensi yang jelas untuk memeriksa kasus, sesuai jenis referensi '.$case['reference_label'].'. Jangan samakan dengan nomor telepon. Nomor ambigu incomplete variant 0; permintaan ulang nomor kontak incomplete variant 1. Terima permintaan referensi kasus yang jelas meskipun siswa belum mengetahui jenisnya; untuk kasus tanpa pesanan jangan menuntut nomor pesanan.',
+            ['Referensi saya '.$case['order_code'].'. Saya memiliki bukti pendukung.', 'Ini '.$case['reference_label'].' saya: '.$case['order_code'].'. Saya memiliki bukti pendukung.'], 'Tanyakan nomor referensi kasus kepada pelanggan.'];
+        $rules[4] = ['Menjelaskan hasil pemeriksaan', 'Jelaskan fakta inti hasil pemeriksaan secara tepat sesuai shipping_status dan cause. Jangan mengarang penyebab yang belum diketahui.',
+            ['Baik, saya mengerti. Saya berharap masalah ini ditangani.', 'Saya mengerti hasil pemeriksaannya. Mohon dibantu.'], 'Gunakan hasil Cek Data yang telah diperiksa.'];
+        $rules[5][1] = 'Menyampaikan permintaan maaf atau empati yang jelas atas kendala pelanggan tanpa menyalahkannya.';
+        $rules[6] = ['Menyampaikan tindak lanjut', 'Tawarkan tindakan konkret, realistis dan relevan dengan kasus. Contoh tindakan yang dapat diterima: '.$case['follow_up'].'. Tidak wajib memakai contoh tersebut; jangan menjamin hasil, biaya atau waktu yang belum terverifikasi.',
+            ['Baik. Bagaimana saya mengetahui perkembangan penanganannya?', 'Bagaimana saya mendapat kabar selanjutnya?'], 'Sampaikan tindak lanjut yang realistis sesuai kasus.'];
+        return $rules;
     }
 
     public function status(int $userId, int $id): array
@@ -77,7 +131,7 @@ class SimulationService
                 'feedback' => $turn->result['feedback'] ?? '',
             ])->all();
 
-        return ['state' => $this->state($session), 'initial_message' => self::INITIAL_MESSAGE, 'history' => $history];
+        return ['state' => $this->state($session), 'initial_message' => $this->caseFor($session)['initial_message'], 'history' => $history];
     }
 
     public function chat(int $userId, int $id, string $requestId, string $message): array
@@ -89,22 +143,23 @@ class SimulationService
 
         return $this->mutate($userId, $id, $requestId, 'chat', $message, function (SimulationSession $session) use ($message) {
             $step = $session->current_step;
+            $case = $this->caseFor($session);
             if ($step === 4 && !$session->order_found) {
                 return [
                     'evaluation' => 'incomplete',
-                    'customer_reply' => 'Tolong periksa pesanan saya terlebih dahulu.',
-                    'feedback' => 'Gunakan Cek Informasi Pesanan sebelum menjelaskan status.',
+                    'customer_reply' => 'Tolong periksa data keluhan saya terlebih dahulu.',
+                    'feedback' => 'Gunakan Cek Data sebelum menjelaskan hasil pemeriksaan.',
                 ];
             }
 
-            $rule = self::STEPS[$step];
+            $rule = $this->rules($case)[$step];
             $history = $session->messages()->where('kind', 'chat')->latest('id')->limit(4)->get()->reverse()
                 ->map(fn ($turn) => [
                     'siswa' => $turn->input, 'pelanggan' => $turn->result['customer_reply'] ?? '',
                 ])->values()->all();
 
             try {
-                $evaluation = $this->ollama->evaluate($rule[1], $message, $history);
+                $evaluation = $this->ollama->evaluate($rule[1], $message, $history, $case);
             } catch (Throwable $e) {
                 // Do not save a message, advance progress or count an AI failure.
                 // Do not send exception details or student messages to the client.
@@ -133,16 +188,16 @@ class SimulationService
                 $reply = $rule[2][$variant];
                 $feedback = 'Kompetensi terpenuhi: '.$rule[0].'.';
             } elseif ($label === 'incomplete') {
-                $reply = ['Baik, apakah ada informasi lain yang Anda perlukan?', 'Saya masih membutuhkan bantuan untuk pesanan saya.'][$variant];
+                $reply = ['Baik, apakah ada informasi lain yang Anda perlukan?', 'Saya masih membutuhkan bantuan untuk keluhan saya.'][$variant];
                 $feedback = $rule[3];
                 if ($step === 3) {
                     $reply = $variant === 1
-                        ? 'Tentu, nomor telepon saya '.self::ORDER['phone_number'].'.'
-                        : 'Nomor yang Anda maksud nomor telepon saya atau nomor pesanan?';
+                        ? 'Tentu, nomor telepon saya '.$case['phone_number'].'.'
+                        : ($case['case_code'] === 'LEGACY' ? 'Nomor yang Anda maksud nomor telepon saya atau nomor pesanan?' : 'Nomor yang Anda maksud nomor telepon atau referensi kasus?');
                 }
             } else {
                 $session->mistakes = min(3, $session->mistakes + 1);
-                $reply = ['Mohon fokus pada keluhan pesanan saya.', 'Saya berharap Anda dapat membantu menyelesaikan masalah pesanan saya.'][$variant];
+                $reply = ['Mohon fokus pada keluhan saya.', 'Saya berharap Anda dapat membantu menyelesaikan masalah saya.'][$variant];
                 $feedback = 'Jawaban belum sesuai konteks atau standar komunikasi. '.$rule[3];
             }
 
@@ -184,22 +239,22 @@ class SimulationService
     {
         $code = strtoupper(trim($code));
         if ($code === '') {
-            throw ValidationException::withMessages(['code' => 'Kode pesanan tidak boleh kosong.']);
+            throw ValidationException::withMessages(['code' => 'Nomor referensi tidak boleh kosong.']);
         }
 
         return $this->mutate($userId, $id, $requestId, 'order', $code, function (SimulationSession $session) use ($code) {
             if ($session->current_step < 4) {
-                return ['evaluation' => 'incomplete', 'feedback' => 'Tanyakan kode pesanan kepada pelanggan dahulu.'];
+                return ['evaluation' => 'incomplete', 'feedback' => 'Tanyakan nomor referensi kepada pelanggan dahulu.'];
             }
-            if ($code !== self::ORDER['order_code']) {
+            if ($code !== $this->caseFor($session)['order_code']) {
                 $session->mistakes = min(3, $session->mistakes + 1);
                 $this->finishIfNeeded($session);
-                return ['evaluation' => 'failed', 'feedback' => 'Kode pesanan tidak ditemukan.'];
+                return ['evaluation' => 'failed', 'feedback' => 'Nomor referensi tidak ditemukan.'];
             }
 
             $session->order_found = true;
             $this->finishIfNeeded($session);
-            return ['evaluation' => 'passed', 'feedback' => 'Pesanan ditemukan.'];
+            return ['evaluation' => 'passed', 'feedback' => 'Data kasus ditemukan.'];
         });
     }
 
@@ -233,7 +288,7 @@ class SimulationService
                 ->first(fn ($turn) => ($turn->result['evaluation'] ?? '') === 'passed'
                     && is_array($turn->result['state']['order_details'] ?? null));
             abort_unless($lookup, 409, 'Riwayat pemeriksaan pesanan tidak tersedia.');
-            $case = $lookup->result['state']['order_details'];
+            $case = $session->case_snapshot ?? $lookup->result['state']['order_details'];
             foreach (['customer_name', 'phone_number', 'order_code', 'complaint', 'shipping_status', 'cause'] as $key) {
                 abort_unless(is_string($case[$key] ?? null), 409, 'Data kasus sesi tidak lengkap.');
             }
@@ -275,7 +330,7 @@ class SimulationService
             $feedback = [];
             if (!$notesValid) {
                 if (!$notes['name'] || !$notes['phone'] || !$notes['code']) {
-                    $feedback[] = 'Periksa kembali identitas penelpon dan kode pesanan.';
+                    $feedback[] = 'Periksa kembali identitas penelpon dan nomor referensi.';
                 }
                 if (!$notes['status']) {
                     $feedback[] = 'Periksa kembali status penyelesaian keluhan.';
@@ -354,7 +409,9 @@ class SimulationService
             'mistakes' => $session->mistakes,
             'max_mistakes' => 3,
             'order_found' => $session->order_found,
-            'order_details' => $session->order_found ? self::ORDER : null,
+            'case_code' => $this->caseFor($session)['case_code'],
+            'order_details' => $session->order_found ? array_diff_key($this->caseFor($session), array_flip(['initial_message', 'tone', 'expectation', 'age', 'follow_up', 'evidence'])) + ['follow_up' => 'Tindak lanjut sesuai kasus'] : null,
+            'evidence' => $session->current_step >= 4 ? ($this->caseFor($session)['evidence'] ?? []) : [],
             'status' => $session->status,
             'stars' => $session->stars,
             'can_open_stage_2' => $session->status === 'passed' && $session->stars === 3,
