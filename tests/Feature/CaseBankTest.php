@@ -33,4 +33,61 @@ class CaseBankTest extends TestCase
         Sanctum::actingAs(User::factory()->create());
         $this->postJson('/api/simulation/start', ['retry_of' => $old->id])->assertNotFound();
     }
+
+    public function test_non_order_case_uses_same_snapshot_across_three_stages(): void
+    {
+        $case = collect(config('simulation_cases'))->firstWhere('case_code', 'ADMIX-18');
+        config(['simulation_cases' => [$case]]);
+        Sanctum::actingAs(User::factory()->create());
+        \Illuminate\Support\Facades\Http::fake(['*/api/chat' => \Illuminate\Support\Facades\Http::response([
+            'done' => true, 'message' => ['content' => '{"evaluation":"passed","variant":0}'],
+        ])]);
+        $id = $this->postJson('/api/simulation/start', ['request_id' => (string) Str::uuid()])
+            ->assertCreated()->assertJsonPath('state.case_code', 'ADMIX-18')->json('state.session_id');
+        for ($i = 0; $i < 8; $i++) {
+            if ($i === 4) {
+                $this->postJson("/api/simulation/$id/order", ['code' => 'CART-102', 'request_id' => (string) Str::uuid()])
+                    ->assertOk()->assertJsonPath('state.order_details.order_code', 'CART-102')
+                    ->assertJsonCount(2, 'state.evidence');
+            }
+            $this->postJson("/api/simulation/$id/chat", ['message' => 'Kompetensi uji '.$i, 'request_id' => (string) Str::uuid()])->assertOk();
+        }
+        $this->getJson("/api/simulation/$id/status")->assertOk()->assertJsonPath('state.status', 'passed');
+        $this->assertSame('ADMIX-18', SimulationSession::findOrFail($id)->case_snapshot['case_code']);
+        $logId = (string) Str::uuid();
+        \Illuminate\Support\Facades\Http::fake(['*/api/chat' => \Illuminate\Support\Facades\Http::response([
+            'done' => true, 'message' => ['content' => json_encode(array_fill_keys(
+                ['complaint_ok', 'inquiry_ok', 'alternative_1_ok', 'alternative_2_ok', 'distinct', 'comparison_ok'], true))],
+        ])]);
+        $this->postJson("/api/simulation/$id/logbook", [
+            'request_id' => $logId, 'customer_name' => $case['customer_name'], 'phone_number' => $case['phone_number'],
+            'order_code' => 'CART-102', 'complaint' => 'Checkout dua kali gagal, belum ada pesanan atau pembayaran.',
+            'inquiry_result' => 'Keranjang 12 stapler, ORDER-503, belum dibayar.',
+            'alternative_1' => 'Koordinasi tim digital untuk memeriksa log error.',
+            'alternative_2' => 'Bantu pemesanan melalui kanal resmi alternatif.',
+            'comparison' => 'Perbaikan sistem mengatasi gangguan tetapi perlu waktu; kanal alternatif membantu pemenuhan tetapi perlu konfirmasi.',
+            'selected_alternative' => 1, 'follow_up_completed' => false,
+        ])->assertOk()->assertJsonPath('stars', 3)->assertJsonPath('can_open_stage_3', true);
+        \Illuminate\Support\Facades\Http::assertSent(fn ($request) =>
+            str_contains($request['messages'][1]['content'] ?? '', 'CART-102'));
+        // Even a catalog edit must not alter the case already being played.
+        config(['simulation_cases' => []]);
+        \Illuminate\Support\Facades\Http::fake(['*/api/chat' => \Illuminate\Support\Facades\Http::response([
+            'done' => true, 'message' => ['content' => json_encode(array_fill_keys(
+                ['opening_ok', 'problem_ok', 'closing_ok', 'implementation_present', 'implementation_relevant',
+                 'implementation_consequences', 'evaluation_present', 'evaluation_monitoring', 'evaluation_follow_up'], true))],
+        ])]);
+        $this->postJson("/api/simulation/$id/letter", [
+            'request_id' => (string) Str::uuid(), 'logbook_request_id' => $logId, 'recipient' => 'Bagas Firmansyah',
+            'opening' => 'Kami mohon maaf atas kendala pemesanan.',
+            'problem_explanation' => 'Checkout gagal dan belum ada pembayaran atau nomor pesanan.',
+            'follow_up_explanation' => 'Kami berkoordinasi dengan tim digital untuk meninjau log error.',
+            'consequence' => 'Pemeriksaan membantu menemukan masalah, tetapi memerlukan waktu.',
+            'evaluation' => 'Pantau keberhasilan checkout tanpa pembayaran ganda; eskalasi bila belum pulih.',
+            'closing' => 'Terima kasih atas kesabaran Anda.', 'preview_opened_after_last_edit' => true,
+        ])->assertOk()->assertJsonPath('completed', true);
+        \Illuminate\Support\Facades\Http::assertSent(fn ($request) =>
+            str_contains($request['messages'][1]['content'] ?? '', 'CART-102')
+            && str_contains($request['messages'][1]['content'] ?? '', 'Koordinasi tim digital'));
+    }
 }
