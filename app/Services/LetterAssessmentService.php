@@ -133,7 +133,7 @@ PROMPT;
         ];
         $response = Http::acceptJson()->connectTimeout(5)->timeout((int) config('ollama.timeout'))
             ->post(rtrim(config('ollama.base_url'), '/').'/api/chat', [
-                'model' => config('ollama.model'), 'stream' => false, 'think' => false, 'format' => $schema,
+                'model' => config('ollama.model'), 'stream' => false, 'think' => false, 'keep_alive' => config('ollama.keep_alive', '30m'), 'format' => $schema,
                 'options' => ['temperature' => 0, 'num_ctx' => max(4096, (int) config('ollama.num_ctx')), 'num_predict' => 256],
                 'messages' => [
                     ['role' => 'system', 'content' => $prompt],
