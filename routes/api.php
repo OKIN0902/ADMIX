@@ -11,7 +11,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Development dashboard: teacher access only; no class assignments yet.
     Route::get('/teacher/students', function (\Illuminate\Http\Request $request) {
         abort_unless($request->user()->role === 'teacher', 403);
-        abort_unless(app()->environment('local', 'testing'), 403);
+        abort_unless(app()->environment('local', 'testing') && config('admix.teacher_dashboard_enabled'), 403);
         $students = \App\Models\User::where('role', 'murid')->orderBy('name')
             ->get(['id', 'name'])->map(function ($student) {
                 $session = \App\Models\SimulationSession::where('user_id', $student->id)->latest('id')->first();
@@ -34,7 +34,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::put('/profile', [AuthController::class, 'updateProfile']);
 
-    Route::prefix('simulation')->middleware('throttle:30,1')->group(function () {
+    Route::prefix('simulation')->middleware(['throttle:30,1', \App\Http\Middleware\EnsureStudent::class])->group(function () {
         Route::post('/start', [SimulationController::class, 'start']);
         Route::get('/{session}/status', [SimulationController::class, 'status'])->whereNumber('session');
         Route::post('/{session}/chat', [SimulationController::class, 'chat'])->whereNumber('session');
