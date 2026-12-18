@@ -4,8 +4,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\SimulationController;
 use Illuminate\Support\Facades\Route;
 
-Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:3,1');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 
 Route::middleware('auth:sanctum')->group(function () {
     // Development dashboard: teacher access only; no class assignments yet.
@@ -51,7 +51,8 @@ Route::get('/ping', function () {
     ]);
 });
 
-Route::get('/diagnostic', function () {
+Route::get('/diagnostic', function (\Illuminate\Http\Request $request) {
+    abort_unless(config('app.debug') && app()->environment('local', 'testing'), 404);
     $start = microtime(true);
 
     // Pekerjaan minimal untuk memastikan route berjalan.
