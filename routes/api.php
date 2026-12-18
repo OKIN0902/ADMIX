@@ -8,6 +8,28 @@ Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
 Route::middleware('auth:sanctum')->group(function () {
+    // Development dashboard: teacher access only; no class assignments yet.
+    Route::get('/teacher/students', function (\Illuminate\Http\Request $request) {
+        abort_unless($request->user()->role === 'teacher', 403);
+        abort_unless(app()->environment('local', 'testing'), 403);
+        $students = \App\Models\User::where('role', 'murid')->orderBy('name')
+            ->get(['id', 'name'])->map(function ($student) {
+                $session = \App\Models\SimulationSession::where('user_id', $student->id)->latest('id')->first();
+                $score = function ($kind) use ($session) {
+                    return $session?->messages()->where('kind', $kind)->latest('id')->first()?->result['stars'] ?? null;
+                };
+                return [
+                    'id' => $student->id,
+                    'name' => $student->name,
+                    'class' => null,
+                    'stage1_stars' => $session && $session->status !== 'active' ? $session->stars : null,
+                    'stage2_stars' => $score('logbook'),
+                    'stage3_stars' => $score('letter'),
+                ];
+            });
+        return response()->json(['students' => $students]);
+    })->middleware('throttle:30,1');
+
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
     Route::put('/profile', [AuthController::class, 'updateProfile']);
