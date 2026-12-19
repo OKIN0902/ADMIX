@@ -30,6 +30,9 @@ Route::middleware('auth:sanctum')->group(function () {
         return response()->json(['students' => $students]);
     })->middleware('throttle:30,1');
 
+    Route::get('/teacher/cases', [\App\Http\Controllers\TeacherCaseController::class, 'index'])->middleware('throttle:30,1');
+    Route::put('/teacher/cases/{code}', [\App\Http\Controllers\TeacherCaseController::class, 'save'])->middleware('throttle:30,1');
+
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
     Route::put('/profile', [AuthController::class, 'updateProfile']);
