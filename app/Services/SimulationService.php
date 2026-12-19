@@ -83,7 +83,7 @@ class SimulationService
                 abort_unless($previous->status === 'failed', 409, 'Hanya sesi gagal yang dapat diulangi.');
                 $case = $this->caseFor($previous);
             } else {
-                $bank = config('simulation_cases');
+                $bank = CaseBank::active();
                 abort_unless(is_array($bank) && count($bank) > 0, 503, 'Bank kasus belum tersedia.');
                 $counts = SimulationSession::where('user_id', $userId)->whereNull('retry_of')
                     ->whereNotNull('case_code')->select('case_code', DB::raw('COUNT(*) as uses_count'))
