@@ -53,7 +53,7 @@ class SimulationService
             'Jelaskan cara tindak lanjut informasi dan tutup percakapan dengan sopan.'],
     ];
 
-    public function __construct(private OllamaService $ollama) {}
+    public function __construct(private GeminiService $gemini) {}
 
     public static function legacyCase(): array
     {
@@ -159,8 +159,10 @@ class SimulationService
                 ])->values()->all();
 
             try {
-                $evaluation = $this->ollama->evaluate($rule[1], $message, $history, $case);
-            } catch (Throwable $e) {
+                $evaluation = $this->gemini->evaluate($rule[1], $message, $history, $case);
+            } catch (HttpException $e) {
+                    throw $e;
+                } catch (Throwable $e) {
                 // Do not save a message, advance progress or count an AI failure.
                 // Do not send exception details or student messages to the client.
                 throw new HttpException(503, 'AI belum tersedia. Silakan kirim ulang pesan.');
@@ -310,8 +312,10 @@ class SimulationService
                         'pelanggan' => mb_substr((string) ($turn->result['customer_reply'] ?? ''), 0, 220),
                     ])->values()->all();
                 try {
-                    $ai = $this->ollama->evaluateLogbook($case, $history, array_intersect_key($input,
+                    $ai = $this->gemini->evaluateLogbook($case, $history, array_intersect_key($input,
                         array_flip(['complaint', 'inquiry_result', 'alternative_1', 'alternative_2', 'comparison'])));
+                } catch (HttpException $e) {
+                    throw $e;
                 } catch (Throwable $e) {
                     throw new HttpException(503, 'AI penilaian belum tersedia. Silakan coba lagi.');
                 }
@@ -353,7 +357,7 @@ class SimulationService
                 'feedback' => implode("\n", $feedback),
                 'can_open_stage_3' => $stars === 3,
                 'selected_follow_up' => $choice ? $input['alternative_'.$input['selected_alternative']] : '',
-                'assessment_mode' => 'ollama_contextual',
+                'assessment_mode' => 'gemini_contextual',
             ];
             $session->messages()->create([
                 'request_id' => $requestId, 'kind' => 'logbook', 'input' => $encoded, 'result' => $result,
