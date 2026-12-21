@@ -43,7 +43,7 @@ Do not use `docker compose down -v` unless you intentionally want to delete the 
 
 ## Production
 
-1. Copy `.env.production.example` to `.env.production` and set a real domain, a generated Laravel `APP_KEY`, and unique strong database passwords.
+1. Copy `.env.production.example` to `.env.production` and set a real domain, a generated Laravel `APP_KEY`, unique strong database passwords, and your server-side `GEMINI_API_KEY` from Google AI Studio. See [GEMINI_SETUP.md](docs/GEMINI_SETUP.md).
 2. Keep `.env.production` private; it is ignored by Git.
 3. Build and start production:
 
