@@ -4,13 +4,14 @@ namespace App\Services;
 
 use App\Models\SimulationSession;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
 use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Throwable;
 
 class LetterAssessmentService
 {
+    public function __construct(private GeminiClient $client) {}
+
     private const FIELDS = ['recipient', 'opening', 'problem_explanation', 'follow_up_explanation', 'consequence', 'evaluation', 'closing'];
     private const CRITERIA = ['opening_ok', 'problem_ok', 'closing_ok', 'implementation_present', 'implementation_relevant', 'implementation_consequences', 'evaluation_present', 'evaluation_monitoring', 'evaluation_follow_up'];
 
@@ -72,6 +73,8 @@ class LetterAssessmentService
                 ];
                 try {
                     $ai = $this->evaluate($context, array_intersect_key($input, array_flip(self::FIELDS)));
+                } catch (HttpException $e) {
+                    throw $e;
                 } catch (Throwable $e) {
                     throw new HttpException(503, 'AI penilaian surat belum tersedia. Silakan coba lagi.');
                 }
@@ -102,7 +105,7 @@ class LetterAssessmentService
                 'session_id' => $session->id, 'logbook_request_id' => $input['logbook_request_id'],
                 'basic_valid' => $basicOk, 'indicator_3' => $i3, 'indicator_4' => $i4,
                 'stars' => $stars, 'feedback' => implode("\n", $feedback),
-                'completed' => $stars === 3, 'assessment_mode' => 'ollama_contextual',
+                'completed' => $stars === 3, 'assessment_mode' => 'gemini_contextual',
             ];
             $session->messages()->create([
                 'request_id' => $requestId, 'kind' => 'letter', 'input' => $encoded, 'result' => $result,
@@ -131,21 +134,9 @@ PROMPT;
             'type' => 'object', 'properties' => array_fill_keys(self::CRITERIA, ['type' => 'boolean']),
             'required' => self::CRITERIA, 'additionalProperties' => false,
         ];
-        $response = Http::acceptJson()->connectTimeout(5)->timeout((int) config('ollama.timeout'))
-            ->post(rtrim(config('ollama.base_url'), '/').'/api/chat', [
-                'model' => config('ollama.model'), 'stream' => false, 'think' => false, 'keep_alive' => config('ollama.keep_alive', '30m'), 'format' => $schema,
-                'options' => ['temperature' => 0, 'num_ctx' => max(4096, (int) config('ollama.num_ctx')), 'num_predict' => 256],
-                'messages' => [
-                    ['role' => 'system', 'content' => $prompt],
-                    ['role' => 'user', 'content' => json_encode(['konteks' => $context, 'surat_siswa' => $answers], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)],
-                ],
-            ])->throw()->json();
-        if (!is_array($response) || ($response['done'] ?? false) !== true
-            || ($response['done_reason'] ?? 'stop') !== 'stop'
-            || !is_string($response['message']['content'] ?? null)) {
-            throw new RuntimeException('Incomplete Ollama letter response.');
-        }
-        $result = json_decode($response['message']['content'], true, 512, JSON_THROW_ON_ERROR);
+        $result = $this->client->evaluate($prompt, json_encode([
+            'konteks' => $context, 'surat_siswa' => $answers,
+        ], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), $schema);
         if (!is_array($result) || count($result) !== count(self::CRITERIA)) {
             throw new RuntimeException('Invalid letter evaluation.');
         }
