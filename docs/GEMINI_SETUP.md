@@ -5,7 +5,7 @@ Branch ini memakai Gemini API dari Laravel untuk penilaian Stage 1 (percakapan),
 ## Konfigurasi
 
 1. Buat API key di Google AI Studio untuk project yang memiliki akses ke model pilihan.
-2. Salin `.env.example` ke `.env` di server Laravel bila belum ada. Isi `GEMINI_API_KEY` di `.env` atau secret deployment. Jangan commit nilai key dan jangan kirim ke aplikasi Godot.
+2. Untuk Docker lokal, salin `.env.example` ke `.env` dan isi `GEMINI_API_KEY`. Untuk Docker produksi, salin `.env.production.example` ke `.env.production` dan isi key di sana sebelum menjalankan `docker compose --env-file .env.production -f compose.production.yaml up -d --build`. Jangan commit nilai key dan jangan kirim ke aplikasi Godot.
 3. Set `GEMINI_MODEL` sesuai nama model yang tersedia di project AI Studio. Nilai contoh: `gemini-3.5-flash-lite`. Bila model berbeda, ubah variabel ini tanpa mengedit kode.
 4. Opsional: sesuaikan `GEMINI_TIMEOUT` (detik, default 75). Jika konfigurasi Laravel di-cache, jalankan `php artisan config:clear` lalu `php artisan config:cache` di server.
 5. Deploy branch backend dan Godot `feature/gemini-api-integration` bersamaan; Godot memvalidasi `assessment_mode = gemini_contextual` pada hasil Stage 2 dan 3.
