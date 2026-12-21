@@ -19,6 +19,9 @@ x-app-environment: &app-environment
   QUEUE_CONNECTION: database
   FILESYSTEM_DISK: public
   MAIL_MAILER: log
+  GEMINI_API_KEY: ${GEMINI_API_KEY:?Set GEMINI_API_KEY in .env.production}
+  GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+  GEMINI_TIMEOUT: ${GEMINI_TIMEOUT:-75}
 
 services:
   app:
