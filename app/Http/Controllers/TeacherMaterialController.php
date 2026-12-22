@@ -7,6 +7,8 @@ use App\Models\LearningMaterial;
 use App\Models\MaterialSlide;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -45,10 +47,11 @@ class TeacherMaterialController extends Controller
             'description' => ['nullable', 'string', 'max:2000'],
             'content' => ['nullable', 'string', 'max:50000'],
             'video_url' => ['nullable', 'url', 'max:2048'],
-            'file' => ['required', 'file', 'mimes:pdf,pptx', 'max:51200'],
+            'file' => ['required', 'file', 'max:51200'],
         ]);
 
         $file = $data['file'];
+        $this->assertSupportedSourceFile($file);
         unset($data['file']);
         $filename = Str::uuid().'.'.strtolower($file->getClientOriginalExtension());
         $path = $file->storeAs('materials/source', $filename, 'local');
@@ -124,9 +127,10 @@ class TeacherMaterialController extends Controller
     public function replaceSource(Request $request, LearningMaterial $material): JsonResponse
     {
         $data = $request->validate([
-            'file' => ['required', 'file', 'mimes:pdf,pptx', 'max:51200'],
+            'file' => ['required', 'file', 'max:51200'],
         ]);
         $file = $data['file'];
+        $this->assertSupportedSourceFile($file);
         $filename = Str::uuid().'.'.strtolower($file->getClientOriginalExtension());
         $newPath = $file->storeAs('materials/source', $filename, 'local');
 
