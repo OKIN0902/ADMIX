@@ -48,6 +48,7 @@ class CaseBankTest extends TestCase
         $case = collect(config('simulation_cases'))->firstWhere('case_code', 'ADMIX-18');
         config(['simulation_cases' => [$case]]);
         Sanctum::actingAs(User::factory()->create(['role' => 'murid']));
+        \Illuminate\Support\Facades\Http::swap(new \Illuminate\Http\Client\Factory());
         \Illuminate\Support\Facades\Http::fake(['*:generateContent' => \Illuminate\Support\Facades\Http::response(['candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => '{"evaluation":"passed","variant":0}']] ]] ]])]);
         $id = $this->postJson('/api/simulation/start', ['request_id' => (string) Str::uuid()])
             ->assertCreated()->assertJsonPath('state.case_code', 'ADMIX-18')->json('state.session_id');
@@ -62,6 +63,7 @@ class CaseBankTest extends TestCase
         $this->getJson("/api/simulation/$id/status")->assertOk()->assertJsonPath('state.status', 'passed');
         $this->assertSame('ADMIX-18', SimulationSession::findOrFail($id)->case_snapshot['case_code']);
         $logId = (string) Str::uuid();
+        \Illuminate\Support\Facades\Http::swap(new \Illuminate\Http\Client\Factory());
         \Illuminate\Support\Facades\Http::fake(['*:generateContent' => \Illuminate\Support\Facades\Http::response(['candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => json_encode(array_fill_keys(
                 ['complaint_ok', 'inquiry_ok', 'alternative_1_ok', 'alternative_2_ok', 'distinct', 'comparison_ok'], true))]] ]] ]])]);
         $this->postJson("/api/simulation/$id/logbook", [
@@ -77,6 +79,7 @@ class CaseBankTest extends TestCase
             str_contains($request['contents'][0]['parts'][0]['text'] ?? '', 'CART-102'));
         // Even a catalog edit must not alter the case already being played.
         config(['simulation_cases' => []]);
+        \Illuminate\Support\Facades\Http::swap(new \Illuminate\Http\Client\Factory());
         \Illuminate\Support\Facades\Http::fake(['*:generateContent' => \Illuminate\Support\Facades\Http::response(['candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => json_encode(array_fill_keys(
                 ['opening_ok', 'problem_ok', 'closing_ok', 'implementation_present', 'implementation_relevant',
                  'implementation_consequences', 'evaluation_present', 'evaluation_monitoring', 'evaluation_follow_up'], true))]] ]] ]])]);
