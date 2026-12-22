@@ -16,6 +16,11 @@ RUN apt-get update \
         libicu-dev \
         libonig-dev \
         libzip-dev \
+        libreoffice-impress \
+        poppler-utils \
+        webp \
+        fonts-dejavu-core \
+        fonts-liberation \
     && docker-php-ext-install -j"$(nproc)" \
         bcmath \
         intl \
@@ -27,7 +32,7 @@ RUN apt-get update \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
-RUN printf 'max_execution_time=90\n' > /usr/local/etc/php/conf.d/admix-ai.ini
+RUN printf 'max_execution_time=90\nupload_max_filesize=55M\npost_max_size=60M\nmemory_limit=512M\n' > /usr/local/etc/php/conf.d/admix-ai.ini
 
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 
