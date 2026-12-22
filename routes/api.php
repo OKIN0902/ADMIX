@@ -13,11 +13,11 @@ Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('teacher')->middleware(EnsureTeacher::class)->group(function () {
-        Route::get('/dashboard', [\\App\\Http\\Controllers\\TeacherDashboardController::class, 'overview'])->middleware('throttle:60,1');
-        Route::get('/students', [\\App\\Http\\Controllers\\TeacherDashboardController::class, 'students'])->middleware('throttle:60,1');
-        Route::get('/results', [\\App\\Http\\Controllers\\TeacherDashboardController::class, 'results'])->middleware('throttle:60,1');
-        Route::get('/cases', [\\App\\Http\\Controllers\\TeacherCaseController::class, 'index'])->middleware('throttle:30,1');
-        Route::put('/cases/{code}', [\\App\\Http\\Controllers\\TeacherCaseController::class, 'save'])->middleware('throttle:30,1');
+        Route::get('/dashboard', [\App\\Http\\Controllers\\TeacherDashboardController::class, 'overview'])->middleware('throttle:60,1');
+        Route::get('/students', [\App\\Http\\Controllers\\TeacherDashboardController::class, 'students'])->middleware('throttle:60,1');
+        Route::get('/results', [\App\\Http\\Controllers\\TeacherDashboardController::class, 'results'])->middleware('throttle:60,1');
+        Route::get('/cases', [\App\\Http\\Controllers\\TeacherCaseController::class, 'index'])->middleware('throttle:30,1');
+        Route::put('/cases/{code}', [\App\\Http\\Controllers\\TeacherCaseController::class, 'save'])->middleware('throttle:30,1');
         Route::get('/materials', [TeacherMaterialController::class, 'index'])->middleware('throttle:60,1');
         Route::post('/materials', [TeacherMaterialController::class, 'store'])->middleware('throttle:10,1');
         Route::get('/materials/{material}', [TeacherMaterialController::class, 'show'])->whereNumber('material');
