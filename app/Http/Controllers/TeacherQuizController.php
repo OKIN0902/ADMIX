@@ -94,7 +94,7 @@ class TeacherQuizController extends Controller
         }
 
         $stage = (int) ($data['stage'] ?? $quiz->stage);
-        $materialId = $data['learning_material_id'] ?? $quiz->learning_material_id;
+        $materialId = array_key_exists('learning_material_id', $data) ? $data['learning_material_id'] : $quiz->learning_material_id;
         if ($materialId) {
             $material = LearningMaterial::findOrFail($materialId);
             abort_unless($material->stage === $stage, 422, 'Stage quiz harus sama dengan stage materi terkait.');
