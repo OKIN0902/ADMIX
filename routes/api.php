@@ -35,6 +35,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/quizzes', [TeacherQuizController::class, 'index'])->middleware('throttle:60,1');
         Route::post('/quizzes', [TeacherQuizController::class, 'store'])->middleware('throttle:20,1');
         Route::get('/quizzes/{quiz}', [TeacherQuizController::class, 'show'])->whereNumber('quiz');
+        Route::get('/quizzes/{quiz}/attempts', [TeacherQuizController::class, 'attempts'])->whereNumber('quiz')->middleware('throttle:60,1');
+        Route::get('/quizzes/{quiz}/attempts/{attempt}', [TeacherQuizController::class, 'attemptDetail'])->whereNumber('quiz')->whereNumber('attempt')->middleware('throttle:60,1');
         Route::put('/quizzes/{quiz}', [TeacherQuizController::class, 'update'])->whereNumber('quiz');
         Route::put('/quizzes/{quiz}/questions', [TeacherQuizController::class, 'saveQuestions'])->whereNumber('quiz');
         Route::post('/quizzes/{quiz}/publish', [TeacherQuizController::class, 'publish'])->whereNumber('quiz');
