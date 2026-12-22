@@ -23,10 +23,7 @@ class LogbookAssessmentTest extends TestCase
     private function createPassedSession(): int
     {
         Sanctum::actingAs(User::factory()->create(['role' => 'murid']));
-        Http::fake(['*/api/chat' => Http::response([
-            'done' => true, 'done_reason' => 'stop',
-            'message' => ['content' => '{"evaluation":"passed","variant":0}'],
-        ])]);
+        Http::fake(['*:generateContent' => Http::response(['candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => '{"evaluation":"passed","variant":0}']] ]] ]])]);
         $id = $this->postJson('/api/simulation/start')->assertCreated()->json('state.session_id');
         for ($i = 0; $i < 8; $i++) {
             if ($i === 4) {
@@ -51,11 +48,8 @@ class LogbookAssessmentTest extends TestCase
 
     private function ai(array $overrides = []): void
     {
-        Http::fake(['*/api/chat' => Http::response([
-            'done' => true, 'done_reason' => 'stop',
-            'message' => ['content' => json_encode(array_replace(array_fill_keys(
-                ['complaint_ok', 'inquiry_ok', 'alternative_1_ok', 'alternative_2_ok', 'distinct', 'comparison_ok'], true), $overrides))],
-        ])]);
+        Http::fake(['*:generateContent' => Http::response(['candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => json_encode(array_replace(array_fill_keys(
+                ['complaint_ok', 'inquiry_ok', 'alternative_1_ok', 'alternative_2_ok', 'distinct', 'comparison_ok'], true), $overrides))]] ]] ]])]);
     }
 
     public function test_contextual_result_and_idempotent_retry(): void
@@ -66,8 +60,8 @@ class LogbookAssessmentTest extends TestCase
         $this->postJson("/api/simulation/$id/logbook", $answers)->assertOk()
             ->assertJsonPath('notes_valid', true)->assertJsonPath('stars', 3)
             ->assertJsonPath('can_open_stage_3', true);
-        Http::assertSent(fn ($request) => str_contains($request['messages'][1]['content'] ?? '', 'Surabaya')
-            && str_contains($request['messages'][1]['content'] ?? '', 'Pesan uji kompetensi 7'));
+        Http::assertSent(fn ($request) => str_contains($request['contents'][0]['parts'][0]['text'] ?? '', 'Surabaya')
+            && str_contains($request['contents'][0]['parts'][0]['text'] ?? '', 'Pesan uji kompetensi 7'));
         $this->postJson("/api/simulation/$id/logbook", $answers)->assertOk()->assertJsonPath('stars', 3);
         $this->assertSame(1, SimulationSession::findOrFail($id)->messages()->where('kind', 'logbook')->count());
         $this->postJson("/api/simulation/$id/logbook", array_replace($answers, ['comparison' => 'berbeda']))->assertConflict();
@@ -89,7 +83,7 @@ class LogbookAssessmentTest extends TestCase
     public function test_ai_error_does_not_record_attempt_and_other_user_is_denied(): void
     {
         $id = $this->createPassedSession();
-        Http::fake(['*/api/chat' => Http::response([], 503)]);
+        Http::fake(['*:generateContent' => Http::response([], 503)]);
         $this->postJson("/api/simulation/$id/logbook", $this->answers())->assertServiceUnavailable();
         $this->assertSame(0, SimulationSession::findOrFail($id)->messages()->where('kind', 'logbook')->count());
         Sanctum::actingAs(User::factory()->create(['role' => 'murid']));
