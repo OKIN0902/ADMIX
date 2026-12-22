@@ -35,6 +35,7 @@ services:
     restart: unless-stopped
 
   worker:
+    user: "www-data"
     build:
       context: .
       target: development
