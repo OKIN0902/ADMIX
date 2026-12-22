@@ -17,6 +17,7 @@ x-app-environment: &app-environment
   CACHE_STORE: file
   SESSION_DRIVER: file
   QUEUE_CONNECTION: database
+  DB_QUEUE_RETRY_AFTER: ${DB_QUEUE_RETRY_AFTER:-420}
   FILESYSTEM_DISK: public
   MAIL_MAILER: log
   GEMINI_API_KEY: ${GEMINI_API_KEY:?Set GEMINI_API_KEY in .env.production}
@@ -40,7 +41,7 @@ services:
     build:
       context: .
       target: production
-    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--timeout=90"]
+    command: ["php", "artisan", "queue:work", "database", "--queue=materials,default", "--sleep=3", "--tries=1", "--timeout=360"]
     environment: *app-environment
     volumes:
       - admix_storage:/var/www/html/storage
