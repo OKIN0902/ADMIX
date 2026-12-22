@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\ValidationException;
+use ZipArchive;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -243,7 +244,7 @@ class TeacherMaterialController extends Controller
         }
 
         if ($extension === 'pptx') {
-            $zip = new \\ZipArchive();
+            $zip = new ZipArchive();
             $opened = $zip->open($path);
 
             if ($opened !== true) {
