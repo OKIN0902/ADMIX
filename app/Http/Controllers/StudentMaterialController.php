@@ -15,6 +15,7 @@ class StudentMaterialController extends Controller
     {
         $query = LearningMaterial::published()
             ->withCount('slides')
+            ->with('firstSlide')
             ->orderBy('stage')
             ->orderBy('sort_order')
             ->orderBy('id');
@@ -31,6 +32,9 @@ class StudentMaterialController extends Controller
                 'sort_order' => $material->sort_order,
                 'description' => $material->description,
                 'slide_count' => $material->slide_count,
+                'thumbnail_url' => $material->firstSlide
+                    ? route('student.materials.slides.image', [$material, $material->firstSlide])
+                    : null,
                 'video_url' => $material->video_url,
                 'detail_url' => route('student.materials.show', $material),
             ]),
