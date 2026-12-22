@@ -36,6 +36,11 @@ class LearningMaterial extends Model
         return $this->hasMany(MaterialSlide::class)->orderBy('slide_number');
     }
 
+    public function firstSlide(): HasOne
+    {
+        return $this->hasOne(MaterialSlide::class)->oldestOfMany('slide_number');
+    }
+
     public function quizzes(): HasMany
     {
         return $this->hasMany(Quiz::class);
