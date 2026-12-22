@@ -73,7 +73,7 @@ class TeacherMaterialController extends Controller
             throw $exception;
         }
 
-        ConvertMaterialToSlides::dispatch($material->id);
+        ConvertMaterialToSlides::dispatch($material->id, $path);
 
         return response()->json([
             'message' => 'Materi diterima. Konversi slide sedang diproses.',
@@ -150,7 +150,7 @@ class TeacherMaterialController extends Controller
         ]);
 
         Storage::disk($oldDisk)->delete($oldPath);
-        ConvertMaterialToSlides::dispatch($material->id);
+        ConvertMaterialToSlides::dispatch($material->id, $newPath);
 
         return response()->json([
             'message' => 'Berkas baru diterima. Konversi slide sedang diproses.',
