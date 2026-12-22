@@ -17,6 +17,9 @@ class SimulationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // These feature tests validate simulation/assessment behavior, not production rate limits.
+        // Keep route throttling covered separately; do not let shared test IP/user keys cause 429s.
+        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
         config(['simulation_cases' => [\App\Services\SimulationService::legacyCase()]]);
     }
 
