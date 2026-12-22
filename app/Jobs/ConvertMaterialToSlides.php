@@ -22,7 +22,7 @@ class ConvertMaterialToSlides implements ShouldQueue
     public int $tries = 1;
     public int $timeout = 360;
 
-    public function __construct(public int $materialId)
+    public function __construct(public int $materialId, public string $sourcePath)
     {
         $this->onQueue('materials');
     }
@@ -32,6 +32,10 @@ class ConvertMaterialToSlides implements ShouldQueue
         $material = LearningMaterial::find($this->materialId);
         if (! $material) {
             return;
+        }
+
+        if ($material->source_path !== $this->sourcePath) {
+            return; // A newer upload superseded this queued conversion.
         }
 
         $material->update(['conversion_status' => 'processing', 'conversion_error' => null]);
@@ -149,18 +153,32 @@ class ConvertMaterialToSlides implements ShouldQueue
                 ];
             }
 
-            DB::transaction(function () use ($material, $newSlides, &$oldPaths, $pageCount): void {
-                $oldPaths = $material->slides()->pluck('path')->all();
-                $material->slides()->delete();
-                foreach ($newSlides as $slide) {
-                    $material->slides()->create($slide);
+            $committed = DB::transaction(function () use ($material, $newSlides, &$oldPaths, $pageCount): bool {
+                $locked = LearningMaterial::whereKey($material->id)->lockForUpdate()->first();
+                if (! $locked || $locked->source_path !== $this->sourcePath) {
+                    return false;
                 }
-                $material->update([
+
+                $oldPaths = $locked->slides()->pluck('path')->all();
+                $locked->slides()->delete();
+                foreach ($newSlides as $slide) {
+                    $locked->slides()->create($slide);
+                }
+                $locked->update([
                     'slide_count' => $pageCount,
                     'conversion_status' => 'ready',
                     'conversion_error' => null,
                 ]);
+
+                return true;
             });
+
+            if (! $committed) {
+                foreach ($createdPaths as $path) {
+                    Storage::disk('local')->delete($path);
+                }
+                return; // A newer upload owns the material now.
+            }
 
             foreach ($oldPaths as $oldPath) {
                 Storage::disk('local')->delete($oldPath);
@@ -170,10 +188,13 @@ class ConvertMaterialToSlides implements ShouldQueue
                 Storage::disk('local')->delete($path);
             }
 
-            $material->update([
-                'conversion_status' => 'failed',
-                'conversion_error' => mb_substr($exception->getMessage(), 0, 2000),
-            ]);
+            $current = LearningMaterial::find($this->materialId);
+            if ($current && $current->source_path === $this->sourcePath) {
+                $current->update([
+                    'conversion_status' => 'failed',
+                    'conversion_error' => mb_substr($exception->getMessage(), 0, 2000),
+                ]);
+            }
             Log::error('ADMIX material conversion failed', [
                 'material_id' => $material->id,
                 'exception' => $exception->getMessage(),
@@ -188,10 +209,13 @@ class ConvertMaterialToSlides implements ShouldQueue
 
     public function failed(?Throwable $exception): void
     {
-        LearningMaterial::whereKey($this->materialId)->update([
-            'conversion_status' => 'failed',
-            'conversion_error' => mb_substr($exception?->getMessage() ?? 'Konversi materi gagal.', 0, 2000),
-        ]);
+        $material = LearningMaterial::find($this->materialId);
+        if ($material && $material->source_path === $this->sourcePath) {
+            $material->update([
+                'conversion_status' => 'failed',
+                'conversion_error' => mb_substr($exception?->getMessage() ?? 'Konversi materi gagal.', 0, 2000),
+            ]);
+        }
     }
 
     private function removeDirectory(string $directory): void
