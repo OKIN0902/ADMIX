@@ -48,6 +48,14 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/materials/{material}', [TeacherMaterialController::class, 'destroy'])->whereNumber('material');
         Route::get('/materials/{material}/slides/{slide}/image', [TeacherMaterialController::class, 'slideImage'])
             ->whereNumber('material')->whereNumber('slide')->name('teacher.materials.slides.image');
+        Route::get('/quizzes', [\App\Http\Controllers\TeacherQuizController::class, 'index'])->middleware('throttle:60,1');
+        Route::post('/quizzes', [\App\Http\Controllers\TeacherQuizController::class, 'store'])->middleware('throttle:20,1');
+        Route::get('/quizzes/{quiz}', [\App\Http\Controllers\TeacherQuizController::class, 'show'])->whereNumber('quiz');
+        Route::put('/quizzes/{quiz}', [\App\Http\Controllers\TeacherQuizController::class, 'update'])->whereNumber('quiz');
+        Route::put('/quizzes/{quiz}/questions', [\App\Http\Controllers\TeacherQuizController::class, 'saveQuestions'])->whereNumber('quiz');
+        Route::post('/quizzes/{quiz}/publish', [\App\Http\Controllers\TeacherQuizController::class, 'publish'])->whereNumber('quiz');
+        Route::post('/quizzes/{quiz}/unpublish', [\App\Http\Controllers\TeacherQuizController::class, 'unpublish'])->whereNumber('quiz');
+        Route::delete('/quizzes/{quiz}', [\App\Http\Controllers\TeacherQuizController::class, 'destroy'])->whereNumber('quiz');
     });
 
     Route::prefix('materials')->middleware([EnsureStudent::class, 'throttle:60,1'])->group(function () {
@@ -55,6 +63,16 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/{material}', [StudentMaterialController::class, 'show'])->whereNumber('material')->name('student.materials.show');
         Route::get('/{material}/slides/{slide}/image', [StudentMaterialController::class, 'slideImage'])
             ->whereNumber('material')->whereNumber('slide')->name('student.materials.slides.image');
+    });
+
+    Route::prefix('quizzes')->middleware([EnsureStudent::class, 'throttle:60,1'])->group(function () {
+        Route::get('/', [\App\Http\Controllers\StudentQuizController::class, 'index']);
+        Route::get('/{quiz}', [\App\Http\Controllers\StudentQuizController::class, 'show'])->whereNumber('quiz')->name('student.quizzes.show');
+        Route::post('/{quiz}/attempts', [\App\Http\Controllers\StudentQuizController::class, 'start'])->whereNumber('quiz')->middleware('throttle:10,1');
+    });
+
+    Route::post('/quiz-attempts/{attempt}/submit', [\App\Http\Controllers\StudentQuizController::class, 'submit'])
+        ->middleware(['auth:sanctum', EnsureStudent::class, 'throttle:10,1'])->whereNumber('attempt');
     });
 
     Route::post('/logout', [AuthController::class, 'logout']);
