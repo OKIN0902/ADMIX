@@ -92,6 +92,7 @@ class StudentQuizController extends Controller
                 'quiz_id' => $quiz->id,
                 'started_at' => $attempt->started_at->toISOString(),
                 'duration_minutes' => $quiz->duration_minutes,
+                'expires_at' => $attempt->started_at->copy()->addMinutes($quiz->duration_minutes)->toISOString(),
                 'total_questions' => $attempt->total_questions,
                 'max_score' => $attempt->max_score,
             ],
@@ -111,6 +112,11 @@ class StudentQuizController extends Controller
             abort_unless($locked->status === 'in_progress', 409, 'Quiz ini sudah dikumpulkan.');
 
             $quiz = Quiz::with('questions.options')->findOrFail($locked->quiz_id);
+            if (now()->greaterThan($locked->started_at->copy()->addMinutes($quiz->duration_minutes))) {
+                $locked->update(['status' => 'expired', 'submitted_at' => now()]);
+                return response()->json(['message' => 'Waktu pengerjaan quiz telah berakhir.'], 422);
+            }
+
             $questions = $quiz->questions->keyBy('id');
             $answers = collect($data['answers']);
             $questionIds = $answers->pluck('question_id');
