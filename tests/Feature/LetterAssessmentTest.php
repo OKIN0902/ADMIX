@@ -23,6 +23,7 @@ class LetterAssessmentTest extends TestCase
     private function context(): array
     {
         Sanctum::actingAs(User::factory()->create(['role' => 'murid']));
+        Http::swap(new \Illuminate\Http\Client\Factory());
         Http::fake(['*:generateContent' => Http::response(['candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => '{"evaluation":"passed","variant":0}']] ]] ]])]);
         $id = $this->postJson('/api/simulation/start')->assertCreated()->json('state.session_id');
         for ($i = 0; $i < 8; $i++) {
@@ -32,6 +33,7 @@ class LetterAssessmentTest extends TestCase
             $this->postJson("/api/simulation/$id/chat", ['message' => 'Kompetensi uji '.$i, 'request_id' => (string) Str::uuid()])->assertOk();
         }
         $logId = (string) Str::uuid();
+        Http::swap(new \Illuminate\Http\Client\Factory());
         Http::fake(['*:generateContent' => Http::response(['candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => json_encode(array_fill_keys(
             ['complaint_ok', 'inquiry_ok', 'alternative_1_ok', 'alternative_2_ok', 'distinct', 'comparison_ok'], true
         ))]] ]] ]])]);
@@ -58,6 +60,7 @@ class LetterAssessmentTest extends TestCase
 
     private function ai(array $overrides = []): void
     {
+        Http::swap(new \Illuminate\Http\Client\Factory());
         Http::fake(['*:generateContent' => Http::response(['candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => json_encode(array_replace(array_fill_keys(
             ['opening_ok', 'problem_ok', 'closing_ok', 'implementation_present', 'implementation_relevant', 'implementation_consequences', 'evaluation_present', 'evaluation_monitoring', 'evaluation_follow_up'], true
         ), $overrides))]] ]] ]])]);
@@ -92,6 +95,7 @@ class LetterAssessmentTest extends TestCase
     public function test_outage_does_not_record_and_ownership_is_enforced(): void
     {
         [$id, $logId] = $this->context();
+        Http::swap(new \Illuminate\Http\Client\Factory());
         Http::fake(['*:generateContent' => Http::response([], 503)]);
         $this->postJson("/api/simulation/$id/letter", $this->answer($logId))->assertServiceUnavailable();
         $this->assertSame(0, SimulationSession::findOrFail($id)->messages()->where('kind', 'letter')->count());
