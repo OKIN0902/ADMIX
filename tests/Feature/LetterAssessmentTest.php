@@ -23,9 +23,7 @@ class LetterAssessmentTest extends TestCase
     private function context(): array
     {
         Sanctum::actingAs(User::factory()->create(['role' => 'murid']));
-        Http::fake(['*/api/chat' => Http::response([
-            'done' => true, 'message' => ['content' => '{"evaluation":"passed","variant":0}'],
-        ])]);
+        Http::fake(['*:generateContent' => Http::response(['candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => '{"evaluation":"passed","variant":0}']] ]] ]])]);
         $id = $this->postJson('/api/simulation/start')->assertCreated()->json('state.session_id');
         for ($i = 0; $i < 8; $i++) {
             if ($i === 4) {
@@ -34,9 +32,9 @@ class LetterAssessmentTest extends TestCase
             $this->postJson("/api/simulation/$id/chat", ['message' => 'Kompetensi uji '.$i, 'request_id' => (string) Str::uuid()])->assertOk();
         }
         $logId = (string) Str::uuid();
-        Http::fake(['*/api/chat' => Http::response(['done' => true, 'message' => ['content' => json_encode(array_fill_keys(
+        Http::fake(['*:generateContent' => Http::response(['candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => json_encode(array_fill_keys(
             ['complaint_ok', 'inquiry_ok', 'alternative_1_ok', 'alternative_2_ok', 'distinct', 'comparison_ok'], true
-        ))]])]);
+        ))]] ]] ]])]);
         $this->postJson("/api/simulation/$id/logbook", [
             'request_id' => $logId, 'customer_name' => 'Budi Santoso', 'phone_number' => '081200001234',
             'order_code' => 'ADM-260914', 'complaint' => 'Terlambat tiga hari, belum diterima.',
@@ -60,9 +58,9 @@ class LetterAssessmentTest extends TestCase
 
     private function ai(array $overrides = []): void
     {
-        Http::fake(['*/api/chat' => Http::response(['done' => true, 'message' => ['content' => json_encode(array_replace(array_fill_keys(
+        Http::fake(['*:generateContent' => Http::response(['candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => json_encode(array_replace(array_fill_keys(
             ['opening_ok', 'problem_ok', 'closing_ok', 'implementation_present', 'implementation_relevant', 'implementation_consequences', 'evaluation_present', 'evaluation_monitoring', 'evaluation_follow_up'], true
-        ), $overrides))]])]);
+        ), $overrides))]] ]] ]])]);
     }
 
     public function test_context_score_and_idempotency(): void
@@ -72,8 +70,8 @@ class LetterAssessmentTest extends TestCase
         $body = $this->answer($logId);
         $this->postJson("/api/simulation/$id/letter", $body)->assertOk()
             ->assertJsonPath('indicator_3', 3)->assertJsonPath('indicator_4', 3)->assertJsonPath('completed', true);
-        Http::assertSent(fn ($req) => str_contains($req['messages'][1]['content'] ?? '', 'Meminta logistik menelusuri paket.')
-            && str_contains($req['messages'][1]['content'] ?? '', 'Kompetensi uji 7'));
+        Http::assertSent(fn ($req) => str_contains($req['contents'][0]['parts'][0]['text'] ?? '', 'Meminta logistik menelusuri paket.')
+            && str_contains($req['contents'][0]['parts'][0]['text'] ?? '', 'Kompetensi uji 7'));
         $this->postJson("/api/simulation/$id/letter", $body)->assertOk();
         $this->assertSame(1, SimulationSession::findOrFail($id)->messages()->where('kind', 'letter')->count());
         $this->postJson("/api/simulation/$id/letter", array_replace($body, ['opening' => 'Lain']))->assertConflict();
@@ -94,7 +92,7 @@ class LetterAssessmentTest extends TestCase
     public function test_outage_does_not_record_and_ownership_is_enforced(): void
     {
         [$id, $logId] = $this->context();
-        Http::fake(['*/api/chat' => Http::response([], 503)]);
+        Http::fake(['*:generateContent' => Http::response([], 503)]);
         $this->postJson("/api/simulation/$id/letter", $this->answer($logId))->assertServiceUnavailable();
         $this->assertSame(0, SimulationSession::findOrFail($id)->messages()->where('kind', 'letter')->count());
         Sanctum::actingAs(User::factory()->create(['role' => 'murid']));
