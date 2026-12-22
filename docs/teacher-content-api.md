@@ -53,7 +53,7 @@ Student:
 - `POST /api/quizzes/{id}/attempts`
 - `POST /api/quiz-attempts/{attempt}/submit`
 
-Quiz scores are calculated by Laravel from stored correct options; the client cannot submit its own score. One attempt can be submitted only once. Question editing and quiz deletion are blocked after attempts exist to preserve assessment history.
+Quiz scores are calculated by Laravel from stored correct options; the client cannot submit its own score. The server enforces the configured duration and expires late submissions. One attempt can be submitted only once. Question editing and quiz deletion are blocked after attempts exist to preserve assessment history.
 
 ## Teacher overview
 
