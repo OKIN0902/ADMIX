@@ -16,7 +16,7 @@ class TeacherMaterialController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $query = LearningMaterial::query()->withCount('slides')->latest('updated_at');
+        $query = LearningMaterial::query()->withCount('slides')->with('firstSlide')->latest('updated_at');
 
         if ($request->filled('stage')) {
             $query->where('stage', $request->integer('stage'));
@@ -219,6 +219,9 @@ class TeacherMaterialController extends Controller
             'conversion_status' => $material->conversion_status,
             'conversion_error' => $material->conversion_error,
             'slide_count' => $material->slide_count,
+            'thumbnail_url' => $material->firstSlide
+                ? route('teacher.materials.slides.image', [$material, $material->firstSlide])
+                : null,
             'slides_count' => $material->slides_count ?? $material->slides()->count(),
             'source_filename' => $material->source_filename,
             'source_size' => $material->source_size,
