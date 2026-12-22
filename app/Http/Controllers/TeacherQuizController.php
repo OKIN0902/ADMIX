@@ -13,9 +13,9 @@ class TeacherQuizController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $query = Quiz::query()->with('material:id,title')->withCount('questions')->latest('updated_at');
-        if ($request->filled('stage')) {
-            $query->where('stage', $request->integer('stage'));
+        $query = Quiz::query()->with('material:id,title,slot_number')->withCount('questions')->latest('updated_at');
+        if ($request->filled('material_id')) {
+            $query->where('learning_material_id', $request->integer('material_id'));
         }
         if ($request->filled('status')) {
             $query->where('status', $request->string('status')->toString());
@@ -25,7 +25,7 @@ class TeacherQuizController extends Controller
         }
 
         return response()->json([
-            'quizzes' => $query->orderBy('stage')->paginate(20)->through(fn (Quiz $quiz) => $this->summary($quiz)),
+            'quizzes' => $query->orderBy('id')->paginate(20)->through(fn (Quiz $quiz) => $this->summary($quiz)),
         ]);
     }
 
@@ -34,18 +34,15 @@ class TeacherQuizController extends Controller
         $data = $request->validate([
             'title' => ['required', 'string', 'max:180'],
             'description' => ['nullable', 'string', 'max:2000'],
-            'stage' => ['required', 'integer', 'between:1,3'],
-            'learning_material_id' => ['nullable', 'integer', 'exists:learning_materials,id'],
+            'learning_material_id' => ['required', 'integer', 'exists:learning_materials,id'],
             'duration_minutes' => ['required', 'integer', 'between:1,240'],
         ]);
 
-        if (! empty($data['learning_material_id'])) {
-            $material = LearningMaterial::fixedSlots()->findOrFail($data['learning_material_id']);
-            abort_unless($material->stage === (int) $data['stage'], 422, 'Stage quiz harus sama dengan stage materi terkait.');
-        }
+        LearningMaterial::fixedSlots()->findOrFail($data['learning_material_id']);
 
         $quiz = Quiz::create([
             ...$data,
+            'stage' => null,
             'created_by' => $request->user()->id,
             'status' => 'draft',
         ]);
@@ -55,7 +52,7 @@ class TeacherQuizController extends Controller
 
     public function show(Quiz $quiz): JsonResponse
     {
-        $quiz->load(['material:id,title', 'questions.options']);
+        $quiz->load(['material:id,title,slot_number', 'questions.options']);
 
         return response()->json([
             'quiz' => [
@@ -84,21 +81,14 @@ class TeacherQuizController extends Controller
         $data = $request->validate([
             'title' => ['sometimes', 'required', 'string', 'max:180'],
             'description' => ['sometimes', 'nullable', 'string', 'max:2000'],
-            'stage' => ['sometimes', 'required', 'integer', 'between:1,3'],
-            'learning_material_id' => ['sometimes', 'nullable', 'integer', 'exists:learning_materials,id'],
+            'learning_material_id' => ['sometimes', 'required', 'integer', 'exists:learning_materials,id'],
             'duration_minutes' => ['sometimes', 'required', 'integer', 'between:1,240'],
         ]);
 
-        if ($quiz->attempts()->exists()
-            && (array_key_exists('stage', $data) || array_key_exists('learning_material_id', $data))) {
-            abort(409, 'Stage atau materi terkait tidak dapat diubah setelah quiz mulai dikerjakan siswa.');
-        }
-
-        $stage = (int) ($data['stage'] ?? $quiz->stage);
-        $materialId = array_key_exists('learning_material_id', $data) ? $data['learning_material_id'] : $quiz->learning_material_id;
-        if ($materialId) {
-            $material = LearningMaterial::fixedSlots()->findOrFail($materialId);
-            abort_unless($material->stage === $stage, 422, 'Stage quiz harus sama dengan stage materi terkait.');
+        if (isset($data['learning_material_id'])) {
+            LearningMaterial::fixedSlots()->findOrFail($data['learning_material_id']);
+            abort_if($quiz->attempts()->exists() && (int) $data['learning_material_id'] !== $quiz->learning_material_id,
+                409, 'Materi terkait tidak dapat diubah setelah quiz memiliki riwayat pengerjaan.');
         }
 
         if ($data === []) {
@@ -159,10 +149,7 @@ class TeacherQuizController extends Controller
             abort_unless($question->options_count >= 2 && $question->correct_options_count === 1, 422, 'Setiap soal harus memiliki minimal dua pilihan dan tepat satu jawaban benar.');
         }
 
-        if ($quiz->learning_material_id) {
-            $material = LearningMaterial::fixedSlots()->findOrFail($quiz->learning_material_id);
-            abort_unless($material->status === 'published' && $material->conversion_status === 'ready', 422, 'Terbitkan materi terkait terlebih dahulu.');
-        }
+        abort_unless($quiz->learning_material_id && LearningMaterial::published()->whereKey($quiz->learning_material_id)->exists(), 422, 'Pilih dan terbitkan materi terkait terlebih dahulu.');
 
         $quiz->update(['status' => 'published', 'published_at' => now()]);
         return response()->json(['message' => 'Quiz berhasil diterbitkan.', 'quiz' => $this->summary($quiz->fresh())]);
@@ -229,7 +216,7 @@ class TeacherQuizController extends Controller
             'quiz' => [
                 'id' => $quiz->id,
                 'title' => $quiz->title,
-                'stage' => $quiz->stage,
+                'slot_number' => $quiz->material?->slot_number,
                 'status' => $quiz->status,
             ],
             'summary' => [
@@ -305,7 +292,7 @@ class TeacherQuizController extends Controller
             'id' => $quiz->id,
             'title' => $quiz->title,
             'description' => $quiz->description,
-            'stage' => $quiz->stage,
+            'slot_number' => $quiz->material?->slot_number,
             'learning_material_id' => $quiz->learning_material_id,
             'material_title' => $quiz->material?->title,
             'duration_minutes' => $quiz->duration_minutes,

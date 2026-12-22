@@ -17,32 +17,13 @@ class MaterialManagementTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_teacher_upload_creates_draft_and_queues_slide_conversion(): void
+    public function test_teacher_cannot_add_a_fourth_material(): void
     {
-        Storage::fake('local');
         Queue::fake();
         Sanctum::actingAs(User::factory()->create(['role' => 'teacher']));
-
-        $response = $this->post('/api/teacher/materials', [
-            'title' => 'Pelayanan Prima Melalui Telepon',
-            'stage' => 2,
-            'sort_order' => 1,
-            'description' => 'Etika dan teknik bertelepon.',
-            'file' => UploadedFile::fake()->createWithContent('materi-telepon.pdf', "%PDF-1.7\n1 0 obj\n<<>>\nendobj\n%%EOF"),
-        ], ['Accept' => 'application/json']);
-
-        $response->assertStatus(202)
-            ->assertJsonPath('material.status', 'draft')
-            ->assertJsonPath('material.conversion_status', 'pending');
-
-        $this->assertDatabaseHas('learning_materials', [
-            'title' => 'Pelayanan Prima Melalui Telepon',
-            'stage' => 2,
-            'status' => 'draft',
-            'conversion_status' => 'pending',
-        ]);
-
-        Queue::assertPushed(ConvertMaterialToSlides::class);
+        $this->postJson('/api/teacher/materials', [])->assertStatus(405);
+        $this->assertDatabaseCount('learning_materials', 0);
+        Queue::assertNothingPushed();
     }
 
     public function test_teacher_cannot_publish_material_before_conversion_is_ready(): void
@@ -53,7 +34,7 @@ class MaterialManagementTest extends TestCase
         $material = LearningMaterial::create([
             'created_by' => $teacher->id,
             'title' => 'Konsep Dasar Pelayanan Prima',
-            'stage' => 1,
+            'stage' => null, 'slot_number' => 1,
             'sort_order' => 1,
             'source_disk' => 'local',
             'source_path' => 'materials/source/test.pdf',
@@ -66,7 +47,7 @@ class MaterialManagementTest extends TestCase
 
         $this->postJson('/api/teacher/materials/'.$material->id.'/publish')
             ->assertUnprocessable()
-            ->assertJsonPath('message', 'Materi belum selesai dikonversi menjadi slide.');
+            ->assertJsonPath('message', 'Materi belum siap diterbitkan.');
 
         $this->assertDatabaseHas('learning_materials', [
             'id' => $material->id,
@@ -81,7 +62,7 @@ class MaterialManagementTest extends TestCase
         $material = LearningMaterial::create([
             'created_by' => $teacher->id,
             'title' => 'Materi Uji Gambar',
-            'stage' => 1,
+            'stage' => null, 'slot_number' => 1,
             'source_disk' => 'local',
             'source_path' => 'materials/source/test.pdf',
             'source_filename' => 'test.pdf',
@@ -117,7 +98,7 @@ class MaterialManagementTest extends TestCase
         $published = LearningMaterial::create([
             'created_by' => $teacher->id,
             'title' => 'Pelayanan Prima Melalui Telepon',
-            'stage' => 2,
+            'stage' => null, 'slot_number' => 2,
             'sort_order' => 1,
             'source_disk' => 'local',
             'source_path' => 'materials/source/telepon.pdf',
@@ -130,7 +111,7 @@ class MaterialManagementTest extends TestCase
             'published_at' => now(),
         ]);
         Storage::disk('local')->put('materials/slides/slide-001.webp', 'fake-image');
-        MaterialSlide::create([
+        $publishedSlide = MaterialSlide::create([
             'learning_material_id' => $published->id,
             'slide_number' => 1,
             'disk' => 'local',
@@ -144,7 +125,7 @@ class MaterialManagementTest extends TestCase
         LearningMaterial::create([
             'created_by' => $teacher->id,
             'title' => 'Draft Materi',
-            'stage' => 1,
+            'stage' => null, 'slot_number' => 1,
             'source_disk' => 'local',
             'source_path' => 'materials/source/draft.pdf',
             'source_filename' => 'draft.pdf',
@@ -155,12 +136,11 @@ class MaterialManagementTest extends TestCase
             'slide_count' => 1,
         ]);
 
-        Sanctum::actingAs(User::factory()->create(['role' => 'murid']));
         $this->getJson('/api/materials')
             ->assertOk()
             ->assertJsonCount(1, 'materials')
             ->assertJsonPath('materials.0.title', 'Pelayanan Prima Melalui Telepon')
-            ->assertJsonPath('materials.0.stage', 2)
+            ->assertJsonPath('materials.0.slot_number', 2)
             ->assertJsonStructure(['materials' => [['thumbnail_url']]]);
 
         $this->getJson('/api/materials/'.$published->id)
@@ -168,8 +148,7 @@ class MaterialManagementTest extends TestCase
             ->assertJsonPath('material.slide_count', 1)
             ->assertJsonPath('material.slides.0.slide_number', 1);
 
-        Sanctum::actingAs(User::factory()->create(['role' => 'murid']));
-        $this->get('/api/materials/'.$published->id.'/slides/1/image')
+        $this->get('/api/materials/'.$published->id.'/slides/'.$publishedSlide->id.'/image')
             ->assertOk()
             ->assertHeader('Content-Type', 'image/webp');
     }
@@ -181,3 +160,4 @@ class MaterialManagementTest extends TestCase
         $this->getJson('/api/teacher/materials')->assertForbidden();
     }
 }
+

@@ -12,9 +12,7 @@ class StudentQuizController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $query = Quiz::where('status', 'published')->where(function ($query) {
-            $query->whereNull('learning_material_id')->orWhereHas('material', fn ($material) => $material->where('status', 'published')->where('conversion_status', 'ready'));
-        })->with('material:id,title')->withCount('questions')->orderBy('stage')->orderBy('id');
+        $query = Quiz::where('status', 'published')->whereNull('learning_material_id')->with('material:id,title')->withCount('questions')->orderBy('stage')->orderBy('id');
 
         if ($request->filled('stage')) {
             $query->where('stage', $request->integer('stage'));
@@ -41,9 +39,7 @@ class StudentQuizController extends Controller
     public function show(Quiz $quiz): JsonResponse
     {
         abort_unless($quiz->status === 'published', 404);
-        if ($quiz->learning_material_id) {
-            abort_unless($quiz->material()->where('status', 'published')->where('conversion_status', 'ready')->exists(), 404);
-        }
+        abort_if($quiz->learning_material_id, 403, 'Quiz materi hanya dapat dibuka melalui sesi membaca.');
         $quiz->load('questions.options');
 
         return response()->json([
@@ -71,9 +67,7 @@ class StudentQuizController extends Controller
     public function start(Request $request, Quiz $quiz): JsonResponse
     {
         abort_unless($quiz->status === 'published', 404);
-        if ($quiz->learning_material_id) {
-            abort_unless($quiz->material()->where('status', 'published')->where('conversion_status', 'ready')->exists(), 404);
-        }
+        abort_if($quiz->learning_material_id, 403, 'Quiz materi hanya dapat dibuka melalui sesi membaca.');
         abort_unless($quiz->questions()->exists(), 422, 'Quiz belum memiliki soal.');
 
         $attempt = QuizAttempt::create([
@@ -168,3 +162,4 @@ class StudentQuizController extends Controller
         });
     }
 }
+

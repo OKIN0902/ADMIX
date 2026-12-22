@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class LearningMaterial extends Model
 {
     protected $fillable = [
-        'created_by', 'title', 'stage', 'sort_order', 'description', 'content', 'slot_stage', 'revision_of_id',
+        'created_by', 'title', 'stage', 'sort_order', 'description', 'content', 'slot_number', 'revision_of_id',
         'video_url', 'source_disk', 'source_path', 'source_filename', 'source_mime',
         'source_size', 'status', 'conversion_status', 'conversion_error',
         'slide_count', 'published_at',
@@ -20,7 +20,7 @@ class LearningMaterial extends Model
     {
         return [
             'stage' => 'integer',
-            'slot_stage' => 'integer',
+            'slot_number' => 'integer',
             'revision_of_id' => 'integer',
             'sort_order' => 'integer',
             'source_size' => 'integer',
@@ -56,7 +56,7 @@ class LearningMaterial extends Model
 
     public function scopeFixedSlots($query)
     {
-        return $query->whereNotNull('slot_stage');
+        return $query->whereBetween('slot_number', [1, 3]);
     }
 
     public function scopePublished($query)

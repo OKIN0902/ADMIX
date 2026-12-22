@@ -27,31 +27,31 @@ class ImportFixedMaterials extends Command
         $titles = [1 => 'Konsep Dasar Pelayanan Prima', 2 => 'Pelayanan Prima Melalui Telepon', 3 => 'Pelayanan Prima Secara Tertulis'];
         $sources = [];
         // Check every input before changing any slot.
-        foreach ($titles as $stage => $title) {
-            $path = $directory.'/Materi '.$stage.'.pdf';
+        foreach ($titles as $number => $title) {
+            $path = $directory.'/Materi '.$number.'.pdf';
             if (!is_file($path) || !is_readable($path) || filesize($path) > 51200 * 1024 || file_get_contents($path, false, null, 0, 5) !== '%PDF-') {
                 $this->error('PDF tidak valid: '.$path);
                 return self::FAILURE;
             }
-            $slot = LearningMaterial::fixedSlots()->where('slot_stage', $stage)->first();
+            $slot = LearningMaterial::fixedSlots()->where('slot_number', $number)->first();
             $same = $slot && Storage::disk($slot->source_disk)->exists($slot->source_path)
                 && hash_file('sha256', Storage::disk($slot->source_disk)->path($slot->source_path)) === hash_file('sha256', $path);
             if ($slot && !$same && !$this->option('replace-existing')) {
-                $this->error('Stage '.$stage.' sudah memiliki materi berbeda. Gunakan --replace-existing jika memang ingin mengganti.');
+                $this->error('Materi '.$number.' sudah memiliki materi berbeda. Gunakan --replace-existing jika memang ingin mengganti.');
                 return self::FAILURE;
             }
             if ($slot && $slot->revision()->exists()) {
-                $this->error('Stage '.$stage.' memiliki revisi tertunda. Selesaikan revisi sebelum impor awal.');
+                $this->error('Materi '.$number.' memiliki revisi tertunda. Selesaikan revisi sebelum impor awal.');
                 return self::FAILURE;
             }
             if ($slot && !$same && in_array($slot->conversion_status, ['pending', 'processing'], true)) {
-                $this->error('Tunggu konversi materi Stage '.$stage.' sebelum mengganti.');
+                $this->error('Tunggu konversi materi Materi '.$number.' sebelum mengganti.');
                 return self::FAILURE;
             }
-            $sources[$stage] = [$path, $slot, $same];
+            $sources[$number] = [$path, $slot, $same];
         }
-        foreach ($sources as $stage => [$path, $slot, $same]) {
-            $this->info('Materi '.$stage.': '.$titles[$stage]);
+        foreach ($sources as $number => [$path, $slot, $same]) {
+            $this->info('Materi '.$number.': '.$titles[$number]);
             if ($slot && $same && $slot->status === 'published' && $slot->conversion_status === 'ready' && $slot->slides()->exists()) {
                 $this->line('Sudah terbit; dilewati.');
                 continue;
@@ -62,8 +62,8 @@ class ImportFixedMaterials extends Command
                 if (!$stored) { $this->error('Berkas gagal disimpan.'); return self::FAILURE; }
                 try {
                     $slot = LearningMaterial::create([
-                        'created_by' => $teacher->id, 'title' => $titles[$stage], 'stage' => $stage,
-                        'slot_stage' => $stage, 'sort_order' => $stage,
+                        'created_by' => $teacher->id, 'title' => $titles[$number], 'stage' => null,
+                        'slot_number' => $number, 'sort_order' => $number,
                         'source_disk' => 'local', 'source_path' => $stored, 'source_filename' => basename($path),
                         'source_mime' => 'application/pdf', 'source_size' => filesize($path),
                         'status' => 'draft', 'conversion_status' => 'pending',
@@ -85,7 +85,7 @@ class ImportFixedMaterials extends Command
                 (new ConvertMaterialToSlides($revision->id, $revision->source_path))->handle();
                 $service->publish($slot, $revision->id);
             }
-            $slot->update(['title' => $titles[$stage]]);
+            $slot->update(['title' => $titles[$number], 'stage' => null, 'sort_order' => $number]);
             $this->info('Terbit: '.$slot->fresh()->slide_count.' slide.');
         }
         return self::SUCCESS;

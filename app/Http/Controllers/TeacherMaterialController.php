@@ -20,8 +20,8 @@ class TeacherMaterialController extends Controller
     {
         $query = LearningMaterial::fixedSlots()->withCount('slides')->with(['firstSlide', 'revision']);
 
-        if ($request->filled('stage')) {
-            $query->where('stage', $request->integer('stage'));
+        if ($request->filled('slot_number')) {
+            $query->where('slot_number', $request->integer('slot_number'));
         }
         if ($request->filled('status')) {
             $query->where('status', $request->string('status')->toString());
@@ -31,7 +31,7 @@ class TeacherMaterialController extends Controller
             $query->where('title', 'like', '%'.$search.'%');
         }
 
-        $materials = $query->orderBy('stage')->orderBy('sort_order')->paginate(20);
+        $materials = $query->orderBy('slot_number')->orderBy('sort_order')->paginate(20);
 
         return response()->json([
             'materials' => $materials->through(fn (LearningMaterial $material) => $this->summary($material)),
@@ -46,7 +46,7 @@ class TeacherMaterialController extends Controller
 
     public function show(LearningMaterial $material): JsonResponse
     {
-        abort_unless($material->slot_stage !== null, 404);
+        abort_unless($material->slot_number !== null, 404);
         $material->load(['slides', 'revision.slides']);
         $revision = $material->revision;
         return response()->json([
@@ -72,19 +72,19 @@ class TeacherMaterialController extends Controller
 
     public function update(Request $request, LearningMaterial $material): JsonResponse
     {
-        abort_unless($material->slot_stage !== null, 404);
+        abort_unless($material->slot_number !== null, 404);
         $data = $request->validate([
             'title' => ['sometimes', 'required', 'string', 'max:180'],
-            'stage' => ['sometimes', 'required', 'integer', 'between:1,3'],
+            'slot_number' => ['sometimes', 'required', 'integer', 'between:1,3'],
             'sort_order' => ['sometimes', 'integer', 'min:0', 'max:10000'],
             'description' => ['sometimes', 'nullable', 'string', 'max:2000'],
             'content' => ['sometimes', 'nullable', 'string', 'max:50000'],
             'video_url' => ['sometimes', 'nullable', 'url', 'max:2048'],
         ]);
 
-        abort_if(isset($data['stage']) && (int) $data['stage'] !== $material->slot_stage, 422, 'Stage materi tidak dapat diubah.');
+        abort_if(isset($data['slot_number']) && (int) $data['slot_number'] !== $material->slot_number, 422, 'Nomor materi tidak dapat diubah.');
         abort_if(isset($data['sort_order']) && (int) $data['sort_order'] !== $material->sort_order, 422, 'Urutan materi tidak dapat diubah.');
-        unset($data['stage'], $data['sort_order']);
+        unset($data['slot_number'], $data['sort_order']);
         if ($data === []) {
             return response()->json(['message' => 'Tidak ada perubahan materi.'], 422);
         }
@@ -95,7 +95,7 @@ class TeacherMaterialController extends Controller
 
     public function replaceSource(Request $request, LearningMaterial $material, FixedMaterialService $service): JsonResponse
     {
-        abort_unless($material->slot_stage !== null, 404);
+        abort_unless($material->slot_number !== null, 404);
         $data = $request->validate(['file' => ['required', 'file', 'max:51200']]);
         $file = $data['file'];
         $this->assertSupportedSourceFile($file);
@@ -110,7 +110,7 @@ class TeacherMaterialController extends Controller
 
     public function publish(Request $request, LearningMaterial $material, FixedMaterialService $service): JsonResponse
     {
-        abort_unless($material->slot_stage !== null, 404);
+        abort_unless($material->slot_number !== null, 404);
         $data = $request->validate(['revision_id' => ['nullable', 'integer', 'min:1']]);
         $slot = $service->publish($material, isset($data['revision_id']) ? (int) $data['revision_id'] : null);
         return response()->json(['message' => 'Materi berhasil diterbitkan.', 'material' => $this->summary($slot)]);
@@ -134,7 +134,7 @@ class TeacherMaterialController extends Controller
         // Resolve the nested resource explicitly. This avoids ambiguity in
         // implicit nested route-model binding for /materials/{material}/slides/{slide}.
         $materialModel = LearningMaterial::findOrFail($material);
-        abort_unless($materialModel->slot_stage !== null || $materialModel->revision_of_id !== null, 404);
+        abort_unless($materialModel->slot_number !== null || $materialModel->revision_of_id !== null, 404);
         $slideModel = MaterialSlide::query()
             ->where('learning_material_id', $materialModel->id)
             ->findOrFail($slide);
@@ -209,7 +209,7 @@ class TeacherMaterialController extends Controller
         return [
             'id' => $material->id,
             'title' => $material->title,
-            'stage' => $material->stage,
+            'slot_number' => $material->slot_number,
             'sort_order' => $material->sort_order,
             'description' => $material->description,
             'status' => $material->status,

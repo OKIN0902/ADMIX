@@ -1,31 +1,33 @@
-# Tiga materi tetap ADMIX
+# Materi dan latihan independen ADMIX
 
-Materi 1 / Stage 1: Konsep Dasar Pelayanan Prima (20 halaman PDF asli).
-Materi 2 / Stage 2: Pelayanan Prima Melalui Telepon (15 halaman).
-Materi 3 / Stage 3: Pelayanan Prima Secara Tertulis (23 halaman).
+Tiga slot tetap: Materi 1 — Konsep Dasar Pelayanan Prima, Materi 2 — Pelayanan Prima Melalui Telepon, Materi 3 — Pelayanan Prima Secara Tertulis. `slot_number` tidak terkait Stage permainan. Kolom `stage` lama hanya untuk kompatibilitas riwayat, bukan aturan akses.
 
-## Setup awal
+## Setup database lokal (sekali)
+Cadangkan database DAN storage sebelum migrasi. Salin tiga PDF pemilik proyek ke `storage/app/material-initial/` (jangan commit PDF). Nama berkas: `Materi 1.pdf`, `Materi 2.pdf`, `Materi 3.pdf`.
 
-Cadangkan database dan storage sebelum migrasi. Letakkan file pemilik proyek di storage/app/material-initial/ dengan nama Materi 1.pdf, Materi 2.pdf, dan Materi 3.pdf. Jangan commit PDF ke Git.
+Pada database lama yang sudah diperiksa, ID 1 menjadi slot materi pertama; ID 2 (PPTX uji) tetap tersimpan dengan nomor slot NULL. Migrasi penyiapan mempertahankan ID tertua per nomor legacy, tidak menghapus duplikat, dan migrasi berikutnya menjadikan nomor slot independen. Pastikan pemetaan ini sesuai database yang digunakan.
 
-Migrasi memilih ID terkecil sebagai slot kanonis untuk setiap Stage. Duplikat lama tidak dihapus; baris duplikat tetap tersimpan dengan slot_stage NULL dan tidak tampil pada katalog siswa/guru. Untuk database yang sedang diperbaiki: ID 1 menjadi Stage 1, ID 2 tetap sebagai arsip, Stage 2 dan 3 dibuat dari PDF awal.
+```bash
+docker compose exec app php artisan migrate
+docker compose exec --user www-data app php artisan admix:import-fixed-materials storage/app/material-initial --teacher=23 --replace-existing
+docker compose restart worker
+```
 
-Perintah:
+Gunakan ID akun guru yang benar. `--replace-existing` menyetujui penggantian materi aktif setelah konversi sukses; lakukan hanya setelah backup. Impor awal otomatis menerbitkan tiga PDF secara sinkron, bukan revisi guru biasa. Bila gagal, periksa status sebelum mencoba lagi. Materi lama tetap aktif selama konversi revisi. PDF/PPTX sumber privat; gambar slide materi terbit bisa dibaca tanpa login. Berkas lama dari slot aktif dipensiunkan setelah terbit.
 
-    docker compose exec app php artisan migrate
-    docker compose exec --user www-data app php artisan admix:import-fixed-materials storage/app/material-initial --replace-existing
-    docker compose restart worker
+## Guru
+1. Edit salah satu dari tiga slot, unggah PDF/PPTX (maks. 50 MB).
+2. Tunggu konversi, muat ulang dan buka Preview Revisi.
+3. Tekan Terbitkan Revisi; ID materi dan kaitan latihan tetap.
+4. Tambah quiz: pilih materi terkait, durasi, soal, kunci jawaban; terbitkan. Quiz lama tanpa materi tidak muncul pada latihan tamu; hubungkan jika memang sesuai.
+5. Halaman riwayat quiz hanya menampilkan riwayat akun lama, bukan latihan tamu.
 
-Opsi --replace-existing diperlukan karena ID 1 sudah berisi PDF lama yang berbeda. Proses impor memeriksa ketiga PDF terlebih dahulu, lalu mengganti Stage 1 melalui mekanisme revisi, dan membuat slot Stage 2 serta 3. Jangan jalankan command ini bersamaan dengan impor lain. Jika command terputus di tengah, periksa daftar materi dan jalankan ulang; materi yang sudah identik dan terbit akan dilewati.
+## Tamu
+Buka Materi 1, 2 atau 3 tanpa login. Setiap slide yang berhasil muncul diakui secara berurutan oleh server; tombol Coba Latihan Quiz hanya aktif setelah semua slide dan bila quiz telah diterbitkan. Quiz yang tersedia hanya milik materi itu. Skor diperiksa server, sementara dan tidak terkait akun maupun Stage. Pembukaan ulang selalu membuat token baru mulai dari nol. Token lama kedaluwarsa; revisi materi membatalkan token lama. Server memverifikasi urutan tampilan, bukan menyatakan seseorang benar-benar membaca isi. Fallback slide lokal tidak dapat membuka latihan server.
 
-PDF awal dikonversi dan diterbitkan oleh command impor. PDF asli disimpan privat di Laravel. Revisi berikutnya dilakukan dari Portal Guru: unggah, tunggu konversi, preview, lalu terbitkan manual.
+Queue worker `materials` memerlukan LibreOffice, Poppler, cwebp. Sesi tamu menggunakan cache Laravel dengan atomic lock (database, Redis, atau file pada satu server); gunakan cache bersama untuk lebih dari satu instance.
 
-## Revisi guru
-
-1. Pilih salah satu dari tiga slot.
-2. Unggah PDF/PPTX pengganti (maksimal 50 MB).
-3. Materi aktif tetap tersedia selama konversi.
-4. Preview revisi, lalu terbitkan. Backend memeriksa ID revisi yang dipreview.
-5. ID slot dan relasi Quiz tidak berubah.
-
-Queue worker materials harus berjalan; pastikan image Docker memiliki LibreOffice, Poppler, dan cwebp.
+## Pengujian
+```bash
+docker compose exec app php artisan test --filter='GuestLearningTest|FixedMaterialRevisionTest|MaterialManagementTest|QuizManagementTest'
+```

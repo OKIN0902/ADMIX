@@ -28,7 +28,7 @@ class FixedMaterialService
                 }
                 return LearningMaterial::create([
                     'created_by' => $slot->created_by,
-                    'title' => $slot->title, 'stage' => $slot->stage,
+                    'title' => $slot->title, 'stage' => null,
                     'sort_order' => $slot->sort_order, 'description' => $slot->description,
                     'content' => $slot->content, 'video_url' => $slot->video_url,
                     'revision_of_id' => $slot->id,

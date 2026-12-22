@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Quiz;
+use App\Models\LearningMaterial;
 use App\Models\QuizAttempt;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -15,12 +16,22 @@ class QuizManagementTest extends TestCase
 
     public function test_teacher_can_create_questions_and_publish_quiz(): void
     {
-        Sanctum::actingAs(User::factory()->create(['role' => 'teacher']));
+        $teacher = User::factory()->create(['role' => 'teacher']);
+        Sanctum::actingAs($teacher);
+        $material = LearningMaterial::create([
+            'created_by' => $teacher->id, 'title' => 'Materi Telepon', 'slot_number' => 2,
+            'source_path' => 'materials/telepon.pdf', 'source_filename' => 'telepon.pdf',
+            'source_mime' => 'application/pdf', 'source_size' => 100,
+            'status' => 'published', 'conversion_status' => 'ready',
+        ]);
+        $this->postJson('/api/teacher/quizzes', [
+            'title' => 'Tanpa materi', 'duration_minutes' => 10,
+        ])->assertUnprocessable();
 
         $quizId = $this->postJson('/api/teacher/quizzes', [
             'title' => 'Etika Bertelepon',
             'description' => 'Kuis materi pelayanan prima.',
-            'stage' => 2,
+            'learning_material_id' => $material->id,
             'duration_minutes' => 10,
         ])->assertCreated()->json('quiz.id');
 
@@ -186,3 +197,4 @@ class QuizManagementTest extends TestCase
         $this->getJson('/api/teacher/quizzes')->assertForbidden();
     }
 }
+

@@ -16,19 +16,19 @@ class StudentMaterialController extends Controller
         $query = LearningMaterial::published()
             ->withCount('slides')
             ->with('firstSlide')
-            ->orderBy('stage')
+            ->orderBy('slot_number')
             ->orderBy('sort_order')
             ->orderBy('id');
 
-        if ($request->filled('stage')) {
-            $query->where('stage', $request->integer('stage'));
+        if ($request->filled('slot_number')) {
+            $query->where('slot_number', $request->integer('slot_number'));
         }
 
         return response()->json([
             'materials' => $query->get()->map(fn (LearningMaterial $material) => [
                 'id' => $material->id,
                 'title' => $material->title,
-                'stage' => $material->stage,
+                'slot_number' => $material->slot_number,
                 'sort_order' => $material->sort_order,
                 'description' => $material->description,
                 'slide_count' => $material->slide_count,
@@ -43,14 +43,14 @@ class StudentMaterialController extends Controller
 
     public function show(LearningMaterial $material): JsonResponse
     {
-        abort_unless($material->slot_stage !== null && $material->status === 'published' && $material->conversion_status === 'ready', 404);
+        abort_unless($material->slot_number !== null && $material->status === 'published' && $material->conversion_status === 'ready', 404);
         $material->load('slides');
 
         return response()->json([
             'material' => [
                 'id' => $material->id,
                 'title' => $material->title,
-                'stage' => $material->stage,
+                'slot_number' => $material->slot_number,
                 'description' => $material->description,
                 'content' => $material->content,
                 'video_url' => $material->video_url,

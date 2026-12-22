@@ -26,7 +26,7 @@ class FixedMaterialRevisionTest extends TestCase
         Storage::disk('local')->put('materials/source/original.pdf', '%PDF-original');
         Storage::disk('local')->put('materials/old.webp', 'old');
         $slot = LearningMaterial::create([
-            'created_by' => $teacher->id, 'title' => 'Materi 1', 'stage' => 1, 'slot_stage' => 1,
+            'created_by' => $teacher->id, 'title' => 'Materi 1', 'stage' => 1, 'slot_number' => 1,
             'sort_order' => 1, 'source_disk' => 'local', 'source_path' => 'materials/source/original.pdf',
             'source_filename' => 'original.pdf', 'source_mime' => 'application/pdf', 'source_size' => 13,
             'status' => 'published', 'conversion_status' => 'ready', 'slide_count' => 1, 'published_at' => now(),
@@ -36,7 +36,7 @@ class FixedMaterialRevisionTest extends TestCase
         Sanctum::actingAs($teacher);
         $this->postJson('/api/teacher/materials', [])->assertStatus(405);
         $this->deleteJson('/api/teacher/materials/'.$slot->id)->assertStatus(405);
-        $this->putJson('/api/teacher/materials/'.$slot->id, ['stage' => 2])->assertStatus(422);
+        $this->putJson('/api/teacher/materials/'.$slot->id, ['slot_number' => 2])->assertStatus(422);
         $file = UploadedFile::fake()->createWithContent('revision.pdf', '%PDF-new');
         $this->post('/api/teacher/materials/'.$slot->id.'/source', ['file' => $file], ['Accept' => 'application/json'])->assertStatus(202);
         $revision = $slot->revision()->firstOrFail();
