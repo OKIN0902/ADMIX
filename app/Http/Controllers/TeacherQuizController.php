@@ -88,6 +88,11 @@ class TeacherQuizController extends Controller
             'duration_minutes' => ['sometimes', 'required', 'integer', 'between:1,240'],
         ]);
 
+        if ($quiz->attempts()->exists()
+            && (array_key_exists('stage', $data) || array_key_exists('learning_material_id', $data))) {
+            abort(409, 'Stage atau materi terkait tidak dapat diubah setelah quiz mulai dikerjakan siswa.');
+        }
+
         $stage = (int) ($data['stage'] ?? $quiz->stage);
         $materialId = $data['learning_material_id'] ?? $quiz->learning_material_id;
         if ($materialId) {
@@ -105,6 +110,8 @@ class TeacherQuizController extends Controller
 
     public function saveQuestions(Request $request, Quiz $quiz): JsonResponse
     {
+        abort_if($quiz->attempts()->exists(), 409, 'Soal tidak dapat diubah setelah quiz mulai dikerjakan siswa. Buat quiz baru untuk versi berikutnya.');
+
         $data = $request->validate([
             'questions' => ['required', 'array', 'min:1', 'max:100'],
             'questions.*.question' => ['required', 'string', 'max:2000'],
