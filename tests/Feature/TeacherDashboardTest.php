@@ -47,9 +47,9 @@ class TeacherDashboardTest extends TestCase
             ->assertJsonPath('summary.total_students', 2)
             ->assertJsonPath('summary.completed_all_stages', 1)
             ->assertJsonPath('summary.not_started', 1)
-            ->assertJsonPath('average_stars.stage_1', 3.0)
-            ->assertJsonPath('average_stars.stage_2', 3.0)
-            ->assertJsonPath('average_stars.stage_3', 3.0);
+            ->assertJsonPath('average_stars.stage_1', 3)
+            ->assertJsonPath('average_stars.stage_2', 3)
+            ->assertJsonPath('average_stars.stage_3', 3);
 
         $this->getJson('/api/teacher/students?progress=completed')
             ->assertOk()
