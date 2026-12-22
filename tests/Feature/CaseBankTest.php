@@ -76,7 +76,7 @@ class CaseBankTest extends TestCase
         $this->postJson("/api/simulation/$id/logbook", [
             'request_id' => $logId, 'customer_name' => $case['customer_name'], 'phone_number' => $case['phone_number'],
             'order_code' => 'ORD-102', 'complaint' => 'Status pembayaran pesanan belum terverifikasi meskipun rekening telah terdebit.',
-            'inquiry_result' => 'Keranjang 12 stapler, ORDER-503, belum dibayar.',
+            'inquiry_result' => 'ORD-102 berisi 12 stapler dengan subtotal Rp384.000; gateway masih pending, tetapi mutasi rekening menunjukkan debit Rp384.000 dan rekonsiliasi belum selesai.',
             'alternative_1' => 'Koordinasi tim digital untuk memeriksa log error.',
             'alternative_2' => 'Bantu pemesanan melalui kanal resmi alternatif.',
             'comparison' => 'Perbaikan sistem mengatasi gangguan tetapi perlu waktu; kanal alternatif membantu pemenuhan tetapi perlu konfirmasi.',
