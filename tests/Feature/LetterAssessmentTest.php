@@ -22,7 +22,7 @@ class LetterAssessmentTest extends TestCase
 
     private function context(): array
     {
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->create(['role' => 'murid']));
         Http::fake(['*/api/chat' => Http::response([
             'done' => true, 'message' => ['content' => '{"evaluation":"passed","variant":0}'],
         ])]);
@@ -97,7 +97,7 @@ class LetterAssessmentTest extends TestCase
         Http::fake(['*/api/chat' => Http::response([], 503)]);
         $this->postJson("/api/simulation/$id/letter", $this->answer($logId))->assertServiceUnavailable();
         $this->assertSame(0, SimulationSession::findOrFail($id)->messages()->where('kind', 'letter')->count());
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->create(['role' => 'murid']));
         $this->postJson("/api/simulation/$id/letter", $this->answer($logId))->assertNotFound();
     }
 }
