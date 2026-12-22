@@ -22,6 +22,13 @@ class CaseBankTest extends TestCase
     public function test_twenty_unique_cases_and_idempotent_start(): void
     {
         Sanctum::actingAs(User::factory()->create(['role' => 'murid']));
+        $bank = config('simulation_cases');
+        $this->assertCount(20, $bank);
+        foreach ($bank as $index => $case) {
+            $this->assertSame('nomor pesanan', $case['reference_label']);
+            $this->assertSame(sprintf('ORD-%03d', 85 + $index), $case['order_code']);
+        }
+
         $codes = [];
         for ($i = 0; $i < 20; $i++) {
             $uuid = (string) Str::uuid();
@@ -43,7 +50,7 @@ class CaseBankTest extends TestCase
         $this->postJson('/api/simulation/start', ['retry_of' => $old->id])->assertNotFound();
     }
 
-    public function test_non_order_case_uses_same_snapshot_across_three_stages(): void
+    public function test_order_case_uses_same_snapshot_across_three_stages(): void
     {
         $case = collect(config('simulation_cases'))->firstWhere('case_code', 'ADMIX-18');
         config(['simulation_cases' => [$case]]);
@@ -54,8 +61,8 @@ class CaseBankTest extends TestCase
             ->assertCreated()->assertJsonPath('state.case_code', 'ADMIX-18')->json('state.session_id');
         for ($i = 0; $i < 8; $i++) {
             if ($i === 4) {
-                $this->postJson("/api/simulation/$id/order", ['code' => 'CART-102', 'request_id' => (string) Str::uuid()])
-                    ->assertOk()->assertJsonPath('state.order_details.order_code', 'CART-102')
+                $this->postJson("/api/simulation/$id/order", ['code' => 'ORD-102', 'request_id' => (string) Str::uuid()])
+                    ->assertOk()->assertJsonPath('state.order_details.order_code', 'ORD-102')
                     ->assertJsonCount(2, 'state.evidence');
             }
             $this->postJson("/api/simulation/$id/chat", ['message' => 'Kompetensi uji '.$i, 'request_id' => (string) Str::uuid()])->assertOk();
@@ -68,7 +75,7 @@ class CaseBankTest extends TestCase
                 ['complaint_ok', 'inquiry_ok', 'alternative_1_ok', 'alternative_2_ok', 'distinct', 'comparison_ok'], true))]] ]] ]])]);
         $this->postJson("/api/simulation/$id/logbook", [
             'request_id' => $logId, 'customer_name' => $case['customer_name'], 'phone_number' => $case['phone_number'],
-            'order_code' => 'CART-102', 'complaint' => 'Checkout dua kali gagal, belum ada pesanan atau pembayaran.',
+            'order_code' => 'ORD-102', 'complaint' => 'Status pembayaran pesanan belum terverifikasi meskipun rekening telah terdebit.',
             'inquiry_result' => 'Keranjang 12 stapler, ORDER-503, belum dibayar.',
             'alternative_1' => 'Koordinasi tim digital untuk memeriksa log error.',
             'alternative_2' => 'Bantu pemesanan melalui kanal resmi alternatif.',
@@ -76,7 +83,7 @@ class CaseBankTest extends TestCase
             'selected_alternative' => 1, 'follow_up_completed' => false,
         ])->assertOk()->assertJsonPath('stars', 3)->assertJsonPath('can_open_stage_3', true);
         \Illuminate\Support\Facades\Http::assertSent(fn ($request) =>
-            str_contains($request['contents'][0]['parts'][0]['text'] ?? '', 'CART-102'));
+            str_contains($request['contents'][0]['parts'][0]['text'] ?? '', 'ORD-102'));
         // Even a catalog edit must not alter the case already being played.
         config(['simulation_cases' => []]);
         \Illuminate\Support\Facades\Http::swap(new \Illuminate\Http\Client\Factory());
@@ -93,7 +100,7 @@ class CaseBankTest extends TestCase
             'closing' => 'Terima kasih atas kesabaran Anda.', 'preview_opened_after_last_edit' => true,
         ])->assertOk()->assertJsonPath('completed', true);
         \Illuminate\Support\Facades\Http::assertSent(fn ($request) =>
-            str_contains($request['contents'][0]['parts'][0]['text'] ?? '', 'CART-102')
+            str_contains($request['contents'][0]['parts'][0]['text'] ?? '', 'ORD-102')
             && str_contains($request['contents'][0]['parts'][0]['text'] ?? '', 'Koordinasi tim digital'));
     }
 }
