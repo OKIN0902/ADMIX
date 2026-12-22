@@ -22,7 +22,7 @@ class LogbookAssessmentTest extends TestCase
 
     private function createPassedSession(): int
     {
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->create(['role' => 'murid']));
         Http::fake(['*/api/chat' => Http::response([
             'done' => true, 'done_reason' => 'stop',
             'message' => ['content' => '{"evaluation":"passed","variant":0}'],
@@ -92,7 +92,7 @@ class LogbookAssessmentTest extends TestCase
         Http::fake(['*/api/chat' => Http::response([], 503)]);
         $this->postJson("/api/simulation/$id/logbook", $this->answers())->assertServiceUnavailable();
         $this->assertSame(0, SimulationSession::findOrFail($id)->messages()->where('kind', 'logbook')->count());
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->create(['role' => 'murid']));
         $this->postJson("/api/simulation/$id/logbook", $this->answers())->assertNotFound();
         $active = $this->postJson('/api/simulation/start')->assertCreated()->json('state.session_id');
         $this->postJson("/api/simulation/$active/logbook", $this->answers())->assertConflict();
