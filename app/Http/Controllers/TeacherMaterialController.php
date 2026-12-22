@@ -152,7 +152,7 @@ class TeacherMaterialController extends Controller
                     'conversion_error' => null,
                 ]);
             });
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             Storage::disk('local')->delete($newPath);
             throw $exception;
         }
