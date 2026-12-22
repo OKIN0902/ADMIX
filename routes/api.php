@@ -2,6 +2,10 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\SimulationController;
+use App\Http\Controllers\StudentMaterialController;
+use App\Http\Controllers\TeacherMaterialController;
+use App\Http\Middleware\EnsureStudent;
+use App\Http\Middleware\EnsureTeacher;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:3,1');
@@ -32,6 +36,26 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/teacher/cases', [\App\Http\Controllers\TeacherCaseController::class, 'index'])->middleware('throttle:30,1');
     Route::put('/teacher/cases/{code}', [\App\Http\Controllers\TeacherCaseController::class, 'save'])->middleware('throttle:30,1');
+
+    Route::prefix('teacher')->middleware(EnsureTeacher::class)->group(function () {
+        Route::get('/materials', [TeacherMaterialController::class, 'index'])->middleware('throttle:60,1');
+        Route::post('/materials', [TeacherMaterialController::class, 'store'])->middleware('throttle:10,1');
+        Route::get('/materials/{material}', [TeacherMaterialController::class, 'show'])->whereNumber('material');
+        Route::put('/materials/{material}', [TeacherMaterialController::class, 'update'])->whereNumber('material');
+        Route::post('/materials/{material}/source', [TeacherMaterialController::class, 'replaceSource'])->whereNumber('material')->middleware('throttle:10,1');
+        Route::post('/materials/{material}/publish', [TeacherMaterialController::class, 'publish'])->whereNumber('material');
+        Route::post('/materials/{material}/unpublish', [TeacherMaterialController::class, 'unpublish'])->whereNumber('material');
+        Route::delete('/materials/{material}', [TeacherMaterialController::class, 'destroy'])->whereNumber('material');
+        Route::get('/materials/{material}/slides/{slide}/image', [TeacherMaterialController::class, 'slideImage'])
+            ->whereNumber('material')->whereNumber('slide')->name('teacher.materials.slides.image');
+    });
+
+    Route::prefix('materials')->middleware([EnsureStudent::class, 'throttle:60,1'])->group(function () {
+        Route::get('/', [StudentMaterialController::class, 'index']);
+        Route::get('/{material}', [StudentMaterialController::class, 'show'])->whereNumber('material')->name('student.materials.show');
+        Route::get('/{material}/slides/{slide}/image', [StudentMaterialController::class, 'slideImage'])
+            ->whereNumber('material')->whereNumber('slide')->name('student.materials.slides.image');
+    });
 
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
