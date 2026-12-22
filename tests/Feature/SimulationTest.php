@@ -20,7 +20,7 @@ class SimulationTest extends TestCase
         config(['simulation_cases' => [\App\Services\SimulationService::legacyCase()]]);
     }
 
-    private function startSession(): int
+    private function createSimulationSession(): int
     {
         Sanctum::actingAs(User::factory()->create());
         return $this->postJson('/api/simulation/start')->assertCreated()
@@ -47,7 +47,7 @@ class SimulationTest extends TestCase
     public function test_authentication_and_ownership(): void
     {
         $this->postJson('/api/simulation/start')->assertUnauthorized();
-        $id = $this->startSession();
+        $id = $this->createSimulationSession();
         Sanctum::actingAs(User::factory()->create());
         $this->getJson("/api/simulation/$id/status")->assertNotFound();
         $this->sendChat($id)->assertNotFound();
@@ -56,7 +56,7 @@ class SimulationTest extends TestCase
     public function test_full_stage_requires_order_and_eight_passes(): void
     {
         $this->fakeEvaluation('passed');
-        $id = $this->startSession();
+        $id = $this->createSimulationSession();
         for ($i = 1; $i <= 4; $i++) {
             $this->sendChat($id)->assertOk()->assertJsonPath('state.current_step', $i);
         }
@@ -77,7 +77,7 @@ class SimulationTest extends TestCase
     public function test_failed_turns_are_capped_and_duplicate_request_is_not_counted_twice(): void
     {
         $this->fakeEvaluation('failed');
-        $id = $this->startSession();
+        $id = $this->createSimulationSession();
         $uuid = (string) Str::uuid();
         $this->sendChat($id, 'Game?', $uuid)->assertOk()->assertJsonPath('state.mistakes', 1);
         $this->sendChat($id, 'Game?', $uuid)->assertOk()->assertJsonPath('state.mistakes', 1);
@@ -92,14 +92,14 @@ class SimulationTest extends TestCase
     public function test_incomplete_does_not_penalize(): void
     {
         $this->fakeEvaluation('incomplete');
-        $id = $this->startSession();
+        $id = $this->createSimulationSession();
         $this->sendChat($id)->assertOk()->assertJsonPath('state.current_step', 0)
             ->assertJsonPath('state.mistakes', 0);
     }
 
     public function test_generic_acknowledgment_cannot_advance_or_penalize_later_steps(): void
     {
-        $id = $this->startSession();
+        $id = $this->createSimulationSession();
         $this->fakeEvaluation('passed');
         $this->sendChat($id, 'Selamat pagi, ada yang bisa dibantu?')->assertOk();
         $this->sendChat($id, 'Boleh tahu nama Bapak?')->assertOk()
@@ -126,7 +126,7 @@ class SimulationTest extends TestCase
 
     public function test_repeating_phone_number_does_not_reveal_order_code(): void
     {
-        $id = $this->startSession();
+        $id = $this->createSimulationSession();
         $this->fakeEvaluation('passed');
         $this->sendChat($id, 'Selamat pagi, ada yang bisa dibantu?')->assertOk();
         $this->sendChat($id, 'Boleh tahu nama Bapak?')->assertOk();
@@ -164,7 +164,7 @@ class SimulationTest extends TestCase
     public function test_ai_unavailable_leaves_state_unchanged(): void
     {
         Http::fake(['*/api/chat' => Http::response([], 503)]);
-        $id = $this->startSession();
+        $id = $this->createSimulationSession();
         $this->sendChat($id)->assertServiceUnavailable();
         $this->assertDatabaseCount('simulation_messages', 0);
         $this->assertSame(0, SimulationSession::findOrFail($id)->mistakes);
@@ -176,7 +176,7 @@ class SimulationTest extends TestCase
         Http::fake(['*/api/chat' => Http::response([
             'done' => true, 'message' => ['content' => '{"evaluation":"passed","variant":7}'],
         ])]);
-        $id = $this->startSession();
+        $id = $this->createSimulationSession();
         $this->sendChat($id)->assertServiceUnavailable();
         $this->assertDatabaseCount('simulation_messages', 0);
     }
@@ -184,7 +184,7 @@ class SimulationTest extends TestCase
     public function test_order_is_hidden_until_requested_and_wrong_code_counts(): void
     {
         $this->fakeEvaluation('passed');
-        $id = $this->startSession();
+        $id = $this->createSimulationSession();
         $order = fn (string $code) => $this->postJson("/api/simulation/$id/order", [
             'code' => $code, 'request_id' => (string) Str::uuid(),
         ]);
