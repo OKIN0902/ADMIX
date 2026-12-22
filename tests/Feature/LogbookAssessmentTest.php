@@ -20,7 +20,7 @@ class LogbookAssessmentTest extends TestCase
         config(['simulation_cases' => [\App\Services\SimulationService::legacyCase()]]);
     }
 
-    private function session(): int
+    private function createPassedSession(): int
     {
         Sanctum::actingAs(User::factory()->create());
         Http::fake(['*/api/chat' => Http::response([
@@ -60,7 +60,7 @@ class LogbookAssessmentTest extends TestCase
 
     public function test_contextual_result_and_idempotent_retry(): void
     {
-        $id = $this->session();
+        $id = $this->createPassedSession();
         $this->ai();
         $answers = $this->answers();
         $this->postJson("/api/simulation/$id/logbook", $answers)->assertOk()
@@ -75,7 +75,7 @@ class LogbookAssessmentTest extends TestCase
 
     public function test_no_unlock_for_invalid_notes_or_choice(): void
     {
-        $id = $this->session();
+        $id = $this->createPassedSession();
         $this->ai();
         $this->postJson("/api/simulation/$id/logbook", array_replace($this->answers(), ['selected_alternative' => 0]))
             ->assertOk()->assertJsonPath('stars', 2)->assertJsonPath('can_open_stage_3', false);
@@ -88,7 +88,7 @@ class LogbookAssessmentTest extends TestCase
 
     public function test_ai_error_does_not_record_attempt_and_other_user_is_denied(): void
     {
-        $id = $this->session();
+        $id = $this->createPassedSession();
         Http::fake(['*/api/chat' => Http::response([], 503)]);
         $this->postJson("/api/simulation/$id/logbook", $this->answers())->assertServiceUnavailable();
         $this->assertSame(0, SimulationSession::findOrFail($id)->messages()->where('kind', 'logbook')->count());
