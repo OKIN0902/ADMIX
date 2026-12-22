@@ -29,6 +29,7 @@ class ConvertMaterialToSlides implements ShouldQueue
 
     public function handle(): void
     {
+        set_time_limit(0);
         $material = LearningMaterial::find($this->materialId);
         if (! $material) {
             return;
