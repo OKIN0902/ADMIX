@@ -5,7 +5,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 class TeacherCaseController extends Controller {
  private function authorizeTeacher(Request $r): void {
-  abort_unless($r->user()->role === 'teacher' && app()->environment('local','testing') && config('admix.teacher_dashboard_enabled'),403);
+  abort_unless($r->user()->role === 'teacher', 403, 'Akses khusus guru.');
  }
  public function index(Request $r) {
   $this->authorizeTeacher($r);
