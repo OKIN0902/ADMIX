@@ -1,0 +1,77 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\LearningMaterial;
+use App\Models\MaterialSlide;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+
+class StudentMaterialController extends Controller
+{
+    public function index(Request $request): JsonResponse
+    {
+        $query = LearningMaterial::published()
+            ->withCount('slides')
+            ->orderBy('stage')
+            ->orderBy('sort_order')
+            ->orderBy('id');
+
+        if ($request->filled('stage')) {
+            $query->where('stage', $request->integer('stage'));
+        }
+
+        return response()->json([
+            'materials' => $query->get()->map(fn (LearningMaterial $material) => [
+                'id' => $material->id,
+                'title' => $material->title,
+                'stage' => $material->stage,
+                'sort_order' => $material->sort_order,
+                'description' => $material->description,
+                'slide_count' => $material->slide_count,
+                'video_url' => $material->video_url,
+                'detail_url' => route('student.materials.show', $material),
+            ]),
+        ]);
+    }
+
+    public function show(LearningMaterial $material): JsonResponse
+    {
+        abort_unless($material->status === 'published' && $material->conversion_status === 'ready', 404);
+        $material->load('slides');
+
+        return response()->json([
+            'material' => [
+                'id' => $material->id,
+                'title' => $material->title,
+                'stage' => $material->stage,
+                'description' => $material->description,
+                'content' => $material->content,
+                'video_url' => $material->video_url,
+                'slide_count' => $material->slide_count,
+                'slides' => $material->slides->map(fn (MaterialSlide $slide) => [
+                    'slide_number' => $slide->slide_number,
+                    'width' => $slide->width,
+                    'height' => $slide->height,
+                    'image_url' => route('student.materials.slides.image', [$material, $slide]),
+                ])->values(),
+            ],
+        ]);
+    }
+
+    public function slideImage(LearningMaterial $material, MaterialSlide $slide): BinaryFileResponse
+    {
+        abort_unless($material->status === 'published' && $material->conversion_status === 'ready', 404);
+        abort_unless($slide->learning_material_id === $material->id, 404);
+        $path = Storage::disk($slide->disk)->path($slide->path);
+        abort_unless(is_file($path), 404);
+
+        return response()->file($path, [
+            'Content-Type' => $slide->mime_type,
+            'Cache-Control' => 'private, max-age=3600',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+}
