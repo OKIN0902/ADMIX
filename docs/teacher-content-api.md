@@ -33,7 +33,7 @@ Upload response is HTTP 202. Poll the material detail endpoint; do not assume co
 - `GET /api/materials/{id}`
 - `GET /api/materials/{id}/slides/{slide}/image`
 
-The detail response contains ordered slide numbers, dimensions, and authenticated image URLs. Godot should fetch each image with the user's Sanctum bearer token and display the returned WebP bytes. Do not embed private disk paths or expose the original upload path to clients.
+The list response also contains `thumbnail_url` (the first generated slide) for the three-card material picker. The detail response contains ordered slide numbers, dimensions, and authenticated image URLs. Godot should fetch each image with the user's Sanctum bearer token and display the returned WebP bytes. Do not embed private disk paths or expose the original upload path to clients.
 
 ## Quiz lifecycle
 
