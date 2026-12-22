@@ -74,6 +74,41 @@ class MaterialManagementTest extends TestCase
         ]);
     }
 
+    public function test_teacher_can_fetch_a_slide_image_from_private_storage(): void
+    {
+        Storage::fake('local');
+        $teacher = User::factory()->create(['role' => 'teacher']);
+        $material = LearningMaterial::create([
+            'created_by' => $teacher->id,
+            'title' => 'Materi Uji Gambar',
+            'stage' => 1,
+            'source_disk' => 'local',
+            'source_path' => 'materials/source/test.pdf',
+            'source_filename' => 'test.pdf',
+            'source_mime' => 'application/pdf',
+            'source_size' => 100,
+            'status' => 'draft',
+            'conversion_status' => 'ready',
+            'slide_count' => 1,
+        ]);
+        Storage::disk('local')->put('materials/slides/test.webp', 'fake-image');
+        $slide = MaterialSlide::create([
+            'learning_material_id' => $material->id,
+            'slide_number' => 1,
+            'disk' => 'local',
+            'path' => 'materials/slides/test.webp',
+            'mime_type' => 'image/webp',
+            'file_size' => 10,
+            'width' => 1280,
+            'height' => 720,
+        ]);
+
+        Sanctum::actingAs($teacher);
+        $this->get('/api/teacher/materials/'.$material->id.'/slides/'.$slide->id.'/image')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/webp');
+    }
+
     public function test_students_only_receive_published_materials_with_ready_slides(): void
     {
         Storage::fake('local');
@@ -132,6 +167,11 @@ class MaterialManagementTest extends TestCase
             ->assertOk()
             ->assertJsonPath('material.slide_count', 1)
             ->assertJsonPath('material.slides.0.slide_number', 1);
+
+        Sanctum::actingAs(User::factory()->create(['role' => 'murid']));
+        $this->get('/api/materials/'.$published->id.'/slides/1/image')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/webp');
     }
 
     public function test_student_cannot_manage_teacher_materials(): void
