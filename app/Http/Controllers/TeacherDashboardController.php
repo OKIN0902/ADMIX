@@ -49,25 +49,31 @@ class TeacherDashboardController extends Controller
             $query->where('name', 'like', '%'.$search.'%');
         }
 
-        $page = $query->paginate(min(max($request->integer('per_page', 20), 1), 100));
-        $snapshots = $this->snapshots($page->getCollection());
+        // Progress is derived from each student's latest simulation and its
+        // Stage 2/3 assessment records, so filter before paginating.
+        $allStudents = $query->get(['id', 'name']);
+        $snapshots = $this->snapshots($allStudents);
+        $rows = $allStudents->map(fn (User $student) => $this->studentRow($student, $snapshots[$student->id] ?? null));
 
-        $rows = $page->through(fn (User $student) => $this->studentRow($student, $snapshots[$student->id] ?? null));
         if ($request->filled('progress')) {
             $wanted = $request->string('progress')->toString();
-            $filtered = collect($rows->items())->filter(fn (array $row) => $row['progress_key'] === $wanted)->values();
-            return response()->json([
-                'students' => $filtered,
-                'pagination' => [
-                    'current_page' => $rows->currentPage(),
-                    'per_page' => $rows->perPage(),
-                    'total' => $rows->total(),
-                    'last_page' => $rows->lastPage(),
-                ],
-            ]);
+            $rows = $rows->where('progress_key', $wanted)->values();
         }
 
-        return response()->json(['students' => $rows]);
+        $perPage = min(max($request->integer('per_page', 20), 1), 100);
+        $page = max($request->integer('page', 1), 1);
+        $total = $rows->count();
+        $lastPage = max((int) ceil($total / $perPage), 1);
+
+        return response()->json([
+            'students' => $rows->forPage($page, $perPage)->values(),
+            'pagination' => [
+                'current_page' => $page,
+                'per_page' => $perPage,
+                'total' => $total,
+                'last_page' => $lastPage,
+            ],
+        ]);
     }
 
     public function results(Request $request): JsonResponse
