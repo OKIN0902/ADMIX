@@ -7,6 +7,7 @@ use App\Models\LearningMaterial;
 use App\Models\MaterialSlide;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -136,18 +137,25 @@ class TeacherMaterialController extends Controller
         $oldDisk = $material->source_disk;
         $oldPath = $material->source_path;
 
-        $material->quizzes()->update(['status' => 'draft', 'published_at' => null]);
-        $material->update([
-            'source_disk' => 'local',
-            'source_path' => $newPath,
-            'source_filename' => $file->getClientOriginalName(),
-            'source_mime' => $file->getMimeType() ?: 'application/octet-stream',
-            'source_size' => $file->getSize(),
-            'status' => 'draft',
-            'published_at' => null,
-            'conversion_status' => 'pending',
-            'conversion_error' => null,
-        ]);
+        try {
+            DB::transaction(function () use ($material, $file, $newPath): void {
+                $material->quizzes()->update(['status' => 'draft', 'published_at' => null]);
+                $material->update([
+                    'source_disk' => 'local',
+                    'source_path' => $newPath,
+                    'source_filename' => $file->getClientOriginalName(),
+                    'source_mime' => $file->getMimeType() ?: 'application/octet-stream',
+                    'source_size' => $file->getSize(),
+                    'status' => 'draft',
+                    'published_at' => null,
+                    'conversion_status' => 'pending',
+                    'conversion_error' => null,
+                ]);
+            });
+        } catch (\\Throwable $exception) {
+            Storage::disk('local')->delete($newPath);
+            throw $exception;
+        }
 
         Storage::disk($oldDisk)->delete($oldPath);
         ConvertMaterialToSlides::dispatch($material->id, $newPath);
