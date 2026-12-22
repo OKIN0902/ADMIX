@@ -10,6 +10,15 @@ use Tests\TestCase;
 class CaseBankTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // This test intentionally starts 20 sessions and repeats requests to
+        // verify idempotency. The rate limiter is not what this test measures.
+        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
+    }
+
     public function test_twenty_unique_cases_and_idempotent_start(): void
     {
         Sanctum::actingAs(User::factory()->create(['role' => 'murid']));
