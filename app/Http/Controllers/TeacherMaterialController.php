@@ -217,6 +217,61 @@ class TeacherMaterialController extends Controller
         ]);
     }
 
+    /**
+     * Validate the actual file signature and Office Open XML package structure.
+     * Laravel's MIME guess may identify valid PPTX files as generic OOXML/ZIP.
+     */
+    private function assertSupportedSourceFile(UploadedFile $file): void
+    {
+        $extension = strtolower($file->getClientOriginalExtension());
+        $path = $file->getRealPath();
+
+        if ($extension === 'pdf') {
+            $handle = fopen($path, 'rb');
+            $signature = $handle !== false ? fread($handle, 5) : false;
+            if ($handle !== false) {
+                fclose($handle);
+            }
+
+            if ($signature !== '%PDF-') {
+                throw ValidationException::withMessages([
+                    'file' => 'Berkas tidak memiliki signature PDF yang valid.',
+                ]);
+            }
+
+            return;
+        }
+
+        if ($extension === 'pptx') {
+            $zip = new \\ZipArchive();
+            $opened = $zip->open($path);
+
+            if ($opened !== true) {
+                throw ValidationException::withMessages([
+                    'file' => 'Berkas PPTX bukan paket ZIP Office Open XML yang valid.',
+                ]);
+            }
+
+            $validPackage = $zip->locateName('[Content_Types].xml') !== false
+                && $zip->locateName('ppt/presentation.xml') !== false
+                && $zip->locateName('ppt/slides/slide1.xml') !== false;
+
+            $zip->close();
+
+            if (! $validPackage) {
+                throw ValidationException::withMessages([
+                    'file' => 'Struktur berkas PPTX tidak lengkap atau tidak valid.',
+                ]);
+            }
+
+            return;
+        }
+
+        throw ValidationException::withMessages([
+            'file' => 'Format materi harus PDF atau PPTX.',
+        ]);
+    }
+
     private function summary(LearningMaterial $material): array
     {
         return [
