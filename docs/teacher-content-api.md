@@ -46,6 +46,8 @@ Teacher:
 - `POST /api/teacher/quizzes/{id}/publish`
 - `POST /api/teacher/quizzes/{id}/unpublish`
 - `DELETE /api/teacher/quizzes/{id}` (blocked when attempts exist)
+- `GET /api/teacher/quizzes/{id}/attempts` (paginated student attempts; optional status, student_id, search, per_page filters and summary)
+- `GET /api/teacher/quizzes/{id}/attempts/{attempt_id}` (answer-by-answer review with selected and correct options)
 
 Student:
 - `GET /api/quizzes?stage=2&material_id=1`
