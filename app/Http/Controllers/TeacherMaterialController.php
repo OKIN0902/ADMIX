@@ -136,6 +136,7 @@ class TeacherMaterialController extends Controller
         $oldDisk = $material->source_disk;
         $oldPath = $material->source_path;
 
+        $material->quizzes()->update(['status' => 'draft', 'published_at' => null]);
         $material->update([
             'source_disk' => 'local',
             'source_path' => $newPath,
@@ -167,6 +168,7 @@ class TeacherMaterialController extends Controller
 
     public function unpublish(LearningMaterial $material): JsonResponse
     {
+        $material->quizzes()->update(['status' => 'draft', 'published_at' => null]);
         $material->update(['status' => 'draft', 'published_at' => null]);
 
         return response()->json(['message' => 'Materi dikembalikan menjadi draft.', 'material' => $this->summary($material->fresh())]);
@@ -174,6 +176,7 @@ class TeacherMaterialController extends Controller
 
     public function destroy(LearningMaterial $material): JsonResponse
     {
+        $material->quizzes()->update(['status' => 'draft', 'published_at' => null]);
         foreach ($material->slides as $slide) {
             Storage::disk($slide->disk)->delete($slide->path);
         }
