@@ -16,20 +16,35 @@ class GeminiClient
         }
 
         $model = (string) config('gemini.model');
-        $response = Http::withHeaders(['x-goog-api-key' => $key])
-            ->acceptJson()
-            ->asJson()
-            ->connectTimeout(5)
-            ->timeout((int) config('gemini.timeout'))
-            ->post(rtrim((string) config('gemini.base_url'), '/').'/models/'.rawurlencode($model).':generateContent', [
-                'systemInstruction' => ['parts' => [['text' => $system]]],
-                'contents' => [['role' => 'user', 'parts' => [['text' => $userJson]]]],
-                'generationConfig' => [
-                    'temperature' => 0,
-                    'responseMimeType' => 'application/json',
-                    'responseJsonSchema' => $schema,
-                ],
-            ]);
+        $url = rtrim((string) config('gemini.base_url'), '/').'/models/'.rawurlencode($model).':generateContent';
+        $payload = [
+            'systemInstruction' => ['parts' => [['text' => $system]]],
+            'contents' => [['role' => 'user', 'parts' => [['text' => $userJson]]]],
+            'generationConfig' => [
+                'temperature' => 0,
+                'responseMimeType' => 'application/json',
+                'responseJsonSchema' => $schema,
+            ],
+        ];
+
+        // A transient 503 is a service availability issue, not a student error.
+        // Retry only 503, at most twice, with a short exponential backoff.
+        // A 429 (quota) and other HTTP errors must not be retried automatically.
+        $response = null;
+        for ($attempt = 0; $attempt < 3; $attempt++) {
+            $response = Http::withHeaders(['x-goog-api-key' => $key])
+                ->acceptJson()
+                ->asJson()
+                ->connectTimeout(5)
+                ->timeout((int) config('gemini.timeout'))
+                ->post($url, $payload);
+
+            if ($response->status() !== 503 || $attempt === 2) {
+                break;
+            }
+
+            usleep((250 * (2 ** $attempt)) * 1000);
+        }
 
         if ($response->status() === 429) {
             $retryAfter = $response->header('Retry-After');
