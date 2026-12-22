@@ -43,7 +43,7 @@ class StudentMaterialController extends Controller
 
     public function show(LearningMaterial $material): JsonResponse
     {
-        abort_unless($material->status === 'published' && $material->conversion_status === 'ready', 404);
+        abort_unless($material->slot_stage !== null && $material->status === 'published' && $material->conversion_status === 'ready', 404);
         $material->load('slides');
 
         return response()->json([

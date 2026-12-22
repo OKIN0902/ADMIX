@@ -5,21 +5,20 @@ namespace App\Http\Controllers;
 use App\Jobs\ConvertMaterialToSlides;
 use App\Models\LearningMaterial;
 use App\Models\MaterialSlide;
+use App\Services\FixedMaterialService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\ValidationException;
 use ZipArchive;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class TeacherMaterialController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $query = LearningMaterial::query()->withCount('slides')->with('firstSlide')->latest('updated_at');
+        $query = LearningMaterial::fixedSlots()->withCount('slides')->with(['firstSlide', 'revision']);
 
         if ($request->filled('stage')) {
             $query->where('stage', $request->integer('stage'));
@@ -41,73 +40,39 @@ class TeacherMaterialController extends Controller
 
     public function store(Request $request): JsonResponse
     {
-        $data = $request->validate([
-            'title' => ['required', 'string', 'max:180'],
-            'stage' => ['required', 'integer', 'between:1,3'],
-            'sort_order' => ['sometimes', 'integer', 'min:0', 'max:10000'],
-            'description' => ['nullable', 'string', 'max:2000'],
-            'content' => ['nullable', 'string', 'max:50000'],
-            'video_url' => ['nullable', 'url', 'max:2048'],
-            'file' => ['required', 'file', 'max:51200'],
-        ]);
-
-        $file = $data['file'];
-        $this->assertSupportedSourceFile($file);
-        unset($data['file']);
-        $filename = Str::uuid().'.'.strtolower($file->getClientOriginalExtension());
-        $path = $file->storeAs('materials/source', $filename, 'local');
-
-        if (! $path) {
-            return response()->json(['message' => 'Berkas materi gagal disimpan.'], 500);
-        }
-
-        try {
-            $material = LearningMaterial::create([
-                ...$data,
-                'created_by' => $request->user()->id,
-                'source_disk' => 'local',
-                'source_path' => $path,
-                'source_filename' => $file->getClientOriginalName(),
-                'source_mime' => $file->getMimeType() ?: 'application/octet-stream',
-                'source_size' => $file->getSize(),
-                'status' => 'draft',
-                'conversion_status' => 'pending',
-            ]);
-        } catch (\Throwable $exception) {
-            Storage::disk('local')->delete($path);
-            throw $exception;
-        }
-
-        ConvertMaterialToSlides::dispatch($material->id, $path);
-
-        return response()->json([
-            'message' => 'Materi diterima. Konversi slide sedang diproses.',
-            'material' => $this->summary($material->fresh()),
-        ], 202);
+        return response()->json(['message' => 'Materi ADMIX tetap tiga. Gunakan revisi berkas pada materi yang tersedia.'], 405);
     }
+
 
     public function show(LearningMaterial $material): JsonResponse
     {
-        $material->load('slides');
-
+        abort_unless($material->slot_stage !== null, 404);
+        $material->load(['slides', 'revision.slides']);
+        $revision = $material->revision;
         return response()->json([
             'material' => [
                 ...$this->summary($material),
                 'content' => $material->content,
                 'video_url' => $material->video_url,
-                'slides' => $material->slides->map(fn (MaterialSlide $slide) => [
-                    'id' => $slide->id,
-                    'slide_number' => $slide->slide_number,
-                    'width' => $slide->width,
-                    'height' => $slide->height,
-                    'image_url' => route('teacher.materials.slides.image', [$material, $slide]),
-                ])->values(),
+                'slides' => $this->slideList($material),
+                'revision_slides' => $revision && $revision->conversion_status === 'ready' ? $this->slideList($revision) : [],
             ],
         ]);
     }
 
+    private function slideList(LearningMaterial $material): array
+    {
+        return $material->slides->map(fn (MaterialSlide $slide) => [
+            'id' => $slide->id, 'slide_number' => $slide->slide_number,
+            'width' => $slide->width, 'height' => $slide->height,
+            'image_url' => route('teacher.materials.slides.image', [$material, $slide]),
+        ])->values()->all();
+    }
+
+
     public function update(Request $request, LearningMaterial $material): JsonResponse
     {
+        abort_unless($material->slot_stage !== null, 404);
         $data = $request->validate([
             'title' => ['sometimes', 'required', 'string', 'max:180'],
             'stage' => ['sometimes', 'required', 'integer', 'between:1,3'],
@@ -117,6 +82,9 @@ class TeacherMaterialController extends Controller
             'video_url' => ['sometimes', 'nullable', 'url', 'max:2048'],
         ]);
 
+        abort_if(isset($data['stage']) && (int) $data['stage'] !== $material->slot_stage, 422, 'Stage materi tidak dapat diubah.');
+        abort_if(isset($data['sort_order']) && (int) $data['sort_order'] !== $material->sort_order, 422, 'Urutan materi tidak dapat diubah.');
+        unset($data['stage'], $data['sort_order']);
         if ($data === []) {
             return response()->json(['message' => 'Tidak ada perubahan materi.'], 422);
         }
@@ -125,85 +93,48 @@ class TeacherMaterialController extends Controller
         return response()->json(['message' => 'Materi berhasil diperbarui.', 'material' => $this->summary($material->fresh())]);
     }
 
-    public function replaceSource(Request $request, LearningMaterial $material): JsonResponse
+    public function replaceSource(Request $request, LearningMaterial $material, FixedMaterialService $service): JsonResponse
     {
-        $data = $request->validate([
-            'file' => ['required', 'file', 'max:51200'],
-        ]);
+        abort_unless($material->slot_stage !== null, 404);
+        $data = $request->validate(['file' => ['required', 'file', 'max:51200']]);
         $file = $data['file'];
         $this->assertSupportedSourceFile($file);
-        $filename = Str::uuid().'.'.strtolower($file->getClientOriginalExtension());
-        $newPath = $file->storeAs('materials/source', $filename, 'local');
-
-        if (! $newPath) {
-            return response()->json(['message' => 'Berkas materi gagal disimpan.'], 500);
-        }
-
-        $oldDisk = $material->source_disk;
-        $oldPath = $material->source_path;
-
-        try {
-            DB::transaction(function () use ($material, $file, $newPath): void {
-                $material->quizzes()->update(['status' => 'draft', 'published_at' => null]);
-                $material->update([
-                    'source_disk' => 'local',
-                    'source_path' => $newPath,
-                    'source_filename' => $file->getClientOriginalName(),
-                    'source_mime' => $file->getMimeType() ?: 'application/octet-stream',
-                    'source_size' => $file->getSize(),
-                    'status' => 'draft',
-                    'published_at' => null,
-                    'conversion_status' => 'pending',
-                    'conversion_error' => null,
-                ]);
-            });
-        } catch (\Throwable $exception) {
-            Storage::disk('local')->delete($newPath);
-            throw $exception;
-        }
-
-        Storage::disk($oldDisk)->delete($oldPath);
-        ConvertMaterialToSlides::dispatch($material->id, $newPath);
-
+        $revision = $service->startRevision($material, $file);
+        ConvertMaterialToSlides::dispatch($revision->id, $revision->source_path);
         return response()->json([
-            'message' => 'Berkas baru diterima. Konversi slide sedang diproses.',
+            'message' => 'Revisi diterima. Materi lama tetap aktif sampai revisi diterbitkan.',
             'material' => $this->summary($material->fresh()),
         ], 202);
     }
 
-    public function publish(LearningMaterial $material): JsonResponse
-    {
-        abort_unless($material->conversion_status === 'ready' && $material->slides()->exists(), 422, 'Materi belum selesai dikonversi menjadi slide.');
-        $material->update(['status' => 'published', 'published_at' => now()]);
 
-        return response()->json(['message' => 'Materi berhasil diterbitkan.', 'material' => $this->summary($material->fresh())]);
+    public function publish(Request $request, LearningMaterial $material, FixedMaterialService $service): JsonResponse
+    {
+        abort_unless($material->slot_stage !== null, 404);
+        $data = $request->validate(['revision_id' => ['nullable', 'integer', 'min:1']]);
+        $slot = $service->publish($material, isset($data['revision_id']) ? (int) $data['revision_id'] : null);
+        return response()->json(['message' => 'Materi berhasil diterbitkan.', 'material' => $this->summary($slot)]);
     }
+
 
     public function unpublish(LearningMaterial $material): JsonResponse
     {
-        $material->quizzes()->update(['status' => 'draft', 'published_at' => null]);
-        $material->update(['status' => 'draft', 'published_at' => null]);
-
-        return response()->json(['message' => 'Materi dikembalikan menjadi draft.', 'material' => $this->summary($material->fresh())]);
+        return response()->json(['message' => 'Materi tetap aktif. Unggah revisi jika perlu diperbarui.'], 405);
     }
+
 
     public function destroy(LearningMaterial $material): JsonResponse
     {
-        $material->quizzes()->update(['status' => 'draft', 'published_at' => null]);
-        foreach ($material->slides as $slide) {
-            Storage::disk($slide->disk)->delete($slide->path);
-        }
-        Storage::disk($material->source_disk)->delete($material->source_path);
-        $material->delete();
-
-        return response()->json(['message' => 'Materi berhasil dihapus.']);
+        return response()->json(['message' => 'Tiga materi tetap tidak dapat dihapus.'], 405);
     }
+
 
     public function slideImage(int $material, int $slide): BinaryFileResponse
     {
         // Resolve the nested resource explicitly. This avoids ambiguity in
         // implicit nested route-model binding for /materials/{material}/slides/{slide}.
         $materialModel = LearningMaterial::findOrFail($material);
+        abort_unless($materialModel->slot_stage !== null || $materialModel->revision_of_id !== null, 404);
         $slideModel = MaterialSlide::query()
             ->where('learning_material_id', $materialModel->id)
             ->findOrFail($slide);
@@ -289,6 +220,11 @@ class TeacherMaterialController extends Controller
                 ? route('teacher.materials.slides.image', [$material, $material->firstSlide])
                 : null,
             'slides_count' => $material->slides_count ?? $material->slides()->count(),
+            'revision_id' => $material->revision?->id,
+            'revision_status' => $material->revision?->conversion_status,
+            'revision_error' => $material->revision?->conversion_error,
+            'revision_filename' => $material->revision?->source_filename,
+            'revision_slide_count' => $material->revision?->slide_count,
             'source_filename' => $material->source_filename,
             'source_size' => $material->source_size,
             'published_at' => $material->published_at?->toISOString(),

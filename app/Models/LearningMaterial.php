@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class LearningMaterial extends Model
 {
     protected $fillable = [
-        'created_by', 'title', 'stage', 'sort_order', 'description', 'content',
+        'created_by', 'title', 'stage', 'sort_order', 'description', 'content', 'slot_stage', 'revision_of_id',
         'video_url', 'source_disk', 'source_path', 'source_filename', 'source_mime',
         'source_size', 'status', 'conversion_status', 'conversion_error',
         'slide_count', 'published_at',
@@ -20,6 +20,8 @@ class LearningMaterial extends Model
     {
         return [
             'stage' => 'integer',
+            'slot_stage' => 'integer',
+            'revision_of_id' => 'integer',
             'sort_order' => 'integer',
             'source_size' => 'integer',
             'slide_count' => 'integer',
@@ -47,8 +49,18 @@ class LearningMaterial extends Model
         return $this->hasMany(Quiz::class);
     }
 
+    public function revision(): HasOne
+    {
+        return $this->hasOne(self::class, 'revision_of_id');
+    }
+
+    public function scopeFixedSlots($query)
+    {
+        return $query->whereNotNull('slot_stage');
+    }
+
     public function scopePublished($query)
     {
-        return $query->where('status', 'published')->where('conversion_status', 'ready');
+        return $query->fixedSlots()->where('status', 'published')->where('conversion_status', 'ready');
     }
 }

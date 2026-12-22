@@ -40,7 +40,7 @@ class TeacherQuizController extends Controller
         ]);
 
         if (! empty($data['learning_material_id'])) {
-            $material = LearningMaterial::findOrFail($data['learning_material_id']);
+            $material = LearningMaterial::fixedSlots()->findOrFail($data['learning_material_id']);
             abort_unless($material->stage === (int) $data['stage'], 422, 'Stage quiz harus sama dengan stage materi terkait.');
         }
 
@@ -97,7 +97,7 @@ class TeacherQuizController extends Controller
         $stage = (int) ($data['stage'] ?? $quiz->stage);
         $materialId = array_key_exists('learning_material_id', $data) ? $data['learning_material_id'] : $quiz->learning_material_id;
         if ($materialId) {
-            $material = LearningMaterial::findOrFail($materialId);
+            $material = LearningMaterial::fixedSlots()->findOrFail($materialId);
             abort_unless($material->stage === $stage, 422, 'Stage quiz harus sama dengan stage materi terkait.');
         }
 
@@ -160,7 +160,7 @@ class TeacherQuizController extends Controller
         }
 
         if ($quiz->learning_material_id) {
-            $material = LearningMaterial::findOrFail($quiz->learning_material_id);
+            $material = LearningMaterial::fixedSlots()->findOrFail($quiz->learning_material_id);
             abort_unless($material->status === 'published' && $material->conversion_status === 'ready', 422, 'Terbitkan materi terkait terlebih dahulu.');
         }
 
