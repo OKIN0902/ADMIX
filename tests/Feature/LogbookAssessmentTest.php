@@ -23,6 +23,7 @@ class LogbookAssessmentTest extends TestCase
     private function createPassedSession(): int
     {
         Sanctum::actingAs(User::factory()->create(['role' => 'murid']));
+        Http::swap(new \Illuminate\Http\Client\Factory());
         Http::fake(['*:generateContent' => Http::response(['candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => '{"evaluation":"passed","variant":0}']] ]] ]])]);
         $id = $this->postJson('/api/simulation/start')->assertCreated()->json('state.session_id');
         for ($i = 0; $i < 8; $i++) {
@@ -48,6 +49,7 @@ class LogbookAssessmentTest extends TestCase
 
     private function ai(array $overrides = []): void
     {
+        Http::swap(new \Illuminate\Http\Client\Factory());
         Http::fake(['*:generateContent' => Http::response(['candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => json_encode(array_replace(array_fill_keys(
                 ['complaint_ok', 'inquiry_ok', 'alternative_1_ok', 'alternative_2_ok', 'distinct', 'comparison_ok'], true), $overrides))]] ]] ]])]);
     }
@@ -83,6 +85,7 @@ class LogbookAssessmentTest extends TestCase
     public function test_ai_error_does_not_record_attempt_and_other_user_is_denied(): void
     {
         $id = $this->createPassedSession();
+        Http::swap(new \Illuminate\Http\Client\Factory());
         Http::fake(['*:generateContent' => Http::response([], 503)]);
         $this->postJson("/api/simulation/$id/logbook", $this->answers())->assertServiceUnavailable();
         $this->assertSame(0, SimulationSession::findOrFail($id)->messages()->where('kind', 'logbook')->count());
