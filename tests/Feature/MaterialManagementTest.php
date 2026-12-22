@@ -28,7 +28,7 @@ class MaterialManagementTest extends TestCase
             'stage' => 2,
             'sort_order' => 1,
             'description' => 'Etika dan teknik bertelepon.',
-            'file' => UploadedFile::fake()->create('materi-telepon.pdf', 200, 'application/pdf'),
+            'file' => UploadedFile::fake()->createWithContent('materi-telepon.pdf', "%PDF-1.7\n1 0 obj\n<<>>\nendobj\n%%EOF"),
         ], ['Accept' => 'application/json']);
 
         $response->assertStatus(202)
