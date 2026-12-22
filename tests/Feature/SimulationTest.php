@@ -22,7 +22,7 @@ class SimulationTest extends TestCase
 
     private function createSimulationSession(): int
     {
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->create(['role' => 'murid']));
         return $this->postJson('/api/simulation/start')->assertCreated()
             ->assertJsonPath('state.progress', 1)
             ->assertJsonPath('state.mistakes', 0)
@@ -48,7 +48,7 @@ class SimulationTest extends TestCase
     {
         $this->postJson('/api/simulation/start')->assertUnauthorized();
         $id = $this->createSimulationSession();
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->create(['role' => 'murid']));
         $this->getJson("/api/simulation/$id/status")->assertNotFound();
         $this->sendChat($id)->assertNotFound();
     }
