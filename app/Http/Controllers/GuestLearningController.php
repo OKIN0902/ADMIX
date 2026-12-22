@@ -154,17 +154,28 @@ class GuestLearningController extends Controller
             abort_unless(count($data['answers']) === $questions->count(), 422, 'Semua soal wajib dijawab.');
             $score = 0;
             $correct = 0;
+            $review = [];
             foreach ($data['answers'] as $answer) {
                 $question = $questions->get((int) $answer['question_id']);
                 $option = $question?->options->firstWhere('id', (int) $answer['option_id']);
                 abort_unless($option, 422, 'Pilihan tidak sesuai dengan soal.');
+                $correctOption = $question->options->firstWhere('is_correct', true);
+                $review[] = [
+                    'question_id' => $question->id,
+                    'selected_option_id' => $option->id,
+                    'correct_option_id' => $correctOption?->id,
+                    'is_correct' => (bool) $option->is_correct,
+                    'explanation' => $question->explanation ?? '',
+                ];
                 if ($option->is_correct) {
                     $score += $question->points;
                     $correct++;
                 }
             }
             $attempt['result'] = ['score' => $score, 'max_score' => $questions->sum('points'),
-                'correct_answers' => $correct, 'total_questions' => $questions->count()];
+                'correct_answers' => $correct, 'total_questions' => $questions->count(),
+                'review' => $review,
+                'elapsed_seconds' => max(0, $recordQuiz->duration_minutes * 60 - ($attempt['expires'] - now()->timestamp))];
             Cache::put($key, $attempt, now()->addMinutes(10));
             return response()->json(['result' => $attempt['result']])->header('Cache-Control', 'no-store');
         });
