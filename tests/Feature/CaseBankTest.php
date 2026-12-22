@@ -12,7 +12,7 @@ class CaseBankTest extends TestCase
     use RefreshDatabase;
     public function test_twenty_unique_cases_and_idempotent_start(): void
     {
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->create(['role' => 'murid']));
         $codes = [];
         for ($i = 0; $i < 20; $i++) {
             $uuid = (string) Str::uuid();
@@ -30,7 +30,7 @@ class CaseBankTest extends TestCase
         $this->postJson('/api/simulation/start', ['retry_of' => $old->id, 'request_id' => (string) Str::uuid()])
             ->assertCreated()->assertJsonPath('state.case_code', $old->case_code);
         $this->assertEquals($old->case_snapshot, SimulationSession::latest('id')->first()->case_snapshot);
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->create(['role' => 'murid']));
         $this->postJson('/api/simulation/start', ['retry_of' => $old->id])->assertNotFound();
     }
 
@@ -38,7 +38,7 @@ class CaseBankTest extends TestCase
     {
         $case = collect(config('simulation_cases'))->firstWhere('case_code', 'ADMIX-18');
         config(['simulation_cases' => [$case]]);
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->create(['role' => 'murid']));
         \Illuminate\Support\Facades\Http::fake(['*/api/chat' => \Illuminate\Support\Facades\Http::response([
             'done' => true, 'message' => ['content' => '{"evaluation":"passed","variant":0}'],
         ])]);
