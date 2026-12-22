@@ -31,6 +31,7 @@ class SimulationTest extends TestCase
 
     private function fakeEvaluation(string $label): void
     {
+        Http::swap(new \Illuminate\Http\Client\Factory());
         Http::fake(['*:generateContent' => Http::response(['candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => json_encode(['evaluation' => $label, 'variant' => 0])]] ]] ]])]);
     }
 
@@ -160,6 +161,7 @@ class SimulationTest extends TestCase
 
     public function test_ai_unavailable_leaves_state_unchanged(): void
     {
+        Http::swap(new \Illuminate\Http\Client\Factory());
         Http::fake(['*:generateContent' => Http::response([], 503)]);
         $id = $this->createSimulationSession();
         $this->sendChat($id)->assertServiceUnavailable();
@@ -170,6 +172,7 @@ class SimulationTest extends TestCase
 
     public function test_invalid_ai_output_does_not_advance(): void
     {
+        Http::swap(new \Illuminate\Http\Client\Factory());
         Http::fake(['*:generateContent' => Http::response(['candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => '{"evaluation":"passed","variant":7}']] ]] ]])]);
         $id = $this->createSimulationSession();
         $this->sendChat($id)->assertServiceUnavailable();
