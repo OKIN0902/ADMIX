@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Quiz;
+use App\Models\QuizAttempt;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -114,6 +115,69 @@ class QuizManagementTest extends TestCase
                 ['question_id' => $question->id, 'option_id' => $correct->id],
             ],
         ])->assertStatus(409);
+    }
+
+    public function test_teacher_can_view_quiz_attempt_summary_and_answer_detail(): void
+    {
+        $teacher = User::factory()->create(['role' => 'teacher']);
+        $student = User::factory()->create(['role' => 'murid', 'name' => 'Testing Student']);
+        $quiz = Quiz::create([
+            'created_by' => $teacher->id,
+            'title' => 'Kuis Pelayanan Prima',
+            'stage' => 1,
+            'duration_minutes' => 10,
+            'status' => 'published',
+            'published_at' => now(),
+        ]);
+        $question = $quiz->questions()->create([
+            'question' => 'Apa tindakan pertama petugas?',
+            'points' => 20,
+            'position' => 1,
+        ]);
+        $correct = $question->options()->create([
+            'label' => 'Mendengarkan pelanggan',
+            'is_correct' => true,
+            'position' => 1,
+        ]);
+        $question->options()->create([
+            'label' => 'Mengakhiri percakapan',
+            'is_correct' => false,
+            'position' => 2,
+        ]);
+        $attempt = QuizAttempt::create([
+            'quiz_id' => $quiz->id,
+            'user_id' => $student->id,
+            'status' => 'submitted',
+            'started_at' => now()->subMinutes(2),
+            'submitted_at' => now(),
+            'score' => 20,
+            'max_score' => 20,
+            'correct_answers' => 1,
+            'total_questions' => 1,
+        ]);
+        $attempt->answers()->create([
+            'quiz_question_id' => $question->id,
+            'quiz_option_id' => $correct->id,
+            'is_correct' => true,
+            'points_awarded' => 20,
+        ]);
+
+        Sanctum::actingAs($teacher);
+        $this->getJson('/api/teacher/quizzes/'.$quiz->id.'/attempts')
+            ->assertOk()
+            ->assertJsonPath('summary.total_attempts', 1)
+            ->assertJsonPath('summary.submitted_attempts', 1)
+            ->assertJsonPath('summary.average_percentage', 100)
+            ->assertJsonPath('attempts.data.0.student.name', 'Testing Student')
+            ->assertJsonPath('attempts.data.0.score', 20);
+
+        $this->getJson('/api/teacher/quizzes/'.$quiz->id.'/attempts/'.$attempt->id)
+            ->assertOk()
+            ->assertJsonPath('attempt.student.name', 'Testing Student')
+            ->assertJsonPath('attempt.answers.0.selected_option', 'Mendengarkan pelanggan')
+            ->assertJsonPath('attempt.answers.0.correct_option', 'Mendengarkan pelanggan')
+            ->assertJsonPath('attempt.answers.0.is_correct', true)
+            ->assertJsonPath('attempt.answers.0.points_awarded', 20);
     }
 
     public function test_student_cannot_access_teacher_quiz_management(): void
