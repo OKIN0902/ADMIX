@@ -65,15 +65,18 @@ class StudentMaterialController extends Controller
         ]);
     }
 
-    public function slideImage(LearningMaterial $material, MaterialSlide $slide): BinaryFileResponse
+    public function slideImage(int $material, int $slide): BinaryFileResponse
     {
-        abort_unless($material->status === 'published' && $material->conversion_status === 'ready', 404);
-        abort_unless($slide->learning_material_id === $material->id, 404);
-        $path = Storage::disk($slide->disk)->path($slide->path);
-        abort_unless(is_file($path), 404);
+        $materialModel = LearningMaterial::published()->findOrFail($material);
+        $slideModel = MaterialSlide::query()
+            ->where('learning_material_id', $materialModel->id)
+            ->findOrFail($slide);
+
+        $path = Storage::disk($slideModel->disk)->path($slideModel->path);
+        abort_unless(is_file($path) && is_readable($path), 404, 'Gambar slide tidak ditemukan.');
 
         return response()->file($path, [
-            'Content-Type' => $slide->mime_type,
+            'Content-Type' => $slideModel->mime_type,
             'Cache-Control' => 'private, max-age=3600',
             'X-Content-Type-Options' => 'nosniff',
         ]);
