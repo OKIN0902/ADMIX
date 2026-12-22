@@ -36,6 +36,11 @@ class LearningMaterial extends Model
         return $this->hasMany(MaterialSlide::class)->orderBy('slide_number');
     }
 
+    public function quizzes(): HasMany
+    {
+        return $this->hasMany(Quiz::class);
+    }
+
     public function scopePublished($query)
     {
         return $query->where('status', 'published')->where('conversion_status', 'ready');
