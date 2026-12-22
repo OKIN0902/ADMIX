@@ -125,7 +125,8 @@ class MaterialManagementTest extends TestCase
             ->assertOk()
             ->assertJsonCount(1, 'materials')
             ->assertJsonPath('materials.0.title', 'Pelayanan Prima Melalui Telepon')
-            ->assertJsonPath('materials.0.stage', 2);
+            ->assertJsonPath('materials.0.stage', 2)
+            ->assertJsonStructure(['materials' => [['thumbnail_url']]]);
 
         $this->getJson('/api/materials/'.$published->id)
             ->assertOk()
