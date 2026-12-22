@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\LearningMaterial;
 use App\Models\Quiz;
+use App\Models\QuizAttempt;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -171,6 +172,124 @@ class TeacherQuizController extends Controller
     {
         $quiz->update(['status' => 'draft', 'published_at' => null]);
         return response()->json(['message' => 'Quiz dikembalikan menjadi draft.', 'quiz' => $this->summary($quiz->fresh())]);
+    }
+
+    public function attempts(Request $request, Quiz $quiz): JsonResponse
+    {
+        $filters = $request->validate([
+            'status' => ['sometimes', 'in:in_progress,submitted,expired'],
+            'student_id' => ['sometimes', 'integer', 'exists:users,id'],
+            'search' => ['sometimes', 'string', 'max:120'],
+            'per_page' => ['sometimes', 'integer', 'between:1,100'],
+        ]);
+
+        $base = QuizAttempt::query()->where('quiz_id', $quiz->id);
+        if (! empty($filters['status'])) {
+            $base->where('status', $filters['status']);
+        }
+        if (! empty($filters['student_id'])) {
+            $base->where('user_id', $filters['student_id']);
+        }
+        if (! empty($filters['search'])) {
+            $search = $filters['search'];
+            $base->whereHas('user', fn ($query) => $query->where('name', 'like', '%'.$search.'%'));
+        }
+
+        $totalAttempts = (clone $base)->count();
+        $submittedAttempts = (clone $base)->where('status', 'submitted')->count();
+        $averagePercentage = (clone $base)
+            ->where('status', 'submitted')
+            ->selectRaw('AVG(CASE WHEN max_score > 0 THEN (score * 100.0 / max_score) ELSE NULL END) as average_percentage')
+            ->value('average_percentage');
+
+        $attempts = (clone $base)
+            ->with('user:id,name,email')
+            ->orderByDesc('started_at')
+            ->paginate($filters['per_page'] ?? 20)
+            ->through(fn (QuizAttempt $attempt) => [
+                'id' => $attempt->id,
+                'student' => [
+                    'id' => $attempt->user?->id,
+                    'name' => $attempt->user?->name,
+                    'email' => $attempt->user?->email,
+                ],
+                'status' => $attempt->status,
+                'score' => $attempt->score,
+                'max_score' => $attempt->max_score,
+                'percentage' => $attempt->max_score > 0
+                    ? round(($attempt->score / $attempt->max_score) * 100, 2)
+                    : 0,
+                'correct_answers' => $attempt->correct_answers,
+                'total_questions' => $attempt->total_questions,
+                'started_at' => $attempt->started_at?->toISOString(),
+                'submitted_at' => $attempt->submitted_at?->toISOString(),
+            ]);
+
+        return response()->json([
+            'quiz' => [
+                'id' => $quiz->id,
+                'title' => $quiz->title,
+                'stage' => $quiz->stage,
+                'status' => $quiz->status,
+            ],
+            'summary' => [
+                'total_attempts' => $totalAttempts,
+                'submitted_attempts' => $submittedAttempts,
+                'average_percentage' => $averagePercentage === null ? null : round((float) $averagePercentage, 2),
+            ],
+            'attempts' => $attempts,
+        ]);
+    }
+
+    public function attemptDetail(Quiz $quiz, int $attempt): JsonResponse
+    {
+        $record = QuizAttempt::query()
+            ->where('quiz_id', $quiz->id)
+            ->with([
+                'user:id,name,email',
+                'answers.question.options',
+                'answers.option',
+            ])
+            ->findOrFail($attempt);
+
+        return response()->json([
+            'quiz' => [
+                'id' => $quiz->id,
+                'title' => $quiz->title,
+            ],
+            'attempt' => [
+                'id' => $record->id,
+                'status' => $record->status,
+                'score' => $record->score,
+                'max_score' => $record->max_score,
+                'percentage' => $record->max_score > 0
+                    ? round(($record->score / $record->max_score) * 100, 2)
+                    : 0,
+                'correct_answers' => $record->correct_answers,
+                'total_questions' => $record->total_questions,
+                'started_at' => $record->started_at?->toISOString(),
+                'submitted_at' => $record->submitted_at?->toISOString(),
+                'student' => [
+                    'id' => $record->user?->id,
+                    'name' => $record->user?->name,
+                    'email' => $record->user?->email,
+                ],
+                'answers' => $record->answers->map(function ($answer) {
+                    $correctOption = $answer->question?->options?->firstWhere('is_correct', true);
+
+                    return [
+                        'question_id' => $answer->quiz_question_id,
+                        'question' => $answer->question?->question,
+                        'selected_option' => $answer->option?->label,
+                        'correct_option' => $correctOption?->label,
+                        'is_correct' => $answer->is_correct,
+                        'points_awarded' => $answer->points_awarded,
+                        'max_points' => $answer->question?->points,
+                        'explanation' => $answer->question?->explanation,
+                    ];
+                })->values(),
+            ],
+        ]);
     }
 
     public function destroy(Quiz $quiz): JsonResponse
