@@ -37,7 +37,7 @@ class TeacherDashboardController extends Controller
                 'stage_2' => $this->average($rows->pluck('stage2_stars')),
                 'stage_3' => $this->average($rows->pluck('stage3_stars')),
             ],
-            'recent_students' => $rows->take(5)->values(),
+            'recent_students' => $rows->sortByDesc('latest_session_id')->take(5)->values(),
         ]);
     }
 
