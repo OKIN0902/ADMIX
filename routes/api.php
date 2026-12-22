@@ -72,8 +72,7 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     Route::post('/quiz-attempts/{attempt}/submit', [\App\Http\Controllers\StudentQuizController::class, 'submit'])
-        ->middleware(['auth:sanctum', EnsureStudent::class, 'throttle:10,1'])->whereNumber('attempt');
-    });
+        ->middleware([EnsureStudent::class, 'throttle:10,1'])->whereNumber('attempt');
 
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
