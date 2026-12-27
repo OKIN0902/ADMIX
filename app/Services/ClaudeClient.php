@@ -53,7 +53,14 @@ class ClaudeClient implements AssessmentClient
 
         $body = $response->json();
         if (! is_array($body) || ($body['stop_reason'] ?? null) !== 'end_turn' || ! is_array($body['content'] ?? null)) {
-            throw new RuntimeException('Incomplete Claude response.');
+            $reason = is_string($body['stop_reason'] ?? null) && preg_match('/\A[a-z_]{1,40}\z/', $body['stop_reason']) === 1
+                ? $body['stop_reason'] : 'missing_or_invalid';
+            $input = is_int($body['usage']['input_tokens'] ?? null) ? max(0, $body['usage']['input_tokens']) : 0;
+            $output = is_int($body['usage']['output_tokens'] ?? null) ? max(0, $body['usage']['output_tokens']) : 0;
+            $blocks = is_array($body['content'] ?? null) ? count($body['content']) : 0;
+            throw new RuntimeException('Incomplete Claude response. stop_reason='.$reason
+                .'; input_tokens='.$input.'; output_tokens='.$output.'; content_blocks='.$blocks);
+
         }
 
         $parts = array_filter(array_map(

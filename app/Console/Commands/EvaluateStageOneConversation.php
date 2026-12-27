@@ -137,6 +137,7 @@ class EvaluateStageOneConversation extends Command
                         'Claude response is not a JSON object.',
                     ];
                     if (in_array($cause->getMessage(), $safeReasons, true)
+                        || preg_match('/\AIncomplete Claude response\. stop_reason=[a-z_]{1,40}; input_tokens=[0-9]+; output_tokens=[0-9]+; content_blocks=[0-9]+\z/', $cause->getMessage()) === 1
                         || preg_match('/^Claude API returned HTTP [0-9]{3}\.$/', $cause->getMessage()) === 1) {
                         $error .= ' Cause: '.$cause->getMessage();
                     } else {

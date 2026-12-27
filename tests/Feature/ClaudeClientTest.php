@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\SimulationSession;
 use App\Models\User;
+use App\Services\ClaudeClient;
 use App\Services\SimulationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Middleware\ThrottleRequests;
@@ -190,5 +191,22 @@ class ClaudeClientTest extends TestCase
         Http::assertSentCount(1);
         $this->assertDatabaseCount('simulation_messages', 0);
         $this->assertDatabaseHas('simulation_sessions', ['id' => $id, 'current_step' => 0, 'mistakes' => 0]);
+    }
+
+    public function test_truncated_response_diagnostic_reports_only_safe_metadata(): void
+    {
+        Http::fake([self::ENDPOINT => Http::response([
+            'stop_reason' => 'max_tokens',
+            'usage' => ['input_tokens' => 2100, 'output_tokens' => 1024],
+            'content' => [['type' => 'text', 'text' => 'PRIVATE CONTENT MUST NOT APPEAR']],
+        ])]);
+        try {
+            app(ClaudeClient::class)->evaluate('test', '{}', []);
+            $this->fail('Truncated response should fail.');
+        } catch (\RuntimeException $e) {
+            $this->assertSame('Incomplete Claude response. stop_reason=max_tokens; input_tokens=2100; output_tokens=1024; content_blocks=1', $e->getMessage());
+            $this->assertStringNotContainsString('PRIVATE', $e->getMessage());
+        }
+        Http::assertSentCount(1);
     }
 }
