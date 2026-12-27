@@ -39,6 +39,7 @@ class EvaluateStageOneCustomerTest extends TestCase
             $sequence->push(['stop_reason' => 'end_turn', 'content' => [['type' => 'text', 'text' => json_encode([
                 'evaluation' => $label, 'variant' => 0, 'customer_reply' => $reply,
             ])]]]);
+            $sequence->push(['stop_reason' => 'end_turn', 'content' => [['type' => 'text', 'text' => json_encode(['customer_reply' => $reply])]]]);
         }
         Http::fake(['https://ai.databyte.co.id/gateway/v1/messages' => $sequence]);
 
@@ -59,7 +60,7 @@ class EvaluateStageOneCustomerTest extends TestCase
             unlink($match[1]);
         }
 
-        Http::assertSentCount(4);
+        Http::assertSentCount(8);
         Http::assertSent(fn ($request) => str_contains($request['messages'][0]['content'], 'Saya memesan 10 rim tetapi baru menerima 7 rim.'));
         $this->assertDatabaseCount('simulation_sessions', 0);
     }

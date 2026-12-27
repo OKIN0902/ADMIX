@@ -56,6 +56,7 @@ class ClaudeClientTest extends TestCase
         $responses = Http::sequence();
         for ($i = 0; $i < 8; $i++) {
             $responses->push($this->response(['evaluation' => 'passed', 'variant' => 0, 'customer_reply' => 'Baik, terima kasih.']));
+            $responses->push($this->response(['customer_reply' => 'Baik, terima kasih.']));
         }
         $responses->push($this->response(array_fill_keys([
             'complaint_ok', 'inquiry_ok', 'alternative_1_ok', 'alternative_2_ok', 'distinct', 'comparison_ok',
@@ -94,7 +95,7 @@ class ClaudeClientTest extends TestCase
 
         $this->assertSame('passed', SimulationSession::findOrFail($id)->status);
         $this->assertDatabaseCount('simulation_messages', 11);
-        Http::assertSentCount(10);
+        Http::assertSentCount(18);
         Http::assertSent(fn ($request) => $request->url() === self::ENDPOINT
             && $request->hasHeader('x-api-key', 'sk-db-test-only')
             && $request->hasHeader('anthropic-version', '2023-06-01')
@@ -112,7 +113,9 @@ class ClaudeClientTest extends TestCase
         $followup = 'Maaf, saya tidak mengetahui penyebab keterlambatannya. Mohon diperiksa.';
         Http::fake([self::ENDPOINT => Http::sequence()
             ->push($this->response(['evaluation' => 'incomplete', 'variant' => 0, 'customer_reply' => $reply]))
-            ->push($this->response(['evaluation' => 'incomplete', 'variant' => 0, 'customer_reply' => $followup]))]);
+            ->push($this->response(['customer_reply' => $reply]))
+            ->push($this->response(['evaluation' => 'incomplete', 'variant' => 0, 'customer_reply' => $followup]))
+            ->push($this->response(['customer_reply' => $followup]))]);
         $id = $this->start();
 
         $this->chat($id, 'Siapa nama Bapak, produk apa yang dipesan, dan kapan memesannya?')
@@ -125,7 +128,7 @@ class ClaudeClientTest extends TestCase
         $this->getJson("/api/simulation/{$id}/status")->assertOk()
             ->assertJsonPath('history.0.customer_reply', $reply)
             ->assertJsonPath('history.1.customer_reply', $followup);
-        Http::assertSentCount(2);
+        Http::assertSentCount(4);
         Http::assertSent(fn ($request) => str_contains($request['system'], 'Jawab SEMUA pertanyaan relevan')
             && str_contains($request['messages'][0]['content'], $reply)
             && str_contains($request['messages'][0]['content'], 'Apakah Bapak mengetahui penyebab keterlambatannya?'));
@@ -147,8 +150,8 @@ class ClaudeClientTest extends TestCase
             ->assertJsonPath('state.order_found', false)
             ->assertJsonPath('state.mistakes', 0)
             ->assertJsonPath('feedback', 'Gunakan Cek Data sebelum menjelaskan hasil pemeriksaan.');
-        Http::assertSentCount(1);
-        Http::assertSent(fn ($request) => json_decode($request['messages'][0]['content'], true)['cek_data_selesai'] === false);
+        Http::assertSentCount(2);
+        Http::assertSent(fn ($request) => (json_decode($request['messages'][0]['content'], true)['cek_data_selesai'] ?? null) === false);
     }
 
     #[DataProvider('failedResponses')]
