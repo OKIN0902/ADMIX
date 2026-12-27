@@ -10,9 +10,10 @@ use Throwable;
 
 class LetterAssessmentService
 {
-    public function __construct(private GeminiClient $client) {}
+    public function __construct(private AssessmentClient $client) {}
 
     private const FIELDS = ['recipient', 'opening', 'problem_explanation', 'follow_up_explanation', 'consequence', 'evaluation', 'closing'];
+
     private const CRITERIA = ['opening_ok', 'problem_ok', 'closing_ok', 'implementation_present', 'implementation_relevant', 'implementation_consequences', 'evaluation_present', 'evaluation_monitoring', 'evaluation_follow_up'];
 
     public function assess(int $userId, int $sessionId, array $data): array
@@ -32,6 +33,7 @@ class LetterAssessmentService
             $existing = $session->messages()->where('request_id', $requestId)->first();
             if ($existing) {
                 abort_unless($existing->kind === 'letter' && $existing->input === $encoded, 409, 'Request ID telah digunakan.');
+
                 return $existing->result;
             }
 
@@ -94,22 +96,34 @@ class LetterAssessmentService
             $stars = $basicOk ? min($i3, $i4) : 0;
 
             $feedback = [];
-            if (!$nameOk) $feedback[] = 'Periksa kembali nama penerima sesuai catatan pelanggan.';
-            if (!$basicPresent) $feedback[] = 'Lengkapi identitas, pembuka, penjelasan masalah, dan penutup surat.';
-            elseif (!$basicOk) $feedback[] = 'Periksa kesopanan pembuka dan penutup serta ketepatan penjelasan kasus.';
-            if ($i3 < 3) $feedback[] = 'Jelaskan pelaksanaan solusi terpilih beserta manfaat, keterbatasan, dan risiko yang realistis.';
-            if ($i4 < 3) $feedback[] = 'Jelaskan pemantauan, ukuran keberhasilan, dan tindak lanjut jika masalah belum selesai.';
-            if ($stars === 3) $feedback[] = 'Surat sesuai kasus dan solusi Stage 2. Seluruh indikator Stage 3 terpenuhi.';
+            if (! $nameOk) {
+                $feedback[] = 'Periksa kembali nama penerima sesuai catatan pelanggan.';
+            }
+            if (! $basicPresent) {
+                $feedback[] = 'Lengkapi identitas, pembuka, penjelasan masalah, dan penutup surat.';
+            } elseif (! $basicOk) {
+                $feedback[] = 'Periksa kesopanan pembuka dan penutup serta ketepatan penjelasan kasus.';
+            }
+            if ($i3 < 3) {
+                $feedback[] = 'Jelaskan pelaksanaan solusi terpilih beserta manfaat, keterbatasan, dan risiko yang realistis.';
+            }
+            if ($i4 < 3) {
+                $feedback[] = 'Jelaskan pemantauan, ukuran keberhasilan, dan tindak lanjut jika masalah belum selesai.';
+            }
+            if ($stars === 3) {
+                $feedback[] = 'Surat sesuai kasus dan solusi Stage 2. Seluruh indikator Stage 3 terpenuhi.';
+            }
 
             $result = [
                 'session_id' => $session->id, 'logbook_request_id' => $input['logbook_request_id'],
                 'basic_valid' => $basicOk, 'indicator_3' => $i3, 'indicator_4' => $i4,
                 'stars' => $stars, 'feedback' => implode("\n", $feedback),
-                'completed' => $stars === 3, 'assessment_mode' => 'gemini_contextual',
+                'completed' => $stars === 3, 'assessment_mode' => config('ai.provider').'_contextual',
             ];
             $session->messages()->create([
                 'request_id' => $requestId, 'kind' => 'letter', 'input' => $encoded, 'result' => $result,
             ]);
+
             return $result;
         });
     }
@@ -137,14 +151,15 @@ PROMPT;
         $result = $this->client->evaluate($prompt, json_encode([
             'konteks' => $context, 'surat_siswa' => $answers,
         ], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), $schema);
-        if (!is_array($result) || count($result) !== count(self::CRITERIA)) {
+        if (! is_array($result) || count($result) !== count(self::CRITERIA)) {
             throw new RuntimeException('Invalid letter evaluation.');
         }
         foreach (self::CRITERIA as $key) {
-            if (!array_key_exists($key, $result) || !is_bool($result[$key])) {
+            if (! array_key_exists($key, $result) || ! is_bool($result[$key])) {
                 throw new RuntimeException('Invalid letter criterion.');
             }
         }
+
         return $result;
     }
 }

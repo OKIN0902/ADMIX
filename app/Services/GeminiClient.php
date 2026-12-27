@@ -6,12 +6,12 @@ use Illuminate\Support\Facades\Http;
 use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
-class GeminiClient
+class GeminiClient implements AssessmentClient
 {
     public function evaluate(string $system, string $userJson, array $schema): array
     {
         $key = config('gemini.api_key');
-        if (!is_string($key) || trim($key) === '') {
+        if (! is_string($key) || trim($key) === '') {
             throw new RuntimeException('GEMINI_API_KEY is not configured.');
         }
 
@@ -53,14 +53,14 @@ class GeminiClient
             throw new HttpException(429, 'Kuota AI sedang penuh. Silakan coba lagi.', null, ['Retry-After' => (string) $seconds]);
         }
 
-        if (!$response->successful()) {
+        if (! $response->successful()) {
             throw new RuntimeException('Gemini API returned HTTP '.$response->status().'.');
         }
 
         $body = $response->json();
         $candidate = $body['candidates'][0] ?? null;
-        if (!is_array($candidate) || ($candidate['finishReason'] ?? null) !== 'STOP'
-            || !is_array($candidate['content']['parts'] ?? null)) {
+        if (! is_array($candidate) || ($candidate['finishReason'] ?? null) !== 'STOP'
+            || ! is_array($candidate['content']['parts'] ?? null)) {
             throw new RuntimeException('Incomplete Gemini response.');
         }
 
@@ -73,7 +73,7 @@ class GeminiClient
         }
 
         $result = json_decode(implode('', $parts), true, 512, JSON_THROW_ON_ERROR);
-        if (!is_array($result)) {
+        if (! is_array($result)) {
             throw new RuntimeException('Gemini response is not a JSON object.');
         }
 

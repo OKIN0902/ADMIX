@@ -11,14 +11,16 @@ use Throwable;
 
 class EvaluateGeminiStage1 extends Command
 {
-    protected $signature = 'admix:evaluate-gemini
+    protected $signature = 'admix:evaluate-ai
         {--limit=10 : Maximum examples to send (1-160)}
         {--offset=0 : Skip examples after filtering}
         {--step=0 : Only competency number 1-8; 0 for all}
         {--delay-ms=1500 : Delay between real API requests}
         {--dry-run : Validate and preview selected examples without API requests}';
 
-    protected $description = 'Evaluate live Gemini Stage 1 classification against 160 labeled fixtures.';
+    protected $aliases = ['admix:evaluate-gemini'];
+
+    protected $description = 'Evaluate the configured AI provider against 160 labeled Stage 1 fixtures.';
 
     public function handle(GeminiService $gemini): int
     {
@@ -31,12 +33,14 @@ class EvaluateGeminiStage1 extends Command
             || $step === false || $step < 0 || $step > 8
             || $delayMs === false || $delayMs < 0 || $delayMs > 60000) {
             $this->error('Options invalid: limit 1-160, offset 0-159, step 0-8, delay-ms 0-60000.');
+
             return self::FAILURE;
         }
 
         $path = base_path('tests/Fixtures/gemini_stage1_160.json');
-        if (!is_file($path)) {
+        if (! is_file($path)) {
             $this->error('Evaluation dataset is missing.');
+
             return self::FAILURE;
         }
 
@@ -46,24 +50,27 @@ class EvaluateGeminiStage1 extends Command
                 ->getReflectionConstant('STEPS')->getValue();
         } catch (Throwable $e) {
             $this->error('Could not load evaluation fixtures or Stage 1 rubrics: '.$e->getMessage());
+
             return self::FAILURE;
         }
 
-        if (!is_array($dataset) || count($dataset) !== 160 || count($steps) !== 8) {
+        if (! is_array($dataset) || count($dataset) !== 160 || count($steps) !== 8) {
             $this->error('Expected exactly 160 examples and eight Stage 1 competencies.');
+
             return self::FAILURE;
         }
 
         $ids = [];
         $counts = [];
         foreach ($dataset as $item) {
-            if (!is_array($item) || !is_string($item['id'] ?? null)
-                || !is_int($item['step'] ?? null) || $item['step'] < 1 || $item['step'] > 8
-                || !is_string($item['message'] ?? null) || trim($item['message']) === ''
-                || !in_array($item['expected'] ?? null, ['passed', 'incomplete', 'failed'], true)
-                || !is_array($item['history'] ?? null)
+            if (! is_array($item) || ! is_string($item['id'] ?? null)
+                || ! is_int($item['step'] ?? null) || $item['step'] < 1 || $item['step'] > 8
+                || ! is_string($item['message'] ?? null) || trim($item['message']) === ''
+                || ! in_array($item['expected'] ?? null, ['passed', 'incomplete', 'failed'], true)
+                || ! is_array($item['history'] ?? null)
                 || isset($ids[$item['id']])) {
                 $this->error('Invalid or duplicated fixture row.');
+
                 return self::FAILURE;
             }
             $ids[$item['id']] = true;
@@ -75,31 +82,34 @@ class EvaluateGeminiStage1 extends Command
                 || ($counts[$i]['incomplete'] ?? 0) !== 8
                 || ($counts[$i]['failed'] ?? 0) !== 4) {
                 $this->error('Fixture balance mismatch for competency '.$i.'.');
+
                 return self::FAILURE;
             }
         }
 
-        $selected = array_values(array_filter($dataset, fn ($item) =>
-            $step === 0 || $item['step'] === $step));
+        $selected = array_values(array_filter($dataset, fn ($item) => $step === 0 || $item['step'] === $step));
         $selected = array_slice($selected, $offset, $limit);
         if ($selected === []) {
             $this->error('No examples match the requested selection.');
+
             return self::FAILURE;
         }
 
-        $this->info('Selected '.count($selected).' / 160 examples, model='.config('gemini.model')
+        $this->info('Selected '.count($selected).' / 160 examples, model='.(config('ai.provider') === 'claude' ? config('claude.model') : config('gemini.model'))
             .', step='.($step ?: 'all').', offset='.$offset.'.');
         if ($this->option('dry-run')) {
             foreach ($selected as $item) {
                 $this->line($item['id'].' | '.$item['expected'].' | '.$item['message']);
             }
             $this->info('Dry run passed: no API requests and no files written.');
+
             return self::SUCCESS;
         }
 
         $directory = storage_path('app/ai-evaluations');
-        if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) {
+        if (! is_dir($directory) && ! mkdir($directory, 0755, true) && ! is_dir($directory)) {
             $this->error('Could not create evaluation report directory.');
+
             return self::FAILURE;
         }
         $filename = 'stage1-'.date('Ymd-His').'-'.bin2hex(random_bytes(3)).'.csv';
@@ -107,6 +117,7 @@ class EvaluateGeminiStage1 extends Command
         $file = fopen($report, 'wb');
         if ($file === false) {
             $this->error('Could not write evaluation report.');
+
             return self::FAILURE;
         }
 
