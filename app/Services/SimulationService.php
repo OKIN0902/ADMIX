@@ -97,6 +97,11 @@ class SimulationService
         });
     }
 
+    public function stageOneRubric(array $case, int $step): string
+    {
+        return $this->rules($case)[$step][1];
+    }
+
     private function rules(array $case): array
     {
         if ($case['case_code'] === 'LEGACY') {
