@@ -118,6 +118,19 @@ class EvaluateStageOneConversation extends Command
                 } catch (Throwable $e) {
                     $errors++;
                     $error = $e instanceof \RuntimeException ? $e->getMessage() : get_class($e);
+                    $cause = $e->getPrevious() ?? $e;
+                    $safeReasons = [
+                        'Incomplete Claude response.', 'Invalid AI evaluation.',
+                        'Invalid AI customer reply.', 'Unrequested customer identity in AI reply.',
+                        'Claude response is not a JSON object.',
+                    ];
+                    if (in_array($cause->getMessage(), $safeReasons, true)
+                        || preg_match('/^Claude API returned HTTP [0-9]{3}\.$/', $cause->getMessage()) === 1) {
+                        $error .= ' Cause: '.$cause->getMessage();
+                    } else {
+                        $error .= ' Cause type: '.get_class($cause);
+                    }
+
                     $this->error($error);
                     fputcsv($file, [$case['case_code'], '', '', '', '', '', '', '', 'error', '', $error], ',', '"', '');
                     $stop = true;

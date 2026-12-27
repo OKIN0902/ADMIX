@@ -157,7 +157,7 @@ class SimulationService
             } catch (Throwable $e) {
                 // Do not save a message, advance progress or count an AI failure.
                 // Do not send exception details or student messages to the client.
-                throw new HttpException(503, 'AI belum tersedia. Silakan kirim ulang pesan.');
+                throw new HttpException(503, 'AI belum tersedia. Silakan kirim ulang pesan.', $e);
             }
 
             $label = $evaluation['evaluation'];
