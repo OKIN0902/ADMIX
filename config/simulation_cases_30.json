@@ -1,0 +1,1323 @@
+[
+  {
+    "case_code": "ADMIX-01",
+    "category": "PRODUK",
+    "title": "Kekurangan jumlah pesanan",
+    "customer_name": "Rina Pratiwi",
+    "age": 29,
+    "organization": "PT Citra Mandiri",
+    "occupation": "staf administrasi PT Citra Mandiri",
+    "correspondence_address": "Jl. Melati No. 7, RT 01/RW 01, Kel. Sukamaju, Kec. Arunika, Kota Nusaraya 61101",
+    "customer_context": "Anda berperan sebagai Rina Pratiwi, berusia 29 tahun, staf administrasi PT Citra Mandiri. Anda telah membayar lunas pesanan ORD-085 berupa 10 rim kertas A4, tetapi hanya menerima 7 rim pagi ini. Kertas diperlukan sebelum pukul 12.00 untuk mencetak materi pelatihan. Tidak ada pemberitahuan mengenai pengiriman sebagian barang dan Anda memiliki nota serta foto barang yang diterima. Anda ingin 3 rim sisanya segera dikirim tanpa biaya tambahan. Bersikaplah kecewa dan tegas, tetapi tetap kooperatif ketika CS memberikan pelayanan yang baik.",
+    "phone_number": "",
+    "order_code": "ORD-085",
+    "reference_label": "nomor pesanan",
+    "accepted_references": [
+      "ORD-085"
+    ],
+    "product": "10 rim kertas A4",
+    "order_date": "14 Desember 2026",
+    "delivery_estimate": "Belum tersedia dalam soal.",
+    "simulation_date": "Mengikuti waktu kejadian pada ilustrasi dan bukti; tidak ada tanggal simulasi terpisah.",
+    "complaint": "saya telah membayar lunas pesanan ORD-085 berupa 10 rim kertas A4, tetapi hanya menerima 7 rim pagi ini. Kertas diperlukan sebelum pukul 12.00 untuk mencetak materi pelatihan. Tidak ada pemberitahuan mengenai pengiriman sebagian barang dan saya memiliki nota serta foto barang yang diterima. saya ingin 3 rim sisanya segera dikirim tanpa biaya tambahan.",
+    "shipping_status": "Foto: 7 rim kertas A4 (tumpukan 4 dan 3) di samping kardus terbuka | ORD-085 | 14 Des 2026; Pelanggan: PT Citra Mandiri; Produk: Kertas A4, 500 lembar/rim; Jumlah: 10 rim; Harga satuan: Rp55.000; Total: Rp550.000; Status: Lunas",
+    "cause": "Penyebab internal belum terverifikasi; jangan menyimpulkan di luar ilustrasi dan bukti.",
+    "expectation": "saya ingin 3 rim sisanya segera dikirim tanpa biaya tambahan.",
+    "tone": "kecewa dan tegas, tetapi tetap kooperatif ketika CS memberikan pelayanan yang baik.",
+    "follow_up": "Verifikasi nota dan jumlah dengan gudang; koordinasikan pemenuhan kekurangan.",
+    "initial_message": "Selamat pagi. saya telah membayar lunas pesanan berupa 10 rim kertas A4, tetapi hanya menerima 7 rim pagi ini. Kertas diperlukan sebelum pukul 12.00 untuk mencetak materi pelatihan.",
+    "evidence": [
+      {
+        "title": "Foto barang yang diterima",
+        "content": "Foto: 7 rim kertas A4 (tumpukan 4 dan 3) di samping kardus terbuka",
+        "path": "res://art/case_evidence/ADMIX-01/bukti_1.jpg"
+      },
+      {
+        "title": "Nota pembelian",
+        "content": "ORD-085 | 14 Des 2026; Pelanggan: PT Citra Mandiri; Produk: Kertas A4, 500 lembar/rim; Jumlah: 10 rim; Harga satuan: Rp55.000; Total: Rp550.000; Status: Lunas",
+        "path": "res://art/case_evidence/ADMIX-01/bukti_2.png"
+      }
+    ],
+    "catalog_version": "excel-30-20261227",
+    "identification_version": 2,
+    "source_workbook": "Data lengkap 30 kasus ADMIX.xlsx",
+    "source_sha256": "6d7bbe615b22b38750ad55f04b93b376f570b33701c13345aca4972069ab326b"
+  },
+  {
+    "case_code": "ADMIX-02",
+    "category": "PRODUK",
+    "title": "Kesalahan jenis barang",
+    "customer_name": "Andini Putri",
+    "age": 27,
+    "organization": "PT Prima Sejahtera",
+    "occupation": "staf administrasi PT Prima Sejahtera",
+    "correspondence_address": "Jl. Kenanga No. 20, RT 02/RW 04, Kel. Mekarsari, Kec. Bentala, Kota Nusaraya 61102",
+    "customer_context": "Anda berperan sebagai Andini Putri, berusia 27 tahun, staf administrasi PT Prima Sejahtera. Anda memesan 5 kotak pulpen tinta hitam melalui pesanan ORD-086, tetapi seluruh kotak yang diterima berisi pulpen tinta merah. Pulpen dibutuhkan besok pagi untuk mengisi dokumen kegiatan perusahaan. Anda memiliki foto kelima kotak dan nota yang menyebutkan warna hitam. Anda ingin barang ditukar tanpa biaya tambahan sebelum kegiatan berlangsung. Bersikaplah kecewa, tetapi tetap ramah apabila CS menanggapi dengan tepat.",
+    "phone_number": "",
+    "order_code": "ORD-086",
+    "reference_label": "nomor pesanan",
+    "accepted_references": [
+      "ORD-086"
+    ],
+    "product": "5 kotak pulpen tinta hitam",
+    "order_date": "14 Desember 2026",
+    "delivery_estimate": "Belum tersedia dalam soal.",
+    "simulation_date": "Mengikuti waktu kejadian pada ilustrasi dan bukti; tidak ada tanggal simulasi terpisah.",
+    "complaint": "saya memesan 5 kotak pulpen tinta hitam melalui pesanan ORD-086, tetapi seluruh kotak yang diterima berisi pulpen tinta merah. Pulpen dibutuhkan besok pagi untuk mengisi dokumen kegiatan perusahaan. saya memiliki foto kelima kotak dan nota yang menyebutkan warna hitam. saya ingin barang ditukar tanpa biaya tambahan sebelum kegiatan berlangsung.",
+    "shipping_status": "Foto: lima kotak pulpen bertuliskan RED INK, satu terbuka | ORD-086 | 14 Des 2026; Pelanggan: PT Prima Sejahtera; Produk: Pulpen tinta HITAM; Jumlah: 5 kotak; Harga satuan: Rp48.000; Total: Rp240.000; Status: Lunas",
+    "cause": "Penyebab internal belum terverifikasi; jangan menyimpulkan di luar ilustrasi dan bukti.",
+    "expectation": "saya ingin barang ditukar tanpa biaya tambahan sebelum kegiatan berlangsung.",
+    "tone": "kecewa, tetapi tetap ramah apabila CS menanggapi dengan tepat.",
+    "follow_up": "Verifikasi nota dan foto; koordinasikan penukaran sesuai pesanan.",
+    "initial_message": "Selamat pagi. saya memesan 5 kotak pulpen tinta hitam melalui pesanan , tetapi seluruh kotak yang diterima berisi pulpen tinta merah. Pulpen dibutuhkan besok pagi untuk mengisi dokumen kegiatan perusahaan.",
+    "evidence": [
+      {
+        "title": "Foto lima kotak pulpen merah",
+        "content": "Foto: lima kotak pulpen bertuliskan RED INK, satu terbuka",
+        "path": "res://art/case_evidence/ADMIX-02/bukti_1.jpg"
+      },
+      {
+        "title": "Nota pemesanan",
+        "content": "ORD-086 | 14 Des 2026; Pelanggan: PT Prima Sejahtera; Produk: Pulpen tinta HITAM; Jumlah: 5 kotak; Harga satuan: Rp48.000; Total: Rp240.000; Status: Lunas",
+        "path": "res://art/case_evidence/ADMIX-02/bukti_2.png"
+      }
+    ],
+    "catalog_version": "excel-30-20261227",
+    "identification_version": 2,
+    "source_workbook": "Data lengkap 30 kasus ADMIX.xlsx",
+    "source_sha256": "6d7bbe615b22b38750ad55f04b93b376f570b33701c13345aca4972069ab326b"
+  },
+  {
+    "case_code": "ADMIX-03",
+    "category": "PRODUK",
+    "title": "Kerusakan fisik barang baru",
+    "customer_name": "Budi Santoso",
+    "age": 35,
+    "organization": "Usaha Percetakan",
+    "occupation": "pemilik usaha percetakan",
+    "correspondence_address": "Jl. Cempaka No. 33, RT 03/RW 07, Kel. Tirtajaya, Kec. Candrika, Kota Nusaraya 61103",
+    "customer_context": "Anda berperan sebagai Budi Santoso, berusia 35 tahun, pemilik usaha percetakan. Anda menerima satu printer berdasarkan pesanan ORD-087 dan menemukan retakan pada penutup plastik bagian depan kanan setelah membuka kardus. Ketika dicoba, printer tidak menyala; barang belum pernah digunakan selain percobaan tersebut. Anda memiliki foto retakan dan nota pembelian. Printer dibutuhkan untuk kegiatan usaha esok hari dan Anda mengharapkan penggantian unit yang berfungsi. Bersikaplah tegas dan khawatir terhadap pekerjaan yang tertunda.",
+    "phone_number": "",
+    "order_code": "ORD-087",
+    "reference_label": "nomor pesanan",
+    "accepted_references": [
+      "ORD-087"
+    ],
+    "product": "Printer meja P-120",
+    "order_date": "14 Desember 2026",
+    "delivery_estimate": "Belum tersedia dalam soal.",
+    "simulation_date": "Mengikuti waktu kejadian pada ilustrasi dan bukti; tidak ada tanggal simulasi terpisah.",
+    "complaint": "saya menerima satu printer berdasarkan pesanan ORD-087 dan menemukan retakan pada penutup plastik bagian depan kanan setelah membuka kardus. Ketika dicoba, printer tidak menyala; barang belum pernah digunakan selain percobaan tersebut. saya memiliki foto retakan dan nota pembelian. Printer dibutuhkan untuk kegiatan usaha esok hari dan saya mengharapkan penggantian unit yang berfungsi.",
+    "shipping_status": "Foto: printer meja dengan retakan kecil di sudut kanan depan penutup atas | ORD-087 | 14 Des 2026; Pembeli: Budi Santoso; Produk: Printer meja P-120; Jumlah: 1 unit; Total: Rp1.850.000; Status: Lunas; Keterangan: Produk baru",
+    "cause": "Penyebab internal belum terverifikasi; jangan menyimpulkan di luar ilustrasi dan bukti.",
+    "expectation": "Printer dibutuhkan untuk kegiatan usaha esok hari dan saya mengharapkan penggantian unit yang berfungsi.",
+    "tone": "tegas dan khawatir terhadap pekerjaan yang tertunda.",
+    "follow_up": "Verifikasi kerusakan dan nota; koordinasikan pemeriksaan dan penggantian sesuai hasil verifikasi.",
+    "initial_message": "Selamat pagi. saya menerima satu printer berdasarkan pesanan dan menemukan retakan pada penutup plastik bagian depan kanan setelah membuka kardus. Ketika dicoba, printer tidak menyala; barang belum pernah digunakan selain percobaan tersebut.",
+    "evidence": [
+      {
+        "title": "Foto retakan pada printer",
+        "content": "Foto: printer meja dengan retakan kecil di sudut kanan depan penutup atas",
+        "path": "res://art/case_evidence/ADMIX-03/bukti_1.jpg"
+      },
+      {
+        "title": "Nota pembelian",
+        "content": "ORD-087 | 14 Des 2026; Pembeli: Budi Santoso; Produk: Printer meja P-120; Jumlah: 1 unit; Total: Rp1.850.000; Status: Lunas; Keterangan: Produk baru",
+        "path": "res://art/case_evidence/ADMIX-03/bukti_2.png"
+      }
+    ],
+    "catalog_version": "excel-30-20261227",
+    "identification_version": 2,
+    "source_workbook": "Data lengkap 30 kasus ADMIX.xlsx",
+    "source_sha256": "6d7bbe615b22b38750ad55f04b93b376f570b33701c13345aca4972069ab326b"
+  },
+  {
+    "case_code": "ADMIX-04",
+    "category": "PENGIRIMAN",
+    "title": "Keterlambatan pengiriman",
+    "customer_name": "Siti Ramadhani",
+    "age": 31,
+    "organization": "PT Sentosa Abadi",
+    "occupation": "staf pengadaan PT Sentosa Abadi",
+    "correspondence_address": "Jl. Anggrek No. 46, RT 04/RW 02, Kel. Harapan Baru, Kec. Danakerta, Kota Nusaraya 61104",
+    "customer_context": "Anda berperan sebagai Siti Ramadhani, berusia 31 tahun, staf pengadaan PT Sentosa Abadi. Anda memesan 30 buku agenda dengan nomor ORD-088 yang dijanjikan tiba Senin, 14 Desember 2026, sebelum pukul 10.00 untuk seminar perusahaan. Hingga pukul 15.00 barang belum sampai, sementara pelacakan menunjukkan paket masih berada di pusat sortir dan Anda tidak menerima pemberitahuan keterlambatan. Anda memiliki konfirmasi jadwal pengiriman dan riwayat pelacakan. Anda ingin mengetahui keberadaan barang dan mendapatkan estimasi kedatangan yang dapat diandalkan. Bersikaplah cemas dan kecewa.",
+    "phone_number": "",
+    "order_code": "ORD-088",
+    "reference_label": "nomor pesanan",
+    "accepted_references": [
+      "ORD-088"
+    ],
+    "product": "30 buku agenda",
+    "order_date": "12 Desember 2026",
+    "delivery_estimate": "Belum tersedia dalam soal.",
+    "simulation_date": "Mengikuti waktu kejadian pada ilustrasi dan bukti; tidak ada tanggal simulasi terpisah.",
+    "complaint": "saya memesan 30 buku agenda dengan nomor ORD-088 yang dijanjikan tiba Senin, 14 Desember 2026, sebelum pukul 10.00 untuk seminar perusahaan. Hingga pukul 15.00 barang belum sampai, sementara pelacakan menunjukkan paket masih berada di pusat sortir dan saya tidak menerima pemberitahuan keterlambatan. saya memiliki konfirmasi jadwal pengiriman dan riwayat pelacakan. saya ingin mengetahui keberadaan barang dan mendapatkan estimasi kedatangan yang dapat diandalkan.",
+    "shipping_status": "ORD-088 | 12 Des 2026; Penerima: PT Sentosa Abadi; Barang: 30 buku agenda; Jadwal: 14 Desember 2026 sebelum 10.00; Metode: Pengiriman terjadwal; Status: Disetujui | TRK-088 | 14 Des 2026 15.00; 12 Des 16.30 dikemas; 13 Des 07.40 diserahkan ke ekspedisi; 14 Des 08.15 tiba di pusat sortir; Status: Masih di pusat sortir; Estimasi: Belum tersedia",
+    "cause": "Penyebab internal belum terverifikasi; jangan menyimpulkan di luar ilustrasi dan bukti.",
+    "expectation": "saya ingin mengetahui keberadaan barang dan mendapatkan estimasi kedatangan yang dapat diandalkan.",
+    "tone": "cemas dan kecewa.",
+    "follow_up": "Verifikasi pelacakan dengan ekspedisi; koordinasikan estimasi terbaru dan kebutuhan seminar pelanggan.",
+    "initial_message": "Selamat pagi. saya memesan 30 buku agenda dengan nomor yang dijanjikan tiba Senin, 14 Desember 2026, sebelum pukul 10.00 untuk seminar perusahaan. Hingga pukul 15.00 barang belum sampai, sementara pelacakan menunjukkan paket masih berada di pusat sortir dan saya tidak menerima pemberitahuan keterlambatan.",
+    "evidence": [
+      {
+        "title": "Konfirmasi pengiriman",
+        "content": "ORD-088 | 12 Des 2026; Penerima: PT Sentosa Abadi; Barang: 30 buku agenda; Jadwal: 14 Desember 2026 sebelum 10.00; Metode: Pengiriman terjadwal; Status: Disetujui",
+        "path": "res://art/case_evidence/ADMIX-04/bukti_1.png"
+      },
+      {
+        "title": "Pelacakan paket",
+        "content": "TRK-088 | 14 Des 2026 15.00; 12 Des 16.30 dikemas; 13 Des 07.40 diserahkan ke ekspedisi; 14 Des 08.15 tiba di pusat sortir; Status: Masih di pusat sortir; Estimasi: Belum tersedia",
+        "path": "res://art/case_evidence/ADMIX-04/bukti_2.png"
+      }
+    ],
+    "catalog_version": "excel-30-20261227",
+    "identification_version": 2,
+    "source_workbook": "Data lengkap 30 kasus ADMIX.xlsx",
+    "source_sha256": "6d7bbe615b22b38750ad55f04b93b376f570b33701c13345aca4972069ab326b"
+  },
+  {
+    "case_code": "ADMIX-05",
+    "category": "TRANSAKSI",
+    "title": "Ketidaksesuaian harga tagihan",
+    "customer_name": "Dimas Pratama",
+    "age": 28,
+    "organization": "PT Karya Nusantara",
+    "occupation": "staf keuangan PT Karya Nusantara",
+    "correspondence_address": "Jl. Flamboyan No. 59, RT 05/RW 05, Kel. Sumber Rejo, Kec. Eka Praja, Kota Nusaraya 61105",
+    "customer_context": "Anda berperan sebagai Dimas Pratama, berusia 28 tahun, staf keuangan PT Karya Nusantara. Anda menyetujui penawaran 10 map arsip seharga Rp25.000 per unit, tetapi nota ORD-089 menunjukkan harga Rp30.000 per unit dan pembayaran sebesar Rp300.000 telah dilakukan. Anda menduga terdapat selisih Rp50.000 dibandingkan penawaran yang disetujui. Anda memiliki surat penawaran dan nota pembayaran. Anda menginginkan penjelasan yang dapat diverifikasi, serta koreksi tagihan dan pengembalian selisih jika memang terjadi kekeliruan. Bersikaplah kritis, teliti, dan profesional.",
+    "phone_number": "",
+    "order_code": "ORD-089",
+    "reference_label": "nomor pesanan",
+    "accepted_references": [
+      "ORD-089"
+    ],
+    "product": "10 map arsip",
+    "order_date": "Tidak disebutkan secara eksplisit; lihat bukti terlampir.",
+    "delivery_estimate": "Belum tersedia dalam soal.",
+    "simulation_date": "Mengikuti waktu kejadian pada ilustrasi dan bukti; tidak ada tanggal simulasi terpisah.",
+    "complaint": "saya menyetujui penawaran 10 map arsip seharga Rp25.000 per unit, tetapi nota ORD-089 menunjukkan harga Rp30.000 per unit dan pembayaran sebesar Rp300.000 telah dilakukan. saya menduga terdapat selisih Rp50.000 dibandingkan penawaran yang disetujui. saya memiliki surat penawaran dan nota pembayaran. saya menginginkan penjelasan yang dapat diverifikasi, serta koreksi tagihan dan pengembalian selisih jika memang terjadi kekeliruan.",
+    "shipping_status": "QUO-089 | 11 Des 2026; Pelanggan: PT Karya Nusantara; Produk: Map arsip, 10 unit; Harga satuan: Rp25.000; Total: Rp250.000; Status: Disetujui pelanggan | ORD-089 | 14 Des 2026; Pelanggan: PT Karya Nusantara; Produk: Map arsip, 10 unit; Harga satuan: Rp30.000; Total dibayar: Rp300.000; Status: Lunas",
+    "cause": "Penyebab internal belum terverifikasi; jangan menyimpulkan di luar ilustrasi dan bukti.",
+    "expectation": "saya menginginkan penjelasan yang dapat diverifikasi, serta koreksi tagihan dan pengembalian selisih jika memang terjadi kekeliruan.",
+    "tone": "kritis, teliti, dan profesional.",
+    "follow_up": "Cocokkan penawaran dan nota bersama keuangan; ajukan koreksi dan pengembalian selisih bila terbukti keliru.",
+    "initial_message": "Selamat pagi. saya menyetujui penawaran 10 map arsip seharga Rp25.000 per unit, tetapi nota menunjukkan harga Rp30.000 per unit dan pembayaran sebesar Rp300.000 telah dilakukan. saya menduga terdapat selisih Rp50.000 dibandingkan penawaran yang disetujui.",
+    "evidence": [
+      {
+        "title": "Penawaran harga",
+        "content": "QUO-089 | 11 Des 2026; Pelanggan: PT Karya Nusantara; Produk: Map arsip, 10 unit; Harga satuan: Rp25.000; Total: Rp250.000; Status: Disetujui pelanggan",
+        "path": "res://art/case_evidence/ADMIX-05/bukti_1.png"
+      },
+      {
+        "title": "Nota pembayaran",
+        "content": "ORD-089 | 14 Des 2026; Pelanggan: PT Karya Nusantara; Produk: Map arsip, 10 unit; Harga satuan: Rp30.000; Total dibayar: Rp300.000; Status: Lunas",
+        "path": "res://art/case_evidence/ADMIX-05/bukti_2.png"
+      }
+    ],
+    "catalog_version": "excel-30-20261227",
+    "identification_version": 2,
+    "source_workbook": "Data lengkap 30 kasus ADMIX.xlsx",
+    "source_sha256": "6d7bbe615b22b38750ad55f04b93b376f570b33701c13345aca4972069ab326b"
+  },
+  {
+    "case_code": "ADMIX-06",
+    "category": "TRANSAKSI",
+    "title": "Pembayaran terdebit dua kali",
+    "customer_name": "Nabila Azzahra",
+    "age": 25,
+    "organization": "CV Maju Bersama",
+    "occupation": "staf administrasi CV Maju Bersama",
+    "correspondence_address": "Jl. Mawar No. 72, RT 06/RW 08, Kel. Sukamaju, Kec. Arunika, Kota Nusaraya 61101",
+    "customer_context": "Anda berperan sebagai Nabila Azzahra, berusia 25 tahun, staf administrasi CV Maju Bersama. Anda membayar pesanan ORD-090 senilai Rp450.000 pada pukul 08.51, tetapi halaman pembayaran menyatakan transaksi gagal. Anda mencoba kembali pada pukul 08.56 dan pembayaran berhasil. Ketika memeriksa mutasi rekening, ternyata kedua pembayaran telah terdebit dengan nomor transaksi berbeda. Anda memiliki riwayat transaksi dan konfirmasi pesanan. Anda menginginkan pengembalian satu pembayaran senilai Rp450.000 serta kepastian pesanan tetap diproses. Bersikaplah cemas, tetapi tetap terbuka untuk verifikasi.",
+    "phone_number": "",
+    "order_code": "ORD-090",
+    "reference_label": "nomor pesanan",
+    "accepted_references": [
+      "ORD-090"
+    ],
+    "product": "Pesanan Rp450.000",
+    "order_date": "14 Desember 2026",
+    "delivery_estimate": "Belum tersedia dalam soal.",
+    "simulation_date": "Mengikuti waktu kejadian pada ilustrasi dan bukti; tidak ada tanggal simulasi terpisah.",
+    "complaint": "saya membayar pesanan ORD-090 senilai Rp450.000 pada pukul 08.51, tetapi halaman pembayaran menyatakan transaksi gagal. saya mencoba kembali pada pukul 08.56 dan pembayaran berhasil. Ketika memeriksa mutasi rekening, ternyata kedua pembayaran telah terdebit dengan nomor transaksi berbeda. saya memiliki riwayat transaksi dan konfirmasi pesanan. saya menginginkan pengembalian satu pembayaran senilai Rp450.000 serta kepastian pesanan tetap diproses.",
+    "shipping_status": "Rekening simulasi 0290 | 14 Des 2026; 08.51 TRX-901 -Rp450.000; 08.56 TRX-902 -Rp450.000; Status kedua debit: Berhasil; Total debit: Rp900.000 | ORD-090 | 14 Des 2026; Pembeli: CV Maju Bersama; Nilai: Rp450.000; Referensi: TRX-902; Status: Dibayar; Jumlah pesanan: 1",
+    "cause": "Penyebab internal belum terverifikasi; jangan menyimpulkan di luar ilustrasi dan bukti.",
+    "expectation": "saya menginginkan pengembalian satu pembayaran senilai Rp450.000 serta kepastian pesanan tetap diproses.",
+    "tone": "cemas, tetapi tetap terbuka untuk verifikasi.",
+    "follow_up": "Rekonsiliasi kedua debit bersama keuangan; tindak lanjuti pengembalian satu pembayaran dan status pesanan.",
+    "initial_message": "Selamat pagi. saya membayar pesanan senilai Rp450.000 pada pukul 08.51, tetapi halaman pembayaran menyatakan transaksi gagal. saya mencoba kembali pada pukul 08.56 dan pembayaran berhasil.",
+    "evidence": [
+      {
+        "title": "Mutasi pembayaran",
+        "content": "Rekening simulasi 0290 | 14 Des 2026; 08.51 TRX-901 -Rp450.000; 08.56 TRX-902 -Rp450.000; Status kedua debit: Berhasil; Total debit: Rp900.000",
+        "path": "res://art/case_evidence/ADMIX-06/bukti_1.png"
+      },
+      {
+        "title": "Konfirmasi transaksi pesanan",
+        "content": "ORD-090 | 14 Des 2026; Pembeli: CV Maju Bersama; Nilai: Rp450.000; Referensi: TRX-902; Status: Dibayar; Jumlah pesanan: 1",
+        "path": "res://art/case_evidence/ADMIX-06/bukti_2.png"
+      }
+    ],
+    "catalog_version": "excel-30-20261227",
+    "identification_version": 2,
+    "source_workbook": "Data lengkap 30 kasus ADMIX.xlsx",
+    "source_sha256": "6d7bbe615b22b38750ad55f04b93b376f570b33701c13345aca4972069ab326b"
+  },
+  {
+    "case_code": "ADMIX-07",
+    "category": "PELAYANAN",
+    "title": "Respons petugas kurang profesional",
+    "customer_name": "Ratna Wulandari",
+    "age": 38,
+    "organization": "CV Ruang Karya",
+    "occupation": "staf umum CV Ruang Karya",
+    "correspondence_address": "Jl. Teratai No. 85, RT 01/RW 03, Kel. Mekarsari, Kec. Bentala, Kota Nusaraya 61102",
+    "customer_context": "Anda berperan sebagai Ratna Wulandari, berusia 38 tahun, staf umum CV Ruang Karya. Kantor Anda sedang menata ruang kerja kecil dan akan membeli empat kursi, sehingga pada 14 Desember 2026 pukul 09.12 Anda menghubungi layanan obrolan untuk meminta saran pilihan kursi. Usulan pembelian harus diserahkan kepada atasan pada sore hari yang sama. Petugas malah menyuruh Anda membaca katalog sendiri dengan alasan sedang sibuk. Ketika Anda menyampaikan masih bingung membedakan modelnya, sesi langsung ditutup tanpa informasi atau kesempatan bertanya kembali. Anda memiliki riwayat percakapan dengan nomor sesi CHAT-091. Anda merasa tidak dihargai dan mengharapkan permohonan maaf, penjelasan perbandingan model kursi, serta tindak lanjut dari petugas yang bersedia membantu. Bersikaplah kecewa dan sensitif terhadap nada komunikasi, tetapi jangan menggunakan kata-kata kasar. Tetap kooperatif apabila CS meminta maaf dan menanyakan kebutuhan Anda dengan baik.",
+    "phone_number": "",
+    "order_code": "CHAT-091",
+    "reference_label": "nomor sesi chat",
+    "accepted_references": [
+      "CHAT-091"
+    ],
+    "product": "Konsultasi pilihan 4 kursi untuk ruang kerja kecil",
+    "order_date": "Belum ada pesanan; konsultasi 14 Desember 2026 pukul 09.12",
+    "delivery_estimate": "Belum tersedia dalam soal.",
+    "simulation_date": "Mengikuti waktu kejadian pada ilustrasi dan bukti; tidak ada tanggal simulasi terpisah.",
+    "complaint": "Kantor saya sedang menata ruang kerja kecil dan akan membeli empat kursi, sehingga pada 14 Desember 2026 pukul 09.12 saya menghubungi layanan obrolan untuk meminta saran pilihan kursi. Usulan pembelian harus diserahkan kepada atasan pada sore hari yang sama. Petugas malah menyuruh saya membaca katalog sendiri dengan alasan sedang sibuk. Ketika saya menyampaikan masih bingung membedakan modelnya, sesi langsung ditutup tanpa informasi atau kesempatan bertanya kembali. saya memiliki riwayat percakapan dengan nomor sesi CHAT-091. saya merasa tidak dihargai dan mengharapkan permohonan maaf, penjelasan perbandingan model kursi, serta tindak lanjut dari petugas yang bersedia membantu.",
+    "shipping_status": "CHAT-091 | 14 Des 2026; 09.12 Pelanggan: Selamat pagi, boleh dibantu memilih kursi untuk ruang kerja kecil?; 09.13 Petugas: Baca katalog saja, Bu. Saya sedang sibuk.; 09.14 Pelanggan: Saya masih bingung membedakan modelnya.; 09.14 Sistem: Sesi ditutup oleh petugas.",
+    "cause": "Penyebab internal belum terverifikasi; jangan menyimpulkan di luar ilustrasi dan bukti.",
+    "expectation": "Kantor saya sedang menata ruang kerja kecil dan akan membeli empat kursi, sehingga pada 14 Desember 2026 pukul 09.12 saya menghubungi layanan obrolan untuk meminta saran pilihan kursi. saya merasa tidak dihargai dan mengharapkan permohonan maaf, penjelasan perbandingan model kursi, serta tindak lanjut dari petugas yang bersedia membantu.",
+    "tone": "kecewa dan sensitif terhadap nada komunikasi, tetapi jangan menggunakan kata-kata kasar. Tetap kooperatif apabila CS meminta maaf dan menanyakan kebutuhan Anda dengan baik.",
+    "follow_up": "Tinjau riwayat chat; sampaikan permohonan maaf dan bantu perbandingan kursi berdasarkan kebutuhan; eskalasi kualitas layanan.",
+    "initial_message": "Selamat pagi. Kantor saya sedang menata ruang kerja kecil dan akan membeli empat kursi, sehingga pada 14 Desember 2026 pukul 09.12 saya menghubungi layanan obrolan untuk meminta saran pilihan kursi. Usulan pembelian harus diserahkan kepada atasan pada sore hari yang sama.",
+    "evidence": [
+      {
+        "title": "Riwayat obrolan layanan",
+        "content": "CHAT-091 | 14 Des 2026; 09.12 Pelanggan: Selamat pagi, boleh dibantu memilih kursi untuk ruang kerja kecil?; 09.13 Petugas: Baca katalog saja, Bu. Saya sedang sibuk.; 09.14 Pelanggan: Saya masih bingung membedakan modelnya.; 09.14 Sistem: Sesi ditutup oleh petugas.",
+        "path": "res://art/case_evidence/ADMIX-07/bukti_1.png"
+      }
+    ],
+    "catalog_version": "excel-30-20261227",
+    "identification_version": 2,
+    "source_workbook": "Data lengkap 30 kasus ADMIX.xlsx",
+    "source_sha256": "6d7bbe615b22b38750ad55f04b93b376f570b33701c13345aca4972069ab326b"
+  },
+  {
+    "case_code": "ADMIX-08",
+    "category": "INFORMASI & PROMOSI",
+    "title": "Bonus promosi tidak disertakan",
+    "customer_name": "Fajar Nugroho",
+    "age": 30,
+    "organization": "Usaha Kecil",
+    "occupation": "pemilik usaha kecil",
+    "correspondence_address": "Jl. Bougenville No. 10, RT 02/RW 06, Kel. Tirtajaya, Kec. Candrika, Kota Nusaraya 61103",
+    "customer_context": "Anda berperan sebagai Fajar Nugroho, berusia 30 tahun, pemilik usaha kecil. Pada 12 Desember 2026 Anda membeli mesin laminasi seharga Rp750.000 berdasarkan promosi resmi yang menawarkan bonus 100 lembar plastik laminasi untuk pembelian pada 10–15 Desember. Saat barang diterima, hanya mesin laminasi yang ada di paket dan daftar pengiriman tidak mencantumkan bonus. Anda memiliki poster promosi dan daftar barang yang dikirim. Anda mengharapkan perusahaan memenuhi penawaran yang berlaku ketika transaksi dilakukan. Bersikaplah kecewa dan pertanyakan konsistensi informasi secara wajar.",
+    "phone_number": "",
+    "order_code": "ORD-092",
+    "reference_label": "nomor pesanan",
+    "accepted_references": [
+      "ORD-092"
+    ],
+    "product": "Mesin laminasi L-200",
+    "order_date": "12 Desember 2026",
+    "delivery_estimate": "Belum tersedia dalam soal.",
+    "simulation_date": "Mengikuti waktu kejadian pada ilustrasi dan bukti; tidak ada tanggal simulasi terpisah.",
+    "complaint": "Pada 12 Desember 2026 saya membeli mesin laminasi seharga Rp750.000 berdasarkan promosi resmi yang menawarkan bonus 100 lembar plastik laminasi untuk pembelian pada 10–15 Desember. Saat barang diterima, hanya mesin laminasi yang ada di paket dan daftar pengiriman tidak mencantumkan bonus. saya memiliki poster promosi dan daftar barang yang dikirim. saya mengharapkan perusahaan memenuhi penawaran yang berlaku ketika transaksi dilakukan.",
+    "shipping_status": "PROMO-LAM100 | 10–15 Des 2026; 1 mesin laminasi L-200; Harga: Rp750.000; Bonus: 100 lembar plastik laminasi; Berlaku untuk pembelian 10–15 Desember 2026 | ORD-092 | 12 Des 2026; Pembeli: Fajar Nugroho; Mesin laminasi L-200: 1 unit; Plastik laminasi: Tidak tercantum; Pembayaran: Rp750.000 lunas; Status: Paket diterima",
+    "cause": "Penyebab internal belum terverifikasi; jangan menyimpulkan di luar ilustrasi dan bukti.",
+    "expectation": "saya mengharapkan perusahaan memenuhi penawaran yang berlaku ketika transaksi dilakukan.",
+    "tone": "kecewa dan pertanyakan konsistensi informasi secara wajar.",
+    "follow_up": "Verifikasi syarat promo dan transaksi; koordinasikan pemenuhan bonus.",
+    "initial_message": "Selamat pagi. Pada 12 Desember 2026 saya membeli mesin laminasi seharga Rp750.000 berdasarkan promosi resmi yang menawarkan bonus 100 lembar plastik laminasi untuk pembelian pada 10–15 Desember. Saat barang diterima, hanya mesin laminasi yang ada di paket dan daftar pengiriman tidak mencantumkan bonus.",
+    "evidence": [
+      {
+        "title": "Poster promosi Desember",
+        "content": "PROMO-LAM100 | 10–15 Des 2026; 1 mesin laminasi L-200; Harga: Rp750.000; Bonus: 100 lembar plastik laminasi; Berlaku untuk pembelian 10–15 Desember 2026",
+        "path": "res://art/case_evidence/ADMIX-08/bukti_1.png"
+      },
+      {
+        "title": "Daftar barang kiriman",
+        "content": "ORD-092 | 12 Des 2026; Pembeli: Fajar Nugroho; Mesin laminasi L-200: 1 unit; Plastik laminasi: Tidak tercantum; Pembayaran: Rp750.000 lunas; Status: Paket diterima",
+        "path": "res://art/case_evidence/ADMIX-08/bukti_2.png"
+      }
+    ],
+    "catalog_version": "excel-30-20261227",
+    "identification_version": 2,
+    "promotion_period": "10–15 Desember 2026",
+    "source_workbook": "Data lengkap 30 kasus ADMIX.xlsx",
+    "source_sha256": "6d7bbe615b22b38750ad55f04b93b376f570b33701c13345aca4972069ab326b"
+  },
+  {
+    "case_code": "ADMIX-09",
+    "category": "PURNAJUAL",
+    "title": "Pengembalian dana melewati tenggat",
+    "customer_name": "Lestari Ayuningtyas",
+    "age": 29,
+    "organization": "CV Cipta Mandiri",
+    "occupation": "staf administrasi CV Cipta Mandiri",
+    "correspondence_address": "Jl. Dahlia No. 23, RT 03/RW 01, Kel. Harapan Baru, Kec. Danakerta, Kota Nusaraya 61104",
+    "customer_context": "Anda berperan sebagai Lestari Ayuningtyas, berusia 29 tahun, staf administrasi CV Cipta Mandiri. Pesanan ORD-093 senilai Rp600.000 dibatalkan pada 1 Desember 2026 karena barang dinyatakan tidak tersedia. Petugas menyanggupi pengembalian dana paling lambat 4 Desember, tetapi pada 10 Desember Anda belum menerima dana. Anda memiliki konfirmasi pengembalian dana dan mutasi rekening simulasi hingga 10 Desember. Anda ingin mengetahui status proses dan memperoleh jadwal penyelesaian yang jelas. Bersikaplah tidak sabar karena janji sebelumnya telah terlewati.",
+    "phone_number": "",
+    "order_code": "ORD-093",
+    "reference_label": "nomor pesanan",
+    "accepted_references": [
+      "ORD-093"
+    ],
+    "product": "Pengembalian dana Rp600.000",
+    "order_date": "Tidak disebutkan secara eksplisit; lihat bukti terlampir.",
+    "delivery_estimate": "Belum tersedia dalam soal.",
+    "simulation_date": "Mengikuti waktu kejadian pada ilustrasi dan bukti; tidak ada tanggal simulasi terpisah.",
+    "complaint": "Pesanan ORD-093 senilai Rp600.000 dibatalkan pada 1 Desember 2026 karena barang dinyatakan tidak tersedia. Petugas menyanggupi pengembalian dana paling lambat 4 Desember, tetapi pada 10 Desember saya belum menerima dana. saya memiliki konfirmasi pengembalian dana dan mutasi rekening simulasi hingga 10 Desember. saya ingin mengetahui status proses dan memperoleh jadwal penyelesaian yang jelas.",
+    "shipping_status": "REF-093 | 1 Des 2026; Pesanan: ORD-093; Nilai: Rp600.000; Alasan: Stok tidak tersedia; Paling lambat: 4 Desember 2026; Status awal: Disetujui | Rekening simulasi 0393 | 1–10 Des 2026; 1 Des pembayaran -Rp600.000; 2–10 Des tidak ada kredit yang cocok dengan REF-093; Pemeriksaan: 10 Desember 2026",
+    "cause": "Penyebab internal belum terverifikasi; jangan menyimpulkan di luar ilustrasi dan bukti.",
+    "expectation": "saya ingin mengetahui status proses dan memperoleh jadwal penyelesaian yang jelas.",
+    "tone": "tidak sabar karena janji sebelumnya telah terlewati.",
+    "follow_up": "Telusuri persetujuan refund dengan keuangan; minta jadwal penyelesaian yang terverifikasi.",
+    "initial_message": "Selamat pagi. Pesanan senilai Rp600.000 dibatalkan pada 1 Desember 2026 karena barang dinyatakan tidak tersedia. Petugas menyanggupi pengembalian dana paling lambat 4 Desember, tetapi pada 10 Desember saya belum menerima dana.",
+    "evidence": [
+      {
+        "title": "Persetujuan pengembalian dana",
+        "content": "REF-093 | 1 Des 2026; Pesanan: ORD-093; Nilai: Rp600.000; Alasan: Stok tidak tersedia; Paling lambat: 4 Desember 2026; Status awal: Disetujui",
+        "path": "res://art/case_evidence/ADMIX-09/bukti_1.png"
+      },
+      {
+        "title": "Riwayat mutasi terkait",
+        "content": "Rekening simulasi 0393 | 1–10 Des 2026; 1 Des pembayaran -Rp600.000; 2–10 Des tidak ada kredit yang cocok dengan REF-093; Pemeriksaan: 10 Desember 2026",
+        "path": "res://art/case_evidence/ADMIX-09/bukti_2.png"
+      }
+    ],
+    "catalog_version": "excel-30-20261227",
+    "identification_version": 2,
+    "source_workbook": "Data lengkap 30 kasus ADMIX.xlsx",
+    "source_sha256": "6d7bbe615b22b38750ad55f04b93b376f570b33701c13345aca4972069ab326b"
+  },
+  {
+    "case_code": "ADMIX-10",
+    "category": "LAYANAN TEKNIS",
+    "title": "Teknisi tidak hadir sesuai jadwal",
+    "customer_name": "Arif Rahman",
+    "age": 34,
+    "organization": "PT Bintang Persada",
+    "occupation": "staf operasional PT Bintang Persada",
+    "correspondence_address": "Jl. Kamboja No. 36, RT 04/RW 04, Kel. Sumber Rejo, Kec. Eka Praja, Kota Nusaraya 61105",
+    "customer_context": "Anda berperan sebagai Arif Rahman, berusia 34 tahun, staf operasional PT Bintang Persada. Anda memiliki janji pemeriksaan mesin fotokopi dengan nomor SERV-025 pada Selasa, 15 Desember 2026 pukul 10.00. Hingga pukul 14.00 teknisi belum tiba dan tidak menghubungi Anda mengenai perubahan jadwal, sementara mesin diperlukan untuk menggandakan dokumen pada hari yang sama. Anda memiliki konfirmasi jadwal dan catatan status janji pada portal pelanggan. Anda meminta kepastian jadwal terbaru atau teknisi pengganti. Bersikaplah frustrasi karena pekerjaan terhambat.",
+    "phone_number": "",
+    "order_code": "SERV-025",
+    "reference_label": "nomor layanan servis",
+    "accepted_references": [
+      "SERV-025"
+    ],
+    "product": "Pemeriksaan mesin fotokopi",
+    "order_date": "Konfirmasi 14 Desember 2026; kunjungan 15 Desember 2026 pukul 10.00",
+    "delivery_estimate": "Belum tersedia dalam soal.",
+    "simulation_date": "Mengikuti waktu kejadian pada ilustrasi dan bukti; tidak ada tanggal simulasi terpisah.",
+    "complaint": "saya memiliki janji pemeriksaan mesin fotokopi dengan nomor SERV-025 pada Selasa, 15 Desember 2026 pukul 10.00. Hingga pukul 14.00 teknisi belum tiba dan tidak menghubungi saya mengenai perubahan jadwal, sementara mesin diperlukan untuk menggandakan dokumen pada hari yang sama. saya memiliki konfirmasi jadwal dan catatan status janji pada portal pelanggan. saya meminta kepastian jadwal terbaru atau teknisi pengganti.",
+    "shipping_status": "SERV-025 | 14 Des 2026; Pelanggan: PT Bintang Persada; Keperluan: Pemeriksaan mesin fotokopi; Jadwal: 15 Des 2026 10.00; Lokasi: Kantor operasional; Status: Dikonfirmasi | SERV-025 | 15 Des 2026 14.00; Jadwal awal 10.00; Kehadiran teknisi: Belum tercatat; Perubahan jadwal: Tidak tersedia; Status: Menunggu kedatangan",
+    "cause": "Penyebab internal belum terverifikasi; jangan menyimpulkan di luar ilustrasi dan bukti.",
+    "expectation": "saya meminta kepastian jadwal terbaru atau teknisi pengganti.",
+    "tone": "frustrasi karena pekerjaan terhambat.",
+    "follow_up": "Verifikasi jadwal dengan penjadwalan teknisi; koordinasikan jadwal terbaru atau teknisi pengganti.",
+    "initial_message": "Selamat pagi. saya memiliki janji pemeriksaan mesin fotokopi dengan nomor pada Selasa, 15 Desember 2026 pukul 10.00. Hingga pukul 14.00 teknisi belum tiba dan tidak menghubungi saya mengenai perubahan jadwal, sementara mesin diperlukan untuk menggandakan dokumen pada hari yang sama.",
+    "evidence": [
+      {
+        "title": "Konfirmasi janji teknisi",
+        "content": "SERV-025 | 14 Des 2026; Pelanggan: PT Bintang Persada; Keperluan: Pemeriksaan mesin fotokopi; Jadwal: 15 Des 2026 10.00; Lokasi: Kantor operasional; Status: Dikonfirmasi",
+        "path": "res://art/case_evidence/ADMIX-10/bukti_1.png"
+      },
+      {
+        "title": "Portal status kunjungan",
+        "content": "SERV-025 | 15 Des 2026 14.00; Jadwal awal 10.00; Kehadiran teknisi: Belum tercatat; Perubahan jadwal: Tidak tersedia; Status: Menunggu kedatangan",
+        "path": "res://art/case_evidence/ADMIX-10/bukti_2.png"
+      }
+    ],
+    "catalog_version": "excel-30-20261227",
+    "identification_version": 2,
+    "source_workbook": "Data lengkap 30 kasus ADMIX.xlsx",
+    "source_sha256": "6d7bbe615b22b38750ad55f04b93b376f570b33701c13345aca4972069ab326b"
+  },
+  {
+    "case_code": "ADMIX-11",
+    "category": "ADMINISTRASI",
+    "title": "Kesalahan identitas dalam faktur",
+    "customer_name": "Maya Kartika",
+    "age": 32,
+    "organization": "PT Sinar Utama",
+    "occupation": "staf keuangan PT Sinar Utama",
+    "correspondence_address": "Jl. Merpati No. 49, RT 05/RW 07, Kel. Sukamaju, Kec. Arunika, Kota Nusaraya 61101",
+    "customer_context": "Anda berperan sebagai Maya Kartika, berusia 32 tahun, staf keuangan PT Sinar Utama. Anda menerima faktur INV-095 sebesar Rp2.350.000, tetapi faktur mencantumkan nama PT Sinar Jaya, padahal sebelum pemesanan Anda telah mengirimkan identitas yang benar, yaitu PT Sinar Utama. Faktur tidak dapat dipakai untuk pencatatan keuangan sebelum diperbaiki, sementara laporan harus dikumpulkan besok. Anda memiliki faktur yang salah dan konfirmasi data penagihan. Anda mengharapkan faktur pengganti dengan identitas benar tanpa mengubah nominal transaksi. Bersikaplah teliti dan tegas.",
+    "phone_number": "",
+    "order_code": "INV-095",
+    "reference_label": "nomor faktur",
+    "accepted_references": [
+      "INV-095",
+      "ORD-095"
+    ],
+    "product": "Perlengkapan kantor Rp2.350.000",
+    "order_date": "Tidak disebutkan secara eksplisit; lihat bukti terlampir.",
+    "delivery_estimate": "Belum tersedia dalam soal.",
+    "simulation_date": "Mengikuti waktu kejadian pada ilustrasi dan bukti; tidak ada tanggal simulasi terpisah.",
+    "complaint": "saya menerima faktur INV-095 sebesar Rp2.350.000, tetapi faktur mencantumkan nama PT Sinar Jaya, padahal sebelum pemesanan saya telah mengirimkan identitas yang benar, yaitu PT Sinar Utama. Faktur tidak dapat dipakai untuk pencatatan keuangan sebelum diperbaiki, sementara laporan harus dikumpulkan besok. saya memiliki faktur yang salah dan konfirmasi data penagihan. saya mengharapkan faktur pengganti dengan identitas benar tanpa mengubah nominal transaksi.",
+    "shipping_status": "ORD-095 | 13 Des 2026; Nama perusahaan: PT Sinar Utama; Kontak: Maya Kartika; Keperluan: Faktur pembelian; Total: Rp2.350.000 | INV-095 | 14 Des 2026; Ditagihkan kepada: PT Sinar Jaya; Referensi: ORD-095; Deskripsi: Perlengkapan kantor; Total: Rp2.350.000; Status: Lunas",
+    "cause": "Penyebab internal belum terverifikasi; jangan menyimpulkan di luar ilustrasi dan bukti.",
+    "expectation": "saya mengharapkan faktur pengganti dengan identitas benar tanpa mengubah nominal transaksi.",
+    "tone": "teliti dan tegas.",
+    "follow_up": "Verifikasi konfirmasi penagihan dan faktur; ajukan faktur pengganti dengan identitas benar.",
+    "initial_message": "Selamat pagi. saya menerima faktur sebesar Rp2.350.000, tetapi faktur mencantumkan nama PT Sinar Jaya, padahal sebelum pemesanan saya telah mengirimkan identitas yang benar, yaitu PT Sinar Utama. Faktur tidak dapat dipakai untuk pencatatan keuangan sebelum diperbaiki, sementara laporan harus dikumpulkan besok.",
+    "evidence": [
+      {
+        "title": "Konfirmasi data penagihan",
+        "content": "ORD-095 | 13 Des 2026; Nama perusahaan: PT Sinar Utama; Kontak: Maya Kartika; Keperluan: Faktur pembelian; Total: Rp2.350.000",
+        "path": "res://art/case_evidence/ADMIX-11/bukti_1.png"
+      },
+      {
+        "title": "Faktur pembelian",
+        "content": "INV-095 | 14 Des 2026; Ditagihkan kepada: PT Sinar Jaya; Referensi: ORD-095; Deskripsi: Perlengkapan kantor; Total: Rp2.350.000; Status: Lunas",
+        "path": "res://art/case_evidence/ADMIX-11/bukti_2.png"
+      }
+    ],
+    "catalog_version": "excel-30-20261227",
+    "identification_version": 2,
+    "source_workbook": "Data lengkap 30 kasus ADMIX.xlsx",
+    "source_sha256": "6d7bbe615b22b38750ad55f04b93b376f570b33701c13345aca4972069ab326b"
+  },
+  {
+    "case_code": "ADMIX-12",
+    "category": "TRANSAKSI",
+    "title": "Pesanan terlanjur dikirim setelah pembatalan",
+    "customer_name": "Kevin Aditya",
+    "age": 26,
+    "organization": "CV Garuda Karya",
+    "occupation": "staf administrasi CV Garuda Karya",
+    "correspondence_address": "Jl. Kutilang No. 62, RT 06/RW 02, Kel. Mekarsari, Kec. Bentala, Kota Nusaraya 61102",
+    "customer_context": "Anda berperan sebagai Kevin Aditya, berusia 26 tahun, staf administrasi CV Garuda Karya. Anda meminta pembatalan pesanan ORD-096 berupa dua rak dokumen karena kebutuhan berubah; pada 11 Desember pukul 09.00 pembatalan dikonfirmasi. Namun, pukul 16.00 paket justru tercatat dikirim dan keesokan harinya sampai dalam keadaan masih tersegel. Anda memiliki konfirmasi pembatalan serta pelacakan pengiriman. Anda tidak ingin menggunakan barang tersebut dan meminta petunjuk retur serta penyelesaian transaksi tanpa biaya yang timbul akibat pengiriman setelah pembatalan. Bersikaplah bingung dan tetap kooperatif.",
+    "phone_number": "",
+    "order_code": "ORD-096",
+    "reference_label": "nomor pesanan",
+    "accepted_references": [
+      "ORD-096"
+    ],
+    "product": "2 rak dokumen",
+    "order_date": "Tidak disebutkan secara eksplisit; lihat bukti terlampir.",
+    "delivery_estimate": "Belum tersedia dalam soal.",
+    "simulation_date": "Mengikuti waktu kejadian pada ilustrasi dan bukti; tidak ada tanggal simulasi terpisah.",
+    "complaint": "saya meminta pembatalan pesanan ORD-096 berupa dua rak dokumen karena kebutuhan berubah; pada 11 Desember pukul 09.00 pembatalan dikonfirmasi. Namun, pukul 16.00 paket justru tercatat dikirim dan keesokan harinya sampai dalam keadaan masih tersegel. saya memiliki konfirmasi pembatalan serta pelacakan pengiriman. saya tidak ingin menggunakan barang tersebut dan meminta petunjuk retur serta penyelesaian transaksi tanpa biaya yang timbul akibat pengiriman setelah pembatalan.",
+    "shipping_status": "ORD-096 | 11 Des 2026 09.00; Pelanggan: CV Garuda Karya; Barang: 2 rak dokumen; Nilai: Rp480.000; Status: Pembatalan dikonfirmasi | TRK-096 | 12 Des 2026; 11 Des 16.00 diserahkan ke ekspedisi; 12 Des 10.25 paket diterima; Referensi: ORD-096; Status: Terkirim",
+    "cause": "Penyebab internal belum terverifikasi; jangan menyimpulkan di luar ilustrasi dan bukti.",
+    "expectation": "saya meminta pembatalan pesanan ORD-096 berupa dua rak dokumen karena kebutuhan berubah; pada 11 Desember pukul 09.00 pembatalan dikonfirmasi. saya tidak ingin menggunakan barang tersebut dan meminta petunjuk retur serta penyelesaian transaksi tanpa biaya yang timbul akibat pengiriman setelah pembatalan.",
+    "tone": "bingung dan tetap kooperatif.",
+    "follow_up": "Verifikasi pembatalan dan pelacakan; koordinasikan prosedur retur dan penyelesaian biaya.",
+    "initial_message": "Selamat pagi. saya meminta pembatalan pesanan berupa dua rak dokumen karena kebutuhan berubah; pada 11 Desember pukul 09.00 pembatalan dikonfirmasi. Namun, pukul 16.00 paket justru tercatat dikirim dan keesokan harinya sampai dalam keadaan masih tersegel.",
+    "evidence": [
+      {
+        "title": "Konfirmasi pembatalan",
+        "content": "ORD-096 | 11 Des 2026 09.00; Pelanggan: CV Garuda Karya; Barang: 2 rak dokumen; Nilai: Rp480.000; Status: Pembatalan dikonfirmasi",
+        "path": "res://art/case_evidence/ADMIX-12/bukti_1.png"
+      },
+      {
+        "title": "Pelacakan kiriman",
+        "content": "TRK-096 | 12 Des 2026; 11 Des 16.00 diserahkan ke ekspedisi; 12 Des 10.25 paket diterima; Referensi: ORD-096; Status: Terkirim",
+        "path": "res://art/case_evidence/ADMIX-12/bukti_2.png"
+      }
+    ],
+    "catalog_version": "excel-30-20261227",
+    "identification_version": 2,
+    "source_workbook": "Data lengkap 30 kasus ADMIX.xlsx",
+    "source_sha256": "6d7bbe615b22b38750ad55f04b93b376f570b33701c13345aca4972069ab326b"
+  },
+  {
+    "case_code": "ADMIX-13",
+    "category": "PENGIRIMAN",
+    "title": "Paket dikirim ke lokasi yang keliru",
+    "customer_name": "Dewi Anggraini",
+    "age": 33,
+    "organization": "PT Cemerlang Bersama",
+    "occupation": "staf administrasi pada PT Cemerlang Bersama",
+    "correspondence_address": "Gedung B Lantai 2, Jl. Cendrawasih No. 75, RT 01/RW 05, Kel. Tirtajaya, Kec. Candrika, Kota Nusaraya 61103",
+    "customer_context": "Anda berperan sebagai Dewi Anggraini, berusia 33 tahun, staf administrasi pada PT Cemerlang Bersama. Pesanan ORD-097 berisi perlengkapan kantor ditujukan ke Gedung B lantai 2 di kompleks perusahaan, tetapi status pengiriman menunjukkan paket diserahkan kepada petugas keamanan Gedung D. Anda telah memeriksa lokasi yang seharusnya menerima barang dan paket tidak ada di sana. Anda memiliki konfirmasi alamat tujuan dan bukti serah terima kurir. Anda ingin paket ditemukan dan dikirim ke tujuan yang benar. Bersikaplah khawatir, namun tidak langsung menuduh siapa pun.",
+    "phone_number": "",
+    "order_code": "ORD-097",
+    "reference_label": "nomor pesanan",
+    "accepted_references": [
+      "ORD-097"
+    ],
+    "product": "Perlengkapan kantor",
+    "order_date": "Tidak disebutkan secara eksplisit; lihat bukti terlampir.",
+    "delivery_estimate": "Belum tersedia dalam soal.",
+    "simulation_date": "Mengikuti waktu kejadian pada ilustrasi dan bukti; tidak ada tanggal simulasi terpisah.",
+    "complaint": "Pesanan ORD-097 berisi perlengkapan kantor ditujukan ke Gedung B lantai 2 di kompleks perusahaan, tetapi status pengiriman menunjukkan paket diserahkan kepada petugas keamanan Gedung D. saya telah memeriksa lokasi yang seharusnya menerima barang dan paket tidak ada di sana. saya memiliki konfirmasi alamat tujuan dan bukti serah terima kurir. saya ingin paket ditemukan dan dikirim ke tujuan yang benar.",
+    "shipping_status": "ORD-097 | 14 Des 2026; Penerima: Dewi Anggraini; Instansi: PT Cemerlang Bersama; Tujuan: Gedung B, lantai 2; Barang: Perlengkapan kantor; Catatan: Serahkan ke staf administrasi | TRK-097 | 14 Des 2026 11.24; Lokasi: Gedung D, pos keamanan; Penerima: Petugas keamanan; Status: Terkirim; Referensi: ORD-097",
+    "cause": "Penyebab internal belum terverifikasi; jangan menyimpulkan di luar ilustrasi dan bukti.",
+    "expectation": "saya ingin paket ditemukan dan dikirim ke tujuan yang benar.",
+    "tone": "khawatir, namun tidak langsung menuduh siapa pun.",
+    "follow_up": "Telusuri bukti serah terima bersama kurir dan keamanan; koordinasikan penyerahan ke tujuan benar.",
+    "initial_message": "Selamat pagi. Pesanan berisi perlengkapan kantor ditujukan ke Gedung B lantai 2 di kompleks perusahaan, tetapi status pengiriman menunjukkan paket diserahkan kepada petugas keamanan Gedung D. saya telah memeriksa lokasi yang seharusnya menerima barang dan paket tidak ada di sana.",
+    "evidence": [
+      {
+        "title": "Alamat pesanan",
+        "content": "ORD-097 | 14 Des 2026; Penerima: Dewi Anggraini; Instansi: PT Cemerlang Bersama; Tujuan: Gedung B, lantai 2; Barang: Perlengkapan kantor; Catatan: Serahkan ke staf administrasi",
+        "path": "res://art/case_evidence/ADMIX-13/bukti_1.png"
+      },
+      {
+        "title": "Bukti serah terima",
+        "content": "TRK-097 | 14 Des 2026 11.24; Lokasi: Gedung D, pos keamanan; Penerima: Petugas keamanan; Status: Terkirim; Referensi: ORD-097",
+        "path": "res://art/case_evidence/ADMIX-13/bukti_2.png"
+      }
+    ],
+    "catalog_version": "excel-30-20261227",
+    "identification_version": 2,
+    "source_workbook": "Data lengkap 30 kasus ADMIX.xlsx",
+    "source_sha256": "6d7bbe615b22b38750ad55f04b93b376f570b33701c13345aca4972069ab326b"
+  },
+  {
+    "case_code": "ADMIX-14",
+    "category": "PURNAJUAL",
+    "title": "Penolakan klaim garansi",
+    "customer_name": "Hendra Saputra",
+    "age": 40,
+    "organization": "Biro Jasa Dokumen",
+    "occupation": "pemilik biro jasa dokumen",
+    "correspondence_address": "Jl. Rajawali No. 88, RT 02/RW 08, Kel. Harapan Baru, Kec. Danakerta, Kota Nusaraya 61104",
+    "customer_context": "Anda berperan sebagai Hendra Saputra, berusia 40 tahun, pemilik biro jasa dokumen. Scanner yang Anda beli pada 10 Juni 2026 mengalami gangguan pembacaan dokumen pada tanggal 14 Desember. Saat mengajukan garansi, petugas menolak dengan alasan masa garansi enam bulan telah lewat, padahal kartu garansi pembelian mencantumkan dua belas bulan. Anda memiliki kartu garansi, nomor pembelian, dan pesan penolakan. Anda menginginkan pemeriksaan ulang ketentuan garansi serta prosedur pengajuan yang benar. Bersikaplah kritis dan ingin memperoleh penjelasan berbasis bukti.",
+    "phone_number": "",
+    "order_code": "GAR-098",
+    "reference_label": "nomor kartu garansi",
+    "accepted_references": [
+      "GAR-098",
+      "CLM-098"
+    ],
+    "product": "Scanner S-310",
+    "order_date": "10 Juni 2026",
+    "delivery_estimate": "Belum tersedia dalam soal.",
+    "simulation_date": "Mengikuti waktu kejadian pada ilustrasi dan bukti; tidak ada tanggal simulasi terpisah.",
+    "complaint": "Scanner yang saya beli pada 10 Juni 2026 mengalami gangguan pembacaan dokumen pada tanggal 14 Desember. Saat mengajukan garansi, petugas menolak dengan alasan masa garansi enam bulan telah lewat, padahal kartu garansi pembelian mencantumkan dua belas bulan. saya memiliki kartu garansi, nomor pembelian, dan pesan penolakan. saya menginginkan pemeriksaan ulang ketentuan garansi serta prosedur pengajuan yang benar.",
+    "shipping_status": "GAR-098 | Pemilik: Hendra Saputra; Produk: Scanner S-310; Nomor seri: SIM-S310-098; Garansi: 12 bulan sejak pembelian; Pembelian: 10 Juni 2026; Catatan: Tunduk pada hasil pemeriksaan unit | CLM-098 | 14 Des 2026 10.20; Pelanggan: Mohon bantuan pengajuan garansi scanner.; Petugas: Tidak dapat diproses karena garansi 6 bulan sudah lewat.; Status: Ditolak; Referensi: GAR-098",
+    "cause": "Penyebab internal belum terverifikasi; jangan menyimpulkan di luar ilustrasi dan bukti.",
+    "expectation": "saya menginginkan pemeriksaan ulang ketentuan garansi serta prosedur pengajuan yang benar.",
+    "tone": "kritis dan ingin memperoleh penjelasan berbasis bukti.",
+    "follow_up": "Tinjau kartu garansi dan alasan penolakan; koordinasikan pemeriksaan ulang serta prosedur klaim.",
+    "initial_message": "Selamat pagi. Scanner yang saya beli pada 10 Juni 2026 mengalami gangguan pembacaan dokumen pada tanggal 14 Desember. Saat mengajukan garansi, petugas menolak dengan alasan masa garansi enam bulan telah lewat, padahal kartu garansi pembelian mencantumkan dua belas bulan.",
+    "evidence": [
+      {
+        "title": "Kartu garansi produk",
+        "content": "GAR-098 | Pemilik: Hendra Saputra; Produk: Scanner S-310; Nomor seri: SIM-S310-098; Garansi: 12 bulan sejak pembelian; Pembelian: 10 Juni 2026; Catatan: Tunduk pada hasil pemeriksaan unit",
+        "path": "res://art/case_evidence/ADMIX-14/bukti_1.png"
+      },
+      {
+        "title": "Pesan penolakan klaim",
+        "content": "CLM-098 | 14 Des 2026 10.20; Pelanggan: Mohon bantuan pengajuan garansi scanner.; Petugas: Tidak dapat diproses karena garansi 6 bulan sudah lewat.; Status: Ditolak; Referensi: GAR-098",
+        "path": "res://art/case_evidence/ADMIX-14/bukti_2.png"
+      }
+    ],
+    "catalog_version": "excel-30-20261227",
+    "identification_version": 2,
+    "source_workbook": "Data lengkap 30 kasus ADMIX.xlsx",
+    "source_sha256": "6d7bbe615b22b38750ad55f04b93b376f570b33701c13345aca4972069ab326b"
+  },
+  {
+    "case_code": "ADMIX-15",
+    "category": "PELAYANAN",
+    "title": "Keluhan berulang tanpa kesinambungan",
+    "customer_name": "Vina Maharani",
+    "age": 25,
+    "organization": "CV Langkah Maju",
+    "occupation": "staf pembelian CV Langkah Maju",
+    "correspondence_address": "Jl. Kenari No. 13, RT 03/RW 03, Kel. Sumber Rejo, Kec. Eka Praja, Kota Nusaraya 61105",
+    "customer_context": "Anda berperan sebagai Vina Maharani, berusia 25 tahun, staf pembelian CV Langkah Maju. Akun pemesanan perusahaan menampilkan pesan bahwa akses dinonaktifkan sehingga Anda tidak dapat memesan barang. Anda telah menghubungi tiga petugas dalam dua hari, tetapi setiap petugas meminta Anda mengulang kronologi dan data yang sama tanpa menjelaskan tindak lanjut sebelumnya. Anda memiliki riwayat tiga tiket dan cuplikan percakapan. Anda menginginkan penanganan yang berkesinambungan, status yang jelas, dan pemulihan akses setelah verifikasi. Bersikaplah lelah dan meminta agar CS meninjau riwayat sebelum mengulang pertanyaan.",
+    "phone_number": "",
+    "order_code": "TIK-099C",
+    "reference_label": "nomor tiket bantuan",
+    "accepted_references": [
+      "TIK-099C",
+      "TIK-099A",
+      "TIK-099B"
+    ],
+    "product": "Akses akun pemesanan perusahaan",
+    "order_date": "Tidak disebutkan secara eksplisit; lihat bukti terlampir.",
+    "delivery_estimate": "Belum tersedia dalam soal.",
+    "simulation_date": "Mengikuti waktu kejadian pada ilustrasi dan bukti; tidak ada tanggal simulasi terpisah.",
+    "complaint": "Akun pemesanan perusahaan menampilkan pesan bahwa akses dinonaktifkan sehingga saya tidak dapat memesan barang. saya telah menghubungi tiga petugas dalam dua hari, tetapi setiap petugas meminta saya mengulang kronologi dan data yang sama tanpa menjelaskan tindak lanjut sebelumnya. saya memiliki riwayat tiga tiket dan cuplikan percakapan. saya menginginkan penanganan yang berkesinambungan, status yang jelas, dan pemulihan akses setelah verifikasi.",
+    "shipping_status": "13 Des 08.40 TIK-099A akun dinonaktifkan, data dikirim; 13 Des 15.05 TIK-099B diminta ulang data dan kronologi; 14 Des 09.10 TIK-099C keluhan diterima kembali; Status: Belum ada penyelesaian | TIK-099C | 14 Des 2026; Pelanggan: Saya sudah mengirim data pada tiket TIK-099A.; Petugas: Boleh mulai dari awal dan kirim data lagi?; Pelanggan: Mohon periksa tiket sebelumnya terlebih dahulu.",
+    "cause": "Penyebab internal belum terverifikasi; jangan menyimpulkan di luar ilustrasi dan bukti.",
+    "expectation": "saya telah menghubungi tiga petugas dalam dua hari, tetapi setiap petugas meminta saya mengulang kronologi dan data yang sama tanpa menjelaskan tindak lanjut sebelumnya. saya menginginkan penanganan yang berkesinambungan, status yang jelas, dan pemulihan akses setelah verifikasi.",
+    "tone": "lelah dan meminta agar CS meninjau riwayat sebelum mengulang pertanyaan.",
+    "follow_up": "Tinjau dan gabungkan riwayat tiket; tetapkan penanggung jawab; eskalasi pemulihan akses setelah verifikasi.",
+    "initial_message": "Selamat pagi. Akun pemesanan perusahaan menampilkan pesan bahwa akses dinonaktifkan sehingga saya tidak dapat memesan barang. saya telah menghubungi tiga petugas dalam dua hari, tetapi setiap petugas meminta saya mengulang kronologi dan data yang sama tanpa menjelaskan tindak lanjut sebelumnya.",
+    "evidence": [
+      {
+        "title": "Riwayat tiket bantuan",
+        "content": "13 Des 08.40 TIK-099A akun dinonaktifkan, data dikirim; 13 Des 15.05 TIK-099B diminta ulang data dan kronologi; 14 Des 09.10 TIK-099C keluhan diterima kembali; Status: Belum ada penyelesaian",
+        "path": "res://art/case_evidence/ADMIX-15/bukti_1.png"
+      },
+      {
+        "title": "Cuplikan percakapan",
+        "content": "TIK-099C | 14 Des 2026; Pelanggan: Saya sudah mengirim data pada tiket TIK-099A.; Petugas: Boleh mulai dari awal dan kirim data lagi?; Pelanggan: Mohon periksa tiket sebelumnya terlebih dahulu.",
+        "path": "res://art/case_evidence/ADMIX-15/bukti_2.png"
+      }
+    ],
+    "catalog_version": "excel-30-20261227",
+    "identification_version": 2,
+    "source_workbook": "Data lengkap 30 kasus ADMIX.xlsx",
+    "source_sha256": "6d7bbe615b22b38750ad55f04b93b376f570b33701c13345aca4972069ab326b"
+  },
+  {
+    "case_code": "ADMIX-16",
+    "category": "LAYANAN TEKNIS",
+    "title": "Pekerjaan instalasi tidak selesai",
+    "customer_name": "Rudi Hartono",
+    "age": 36,
+    "organization": "Kantor Rudi Hartono",
+    "occupation": "staf teknologi informasi sebuah kantor",
+    "correspondence_address": "Jl. Jati No. 26, RT 04/RW 06, Kel. Sukamaju, Kec. Arunika, Kota Nusaraya 61101",
+    "customer_context": "Anda berperan sebagai Rudi Hartono, berusia 36 tahun, staf teknologi informasi sebuah kantor. Perusahaan Anda membeli layanan pemasangan scanner jaringan dengan nomor SERV-100 yang mencakup konfigurasi empat komputer. Setelah teknisi pulang, hanya satu komputer yang dapat menggunakan scanner, sedangkan tiga komputer lain masih belum terhubung. Anda memiliki surat pekerjaan yang disepakati dan laporan pengujian hasil instalasi. Anda mengharapkan penyelesaian konfigurasi sesuai cakupan layanan yang sudah dibayar. Bersikaplah tenang tetapi tegas mengenai pekerjaan yang belum selesai.",
+    "phone_number": "",
+    "order_code": "SERV-100",
+    "reference_label": "nomor layanan servis",
+    "accepted_references": [
+      "SERV-100"
+    ],
+    "product": "Instalasi scanner jaringan pada 4 komputer",
+    "order_date": "14 Desember 2026",
+    "delivery_estimate": "Belum tersedia dalam soal.",
+    "simulation_date": "Mengikuti waktu kejadian pada ilustrasi dan bukti; tidak ada tanggal simulasi terpisah.",
+    "complaint": "Perusahaan saya membeli layanan pemasangan scanner jaringan dengan nomor SERV-100 yang mencakup konfigurasi empat komputer. Setelah teknisi pulang, hanya satu komputer yang dapat menggunakan scanner, sedangkan tiga komputer lain masih belum terhubung. saya memiliki surat pekerjaan yang disepakati dan laporan pengujian hasil instalasi. saya mengharapkan penyelesaian konfigurasi sesuai cakupan layanan yang sudah dibayar.",
+    "shipping_status": "SERV-100 | 14 Des 2026; Pelanggan: Kantor Rudi Hartono; Layanan: Instalasi scanner jaringan; Cakupan: 4 komputer; Pembayaran: Rp400.000 lunas; Status: Diterima | SERV-100 | 14 Des 2026 14.35; Komputer 01 terhubung; Komputer 02, 03, 04 scanner tidak terdeteksi; Hasil: 1 dari 4 komputer terhubung",
+    "cause": "Penyebab internal belum terverifikasi; jangan menyimpulkan di luar ilustrasi dan bukti.",
+    "expectation": "saya mengharapkan penyelesaian konfigurasi sesuai cakupan layanan yang sudah dibayar.",
+    "tone": "tenang tetapi tegas mengenai pekerjaan yang belum selesai.",
+    "follow_up": "Verifikasi cakupan surat pekerjaan dan uji koneksi; koordinasikan penyelesaian konfigurasi 4 komputer.",
+    "initial_message": "Selamat pagi. Perusahaan saya membeli layanan pemasangan scanner jaringan dengan nomor yang mencakup konfigurasi empat komputer. Setelah teknisi pulang, hanya satu komputer yang dapat menggunakan scanner, sedangkan tiga komputer lain masih belum terhubung.",
+    "evidence": [
+      {
+        "title": "Surat perintah pekerjaan",
+        "content": "SERV-100 | 14 Des 2026; Pelanggan: Kantor Rudi Hartono; Layanan: Instalasi scanner jaringan; Cakupan: 4 komputer; Pembayaran: Rp400.000 lunas; Status: Diterima",
+        "path": "res://art/case_evidence/ADMIX-16/bukti_1.png"
+      },
+      {
+        "title": "Uji koneksi setelah instalasi",
+        "content": "SERV-100 | 14 Des 2026 14.35; Komputer 01 terhubung; Komputer 02, 03, 04 scanner tidak terdeteksi; Hasil: 1 dari 4 komputer terhubung",
+        "path": "res://art/case_evidence/ADMIX-16/bukti_2.png"
+      }
+    ],
+    "catalog_version": "excel-30-20261227",
+    "identification_version": 2,
+    "source_workbook": "Data lengkap 30 kasus ADMIX.xlsx",
+    "source_sha256": "6d7bbe615b22b38750ad55f04b93b376f570b33701c13345aca4972069ab326b"
+  },
+  {
+    "case_code": "ADMIX-17",
+    "category": "INFORMASI & PROMOSI",
+    "title": "Informasi ketersediaan stok tidak akurat",
+    "customer_name": "Citra Paramitha",
+    "age": 28,
+    "organization": "Toko Alat Tulis",
+    "occupation": "pengelola toko alat tulis",
+    "correspondence_address": "Jl. Mahoni No. 39, RT 05/RW 01, Kel. Mekarsari, Kec. Bentala, Kota Nusaraya 61102",
+    "customer_context": "Anda berperan sebagai Citra Paramitha, berusia 28 tahun, pengelola toko alat tulis. Sebelum datang ke gerai, Anda meminta konfirmasi reservasi delapan kotak tinta printer dan petugas menyatakan stok tersedia serta dapat diambil pada pukul 13.00. Ketika tiba, petugas gerai menyatakan barang tidak tersedia dan tidak ada stok yang disisihkan. Anda memiliki pesan konfirmasi reservasi dan pemberitahuan gerai saat pengambilan. Anda mengharapkan penjelasan tentang ketidaksesuaian informasi dan pilihan pemenuhan pesanan yang tidak mengharuskan perjalanan sia-sia. Bersikaplah kecewa dan menghargai informasi yang jujur.",
+    "phone_number": "",
+    "order_code": "RSV-101",
+    "reference_label": "nomor reservasi",
+    "accepted_references": [
+      "RSV-101"
+    ],
+    "product": "Reservasi 8 kotak tinta printer",
+    "order_date": "Reservasi 14 Desember 2026 pukul 09.15",
+    "delivery_estimate": "Belum tersedia dalam soal.",
+    "simulation_date": "Mengikuti waktu kejadian pada ilustrasi dan bukti; tidak ada tanggal simulasi terpisah.",
+    "complaint": "Sebelum datang ke gerai, saya meminta konfirmasi reservasi delapan kotak tinta printer dan petugas menyatakan stok tersedia serta dapat diambil pada pukul 13.00. Ketika tiba, petugas gerai menyatakan barang tidak tersedia dan tidak ada stok yang disisihkan. saya memiliki pesan konfirmasi reservasi dan pemberitahuan gerai saat pengambilan. saya mengharapkan penjelasan tentang ketidaksesuaian informasi dan pilihan pemenuhan pesanan yang tidak mengharuskan perjalanan sia-sia.",
+    "shipping_status": "RSV-101 | 14 Des 2026 09.15; Pelanggan: Citra Paramitha; Barang: Tinta printer, 8 kotak; Petugas: Stok tersedia dan kami sisihkan.; Pengambilan: 14 Des 13.00; Status: Dikonfirmasi | RSV-101 | 14 Des 2026 13.10; Lokasi: Gerai pengambilan; Stok: 0 kotak; Reservasi: Tidak ditemukan stok yang disisihkan; Status: Belum dapat dipenuhi",
+    "cause": "Penyebab internal belum terverifikasi; jangan menyimpulkan di luar ilustrasi dan bukti.",
+    "expectation": "Sebelum datang ke gerai, saya meminta konfirmasi reservasi delapan kotak tinta printer dan petugas menyatakan stok tersedia serta dapat diambil pada pukul 13.00. saya mengharapkan penjelasan tentang ketidaksesuaian informasi dan pilihan pemenuhan pesanan yang tidak mengharuskan perjalanan sia-sia.",
+    "tone": "kecewa dan menghargai informasi yang jujur.",
+    "follow_up": "Cocokkan konfirmasi reservasi dengan stok gerai; tawarkan pilihan pemenuhan yang terverifikasi.",
+    "initial_message": "Selamat pagi. Sebelum datang ke gerai, saya meminta konfirmasi reservasi delapan kotak tinta printer dan petugas menyatakan stok tersedia serta dapat diambil pada pukul 13.00. Ketika tiba, petugas gerai menyatakan barang tidak tersedia dan tidak ada stok yang disisihkan.",
+    "evidence": [
+      {
+        "title": "Konfirmasi reservasi",
+        "content": "RSV-101 | 14 Des 2026 09.15; Pelanggan: Citra Paramitha; Barang: Tinta printer, 8 kotak; Petugas: Stok tersedia dan kami sisihkan.; Pengambilan: 14 Des 13.00; Status: Dikonfirmasi",
+        "path": "res://art/case_evidence/ADMIX-17/bukti_1.png"
+      },
+      {
+        "title": "Pemberitahuan pengambilan",
+        "content": "RSV-101 | 14 Des 2026 13.10; Lokasi: Gerai pengambilan; Stok: 0 kotak; Reservasi: Tidak ditemukan stok yang disisihkan; Status: Belum dapat dipenuhi",
+        "path": "res://art/case_evidence/ADMIX-17/bukti_2.png"
+      }
+    ],
+    "catalog_version": "excel-30-20261227",
+    "identification_version": 2,
+    "source_workbook": "Data lengkap 30 kasus ADMIX.xlsx",
+    "source_sha256": "6d7bbe615b22b38750ad55f04b93b376f570b33701c13345aca4972069ab326b"
+  },
+  {
+    "case_code": "ADMIX-18",
+    "category": "LAYANAN DIGITAL",
+    "title": "Sistem pemesanan tidak dapat digunakan",
+    "customer_name": "Bagas Firmansyah",
+    "age": 24,
+    "organization": "Lembaga Kursus",
+    "occupation": "staf administrasi sebuah lembaga kursus",
+    "correspondence_address": "Jl. Cemara No. 52, RT 06/RW 04, Kel. Tirtajaya, Kec. Candrika, Kota Nusaraya 61103",
+    "customer_context": "Anda berperan sebagai Bagas Firmansyah, berusia 24 tahun, staf administrasi sebuah lembaga kursus. Anda mencoba memesan 12 stapler melalui situs perusahaan, tetapi setiap kali menekan tombol konfirmasi, sistem menampilkan pesan bahwa pesanan tidak berhasil dibuat. Anda telah mencoba dua kali pada pukul 09.20 dan 09.28; belum ada pembayaran atau nomor pesanan. Anda memiliki tangkapan layar keranjang dan pesan kesalahan. Barang dibutuhkan dalam dua hari sehingga Anda meminta bantuan menyelesaikan pemesanan melalui prosedur yang dapat diverifikasi, tanpa mengulangi transaksi yang tidak perlu. Bersikaplah bingung dan ingin petunjuk yang jelas.",
+    "phone_number": "",
+    "order_code": "CART-102",
+    "reference_label": "referensi keranjang",
+    "accepted_references": [
+      "CART-102"
+    ],
+    "product": "Percobaan pemesanan 12 stapler standar",
+    "order_date": "Belum ada pesanan; percobaan 14 Desember 2026 pukul 09.20 dan 09.28",
+    "delivery_estimate": "Belum tersedia dalam soal.",
+    "simulation_date": "Mengikuti waktu kejadian pada ilustrasi dan bukti; tidak ada tanggal simulasi terpisah.",
+    "complaint": "saya mencoba memesan 12 stapler melalui situs perusahaan, tetapi setiap kali menekan tombol konfirmasi, sistem menampilkan pesan bahwa pesanan tidak berhasil dibuat. saya telah mencoba dua kali pada pukul 09.20 dan 09.28; belum ada pembayaran atau nomor pesanan. saya memiliki tangkapan layar keranjang dan pesan kesalahan. Barang dibutuhkan dalam dua hari sehingga saya meminta bantuan menyelesaikan pemesanan melalui prosedur yang dapat diverifikasi, tanpa mengulangi transaksi yang tidak perlu.",
+    "shipping_status": "CART-102 | 14 Des 2026 09.20; Produk: Stapler standar; Jumlah: 12 unit; Harga satuan: Rp32.000; Subtotal: Rp384.000; Status: Belum menjadi pesanan | 14 Des 2026 09.28; Pesan: Pesanan tidak berhasil dibuat. Silakan coba kembali.; Kode: ORDER-503; Nomor pesanan: Belum tersedia; Pembayaran: Belum dibayar",
+    "cause": "Penyebab internal belum terverifikasi; jangan menyimpulkan di luar ilustrasi dan bukti.",
+    "expectation": "Barang dibutuhkan dalam dua hari sehingga saya meminta bantuan menyelesaikan pemesanan melalui prosedur yang dapat diverifikasi, tanpa mengulangi transaksi yang tidak perlu.",
+    "tone": "bingung dan ingin petunjuk yang jelas.",
+    "follow_up": "Periksa keranjang dan pesan error dengan tim digital; bantu pemesanan melalui prosedur atau kanal resmi yang dapat diverifikasi tanpa pengulangan transaksi yang tidak perlu.",
+    "initial_message": "Selamat pagi. saya mencoba memesan 12 stapler melalui situs perusahaan, tetapi setiap kali menekan tombol konfirmasi, sistem menampilkan pesan bahwa pesanan tidak berhasil dibuat. saya telah mencoba dua kali pada pukul 09.20 dan 09.28; belum ada pembayaran atau nomor pesanan.",
+    "evidence": [
+      {
+        "title": "Keranjang pembelian",
+        "content": "CART-102 | 14 Des 2026 09.20; Produk: Stapler standar; Jumlah: 12 unit; Harga satuan: Rp32.000; Subtotal: Rp384.000; Status: Belum menjadi pesanan",
+        "path": "res://art/case_evidence/ADMIX-18/bukti_1.png"
+      },
+      {
+        "title": "Pesan kesalahan situs",
+        "content": "14 Des 2026 09.28; Pesan: Pesanan tidak berhasil dibuat. Silakan coba kembali.; Kode: ORDER-503; Nomor pesanan: Belum tersedia; Pembayaran: Belum dibayar",
+        "path": "res://art/case_evidence/ADMIX-18/bukti_2.png"
+      }
+    ],
+    "catalog_version": "excel-30-20261227",
+    "identification_version": 2,
+    "source_workbook": "Data lengkap 30 kasus ADMIX.xlsx",
+    "source_sha256": "6d7bbe615b22b38750ad55f04b93b376f570b33701c13345aca4972069ab326b"
+  },
+  {
+    "case_code": "ADMIX-19",
+    "category": "PELAYANAN",
+    "title": "Nomor antrean terlewati",
+    "customer_name": "Rahayu Puspitasari",
+    "age": 42,
+    "organization": "Koperasi",
+    "occupation": "pengelola administrasi koperasi",
+    "correspondence_address": "Jl. Akasia No. 65, RT 01/RW 07, Kel. Harapan Baru, Kec. Danakerta, Kota Nusaraya 61104",
+    "customer_context": "Anda berperan sebagai Rahayu Puspitasari, berusia 42 tahun, pengelola administrasi koperasi. Anda datang ke gerai untuk meminta bantuan layanan dan memperoleh tiket A-017 pada pukul 10.05. Anda menunggu di area pelayanan, tetapi layar antrean mencatat A-018 dan A-019 dipanggil, sedangkan A-017 tidak pernah muncul. Anda telah menyimpan tiket serta tangkapan layar riwayat panggilan antrean. Anda mengharapkan penjelasan dan pelayanan sesuai urutan atau alasan yang dapat dipertanggungjawabkan jika terdapat prioritas tertentu. Bersikaplah kecewa tetapi tetap sopan.",
+    "phone_number": "",
+    "order_code": "A-017",
+    "reference_label": "nomor antrean",
+    "accepted_references": [
+      "A-017"
+    ],
+    "product": "Layanan pelanggan umum dengan tiket antrean",
+    "order_date": "Tiket 14 Desember 2026 pukul 10.05",
+    "delivery_estimate": "Belum tersedia dalam soal.",
+    "simulation_date": "Mengikuti waktu kejadian pada ilustrasi dan bukti; tidak ada tanggal simulasi terpisah.",
+    "complaint": "saya datang ke gerai untuk meminta bantuan layanan dan memperoleh tiket A-017 pada pukul 10.05. saya menunggu di area pelayanan, tetapi layar antrean mencatat A-018 dan A-019 dipanggil, sedangkan A-017 tidak pernah muncul. saya telah menyimpan tiket serta tangkapan layar riwayat panggilan antrean. saya mengharapkan penjelasan dan pelayanan sesuai urutan atau alasan yang dapat dipertanggungjawabkan jika terdapat prioritas tertentu.",
+    "shipping_status": "14 Des 2026; Nomor: A-017; Terbit: 10.05 WIB; Kategori: Layanan pelanggan umum; Loket: Menunggu panggilan | 14 Des 2026 10.32; 10.14 A-015; 10.20 A-016; 10.25 A-018; 10.31 A-019 (semua Loket 2); A-017 tidak tercantum",
+    "cause": "Penyebab internal belum terverifikasi; jangan menyimpulkan di luar ilustrasi dan bukti.",
+    "expectation": "saya datang ke gerai untuk meminta bantuan layanan dan memperoleh tiket A-017 pada pukul 10.05. saya mengharapkan penjelasan dan pelayanan sesuai urutan atau alasan yang dapat dipertanggungjawabkan jika terdapat prioritas tertentu.",
+    "tone": "kecewa tetapi tetap sopan.",
+    "follow_up": "Verifikasi tiket serta log antrean dengan loket; koordinasikan pelayanan sesuai urutan atau prioritas yang sah.",
+    "initial_message": "Selamat pagi. saya datang ke gerai untuk meminta bantuan layanan dan memperoleh tiket pada pukul 10.05. saya menunggu di area pelayanan, tetapi layar antrean mencatat A-018 dan A-019 dipanggil, sedangkan tidak pernah muncul.",
+    "evidence": [
+      {
+        "title": "Tiket antrean",
+        "content": "14 Des 2026; Nomor: A-017; Terbit: 10.05 WIB; Kategori: Layanan pelanggan umum; Loket: Menunggu panggilan",
+        "path": "res://art/case_evidence/ADMIX-19/bukti_1.png"
+      },
+      {
+        "title": "Riwayat panggilan antrean",
+        "content": "14 Des 2026 10.32; 10.14 A-015; 10.20 A-016; 10.25 A-018; 10.31 A-019 (semua Loket 2); A-017 tidak tercantum",
+        "path": "res://art/case_evidence/ADMIX-19/bukti_2.png"
+      }
+    ],
+    "catalog_version": "excel-30-20261227",
+    "identification_version": 2,
+    "source_workbook": "Data lengkap 30 kasus ADMIX.xlsx",
+    "source_sha256": "6d7bbe615b22b38750ad55f04b93b376f570b33701c13345aca4972069ab326b"
+  },
+  {
+    "case_code": "ADMIX-20",
+    "category": "PRODUK",
+    "title": "Kualitas hasil cetak tidak sesuai",
+    "customer_name": "Bayu Prakoso",
+    "age": 32,
+    "organization": "Layanan Cetak Dokumen",
+    "occupation": "pemilik layanan cetak dokumen",
+    "correspondence_address": "Jl. Pinus No. 78, RT 02/RW 02, Kel. Sumber Rejo, Kec. Eka Praja, Kota Nusaraya 61105",
+    "customer_context": "Anda berperan sebagai Bayu Prakoso, berusia 32 tahun, pemilik layanan cetak dokumen. Anda membeli satu kartrid tinta hitam baru dengan nomor pesanan ORD-104 yang kompatibel dengan printer Anda. Setelah pemasangan sesuai petunjuk dan satu kali pembersihan kepala cetak, halaman uji masih menunjukkan garis putus-putus dan hasil hitam yang sangat pucat. Kartrid lama sebelumnya menghasilkan cetakan yang lebih baik. Anda memiliki nota pembelian dan hasil cetak halaman uji sesudah pemasangan kartrid baru. Anda menginginkan pemeriksaan kualitas produk dan penggantian apabila kartrid terbukti bermasalah. Bersikaplah kritis, tetapi bersedia mengikuti proses pemeriksaan.",
+    "phone_number": "",
+    "order_code": "ORD-104",
+    "reference_label": "nomor pesanan",
+    "accepted_references": [
+      "ORD-104"
+    ],
+    "product": "Kartrid tinta hitam KT-51",
+    "order_date": "14 Desember 2026",
+    "delivery_estimate": "Belum tersedia dalam soal.",
+    "simulation_date": "Mengikuti waktu kejadian pada ilustrasi dan bukti; tidak ada tanggal simulasi terpisah.",
+    "complaint": "saya membeli satu kartrid tinta hitam baru dengan nomor pesanan ORD-104 yang kompatibel dengan printer saya. Setelah pemasangan sesuai petunjuk dan satu kali pembersihan kepala cetak, halaman uji masih menunjukkan garis putus-putus dan hasil hitam yang sangat pucat. Kartrid lama sebelumnya menghasilkan cetakan yang lebih baik. saya memiliki nota pembelian dan hasil cetak halaman uji sesudah pemasangan kartrid baru. saya menginginkan pemeriksaan kualitas produk dan penggantian apabila kartrid terbukti bermasalah.",
+    "shipping_status": "ORD-104 | 14 Des 2026; Pembeli: Bayu Prakoso; Produk: Kartrid tinta hitam KT-51; Kompatibel: Printer P-51; Jumlah: 1 unit; Total: Rp185.000 lunas | 14 Des 2026 10.50; Printer: P-51; Kartrid: KT-51; Kondisi: setelah pemasangan dan 1 kali pembersihan; Hasil: garis putus-putus, kepadatan hitam rendah",
+    "cause": "Penyebab internal belum terverifikasi; jangan menyimpulkan di luar ilustrasi dan bukti.",
+    "expectation": "saya menginginkan pemeriksaan kualitas produk dan penggantian apabila kartrid terbukti bermasalah.",
+    "tone": "kritis, tetapi bersedia mengikuti proses pemeriksaan.",
+    "follow_up": "Verifikasi kompatibilitas, nota dan halaman uji; koordinasikan pemeriksaan kualitas dan penggantian jika terbukti bermasalah.",
+    "initial_message": "Selamat pagi. saya membeli satu kartrid tinta hitam baru dengan nomor pesanan yang kompatibel dengan printer saya. Setelah pemasangan sesuai petunjuk dan satu kali pembersihan kepala cetak, halaman uji masih menunjukkan garis putus-putus dan hasil hitam yang sangat pucat.",
+    "evidence": [
+      {
+        "title": "Nota pembelian",
+        "content": "ORD-104 | 14 Des 2026; Pembeli: Bayu Prakoso; Produk: Kartrid tinta hitam KT-51; Kompatibel: Printer P-51; Jumlah: 1 unit; Total: Rp185.000 lunas",
+        "path": "res://art/case_evidence/ADMIX-20/bukti_1.png"
+      },
+      {
+        "title": "Hasil halaman uji cetak",
+        "content": "14 Des 2026 10.50; Printer: P-51; Kartrid: KT-51; Kondisi: setelah pemasangan dan 1 kali pembersihan; Hasil: garis putus-putus, kepadatan hitam rendah",
+        "path": "res://art/case_evidence/ADMIX-20/bukti_2.png"
+      }
+    ],
+    "catalog_version": "excel-30-20261227",
+    "identification_version": 2,
+    "source_workbook": "Data lengkap 30 kasus ADMIX.xlsx",
+    "source_sha256": "6d7bbe615b22b38750ad55f04b93b376f570b33701c13345aca4972069ab326b"
+  },
+  {
+    "case_code": "ADMIX-21",
+    "category": "PRODUK",
+    "title": "Barang kedaluwarsa diterima",
+    "customer_name": "Yoga Permana",
+    "age": 30,
+    "organization": "CV Lentera Ilmu",
+    "occupation": "staf administrasi CV Lentera Ilmu",
+    "correspondence_address": "Jl. Angsana No. 91, RT 03/RW 05, Kel. Sukamaju, Kec. Arunika, Kota Nusaraya 61101",
+    "customer_context": "Anda berperan sebagai Yoga Permana, berusia 30 tahun, staf administrasi CV Lentera Ilmu. Anda memesan 6 botol tinta stempel dengan nomor ORD-105 dan menerimanya pada 14 Desember 2026. Saat memeriksa label, seluruh botol ternyata sudah melewati tanggal kedaluwarsa 30 November 2026 dan sebagian tintanya menggumpal. Segel botol belum dibuka. Anda memiliki nota pembelian dan catatan pemeriksaan label. Tinta diperlukan lusa untuk pengesahan sertifikat peserta. Anda menginginkan penggantian dengan stok yang masih layak. Bersikaplah heran dan tegas, tetapi tetap sopan.",
+    "phone_number": "",
+    "order_code": "ORD-105",
+    "reference_label": "nomor pesanan",
+    "accepted_references": [
+      "ORD-105"
+    ],
+    "product": "6 botol tinta stempel ungu 50 ml",
+    "order_date": "12 Desember 2026",
+    "delivery_estimate": "Belum tersedia dalam soal.",
+    "simulation_date": "Mengikuti waktu kejadian pada ilustrasi dan bukti; tidak ada tanggal simulasi terpisah.",
+    "complaint": "saya memesan 6 botol tinta stempel dengan nomor ORD-105 dan menerimanya pada 14 Desember 2026. Saat memeriksa label, seluruh botol ternyata sudah melewati tanggal kedaluwarsa 30 November 2026 dan sebagian tintanya menggumpal. Segel botol belum dibuka. saya memiliki nota pembelian dan catatan pemeriksaan label. Tinta diperlukan lusa untuk pengesahan sertifikat peserta. saya menginginkan penggantian dengan stok yang masih layak.",
+    "shipping_status": "ORD-105 | 12 Des 2026; Pelanggan: CV Lentera Ilmu; Produk: Tinta stempel ungu 50 ml; Jumlah: 6 botol; Harga satuan: Rp18.000; Total pembayaran: Rp108.000; Status: Lunas | ORD-105 | 14 Des 2026 09.30; Botol diperiksa: 6 dari 6; Nomor batch: TS-2411; Kedaluwarsa: 30 November 2026; Segel: Utuh; Kondisi isi: 3 botol menggumpal",
+    "cause": "Penyebab internal belum terverifikasi; jangan menyimpulkan di luar ilustrasi dan bukti.",
+    "expectation": "saya menginginkan penggantian dengan stok yang masih layak.",
+    "tone": "heran dan tegas, tetapi tetap sopan.",
+    "follow_up": "Cocokkan nota dan catatan kedaluwarsa; koordinasikan penggantian stok layak setelah verifikasi.",
+    "initial_message": "Selamat pagi. saya memesan 6 botol tinta stempel dengan nomor dan menerimanya pada 14 Desember 2026. Saat memeriksa label, seluruh botol ternyata sudah melewati tanggal kedaluwarsa 30 November 2026 dan sebagian tintanya menggumpal.",
+    "evidence": [
+      {
+        "title": "Nota pembelian",
+        "content": "ORD-105 | 12 Des 2026; Pelanggan: CV Lentera Ilmu; Produk: Tinta stempel ungu 50 ml; Jumlah: 6 botol; Harga satuan: Rp18.000; Total pembayaran: Rp108.000; Status: Lunas",
+        "path": "res://art/case_evidence/ADMIX-21/bukti_1.png"
+      },
+      {
+        "title": "Catatan pemeriksaan label",
+        "content": "ORD-105 | 14 Des 2026 09.30; Botol diperiksa: 6 dari 6; Nomor batch: TS-2411; Kedaluwarsa: 30 November 2026; Segel: Utuh; Kondisi isi: 3 botol menggumpal",
+        "path": "res://art/case_evidence/ADMIX-21/bukti_2.png"
+      }
+    ],
+    "catalog_version": "excel-30-20261227",
+    "identification_version": 2,
+    "source_workbook": "Data lengkap 30 kasus ADMIX.xlsx",
+    "source_sha256": "6d7bbe615b22b38750ad55f04b93b376f570b33701c13345aca4972069ab326b"
+  },
+  {
+    "case_code": "ADMIX-22",
+    "category": "PRODUK",
+    "title": "Spesifikasi tidak sesuai katalog",
+    "customer_name": "Intan Permatasari",
+    "age": 37,
+    "organization": "PT Wahana Edukasi",
+    "occupation": "staf sarana PT Wahana Edukasi",
+    "correspondence_address": "Jl. Trembesi No. 16, RT 04/RW 08, Kel. Mekarsari, Kec. Bentala, Kota Nusaraya 61102",
+    "customer_context": "Anda berperan sebagai Intan Permatasari, berusia 37 tahun, staf sarana PT Wahana Edukasi. Anda membeli satu proyektor PX-200 dengan nomor ORD-106 setelah membaca katalog yang mencantumkan dua port HDMI. Unit yang diterima ternyata hanya memiliki satu port HDMI, sedangkan ruang pelatihan membutuhkan dua sumber tampilan sekaligus. Unit masih lengkap dan berfungsi normal. Anda memiliki cuplikan katalog dan hasil pemeriksaan unit. Anda menginginkan unit yang sesuai spesifikasi atau pengembalian dana. Bersikaplah teliti dan minta penjelasan yang jelas.",
+    "phone_number": "",
+    "order_code": "ORD-106",
+    "reference_label": "nomor pesanan",
+    "accepted_references": [
+      "ORD-106"
+    ],
+    "product": "Proyektor PX-200",
+    "order_date": "Tidak disebutkan secara eksplisit; lihat bukti terlampir.",
+    "delivery_estimate": "Belum tersedia dalam soal.",
+    "simulation_date": "Mengikuti waktu kejadian pada ilustrasi dan bukti; tidak ada tanggal simulasi terpisah.",
+    "complaint": "saya membeli satu proyektor PX-200 dengan nomor ORD-106 setelah membaca katalog yang mencantumkan dua port HDMI. Unit yang diterima ternyata hanya memiliki satu port HDMI, sedangkan ruang pelatihan membutuhkan dua sumber tampilan sekaligus. Unit masih lengkap dan berfungsi normal. saya memiliki cuplikan katalog dan hasil pemeriksaan unit. saya menginginkan unit yang sesuai spesifikasi atau pengembalian dana.",
+    "shipping_status": "KAT-PX200 | Desember 2026; Produk: Proyektor PX-200; Harga: Rp3.200.000; Port HDMI: 2 port; Resolusi: 1280 x 800; Kelengkapan: Remote dan kabel daya | ORD-106 | 15 Des 2026; Pelanggan: PT Wahana Edukasi; Produk: Proyektor PX-200; Port HDMI tersedia: 1 port; Fungsi unit: Normal; Kelengkapan: Lengkap; Total dibayar: Rp3.200.000",
+    "cause": "Penyebab internal belum terverifikasi; jangan menyimpulkan di luar ilustrasi dan bukti.",
+    "expectation": "saya menginginkan unit yang sesuai spesifikasi atau pengembalian dana.",
+    "tone": "teliti dan minta penjelasan yang jelas.",
+    "follow_up": "Cocokkan katalog dengan pemeriksaan unit; koordinasikan unit sesuai spesifikasi atau opsi refund.",
+    "initial_message": "Selamat pagi. saya membeli satu proyektor PX-200 dengan nomor setelah membaca katalog yang mencantumkan dua port HDMI. Unit yang diterima ternyata hanya memiliki satu port HDMI, sedangkan ruang pelatihan membutuhkan dua sumber tampilan sekaligus.",
+    "evidence": [
+      {
+        "title": "Cuplikan katalog",
+        "content": "KAT-PX200 | Desember 2026; Produk: Proyektor PX-200; Harga: Rp3.200.000; Port HDMI: 2 port; Resolusi: 1280 x 800; Kelengkapan: Remote dan kabel daya",
+        "path": "res://art/case_evidence/ADMIX-22/bukti_1.png"
+      },
+      {
+        "title": "Hasil pemeriksaan unit",
+        "content": "ORD-106 | 15 Des 2026; Pelanggan: PT Wahana Edukasi; Produk: Proyektor PX-200; Port HDMI tersedia: 1 port; Fungsi unit: Normal; Kelengkapan: Lengkap; Total dibayar: Rp3.200.000",
+        "path": "res://art/case_evidence/ADMIX-22/bukti_2.png"
+      }
+    ],
+    "catalog_version": "excel-30-20261227",
+    "identification_version": 2,
+    "source_workbook": "Data lengkap 30 kasus ADMIX.xlsx",
+    "source_sha256": "6d7bbe615b22b38750ad55f04b93b376f570b33701c13345aca4972069ab326b"
+  },
+  {
+    "case_code": "ADMIX-23",
+    "category": "PENGIRIMAN",
+    "title": "Paket tiba dalam kondisi basah",
+    "customer_name": "Galih Wicaksono",
+    "age": 34,
+    "organization": "CV Aksara Grafika",
+    "occupation": "pemilik usaha CV Aksara Grafika",
+    "correspondence_address": "Jl. Tanjung No. 29, RT 05/RW 03, Kel. Tirtajaya, Kec. Candrika, Kota Nusaraya 61103",
+    "customer_context": "Anda berperan sebagai Galih Wicaksono, berusia 34 tahun, pemilik usaha CV Aksara Grafika. Anda memesan 20 rim kertas foto dengan nomor ORD-107. Pada 15 Desember 2026 paket tiba dengan kardus basah dan penyok, lalu 8 rim di dalamnya lembap dan bergelombang. Anda sudah menuliskan kondisi tersebut pada tanda terima sebelum kurir pergi. Anda memiliki tanda terima dan hasil pemilahan barang. Anda menginginkan 8 rim pengganti tanpa biaya tambahan. Bersikaplah kesal tetapi tetap rasional.",
+    "phone_number": "",
+    "order_code": "ORD-107",
+    "reference_label": "nomor pesanan",
+    "accepted_references": [
+      "ORD-107"
+    ],
+    "product": "20 rim kertas foto",
+    "order_date": "Tidak disebutkan secara eksplisit; lihat bukti terlampir.",
+    "delivery_estimate": "Belum tersedia dalam soal.",
+    "simulation_date": "Mengikuti waktu kejadian pada ilustrasi dan bukti; tidak ada tanggal simulasi terpisah.",
+    "complaint": "saya memesan 20 rim kertas foto dengan nomor ORD-107. Pada 15 Desember 2026 paket tiba dengan kardus basah dan penyok, lalu 8 rim di dalamnya lembap dan bergelombang. saya sudah menuliskan kondisi tersebut pada tanda terima sebelum kurir pergi. saya memiliki tanda terima dan hasil pemilahan barang. saya menginginkan 8 rim pengganti tanpa biaya tambahan.",
+    "shipping_status": "TRK-107 | 15 Des 2026 10.10; Penerima: Galih Wicaksono; Referensi: ORD-107; Jumlah paket: 2 kardus; Kondisi luar: Basah dan penyok; Catatan penerima: Isi akan diperiksa; Paraf kurir: Ada | ORD-107 | 15 Des 2026 10.40; Barang dipesan: 20 rim kertas foto; Kondisi baik: 12 rim; Lembap dan bergelombang: 8 rim; Kekurangan jumlah: Tidak ada",
+    "cause": "Penyebab internal belum terverifikasi; jangan menyimpulkan di luar ilustrasi dan bukti.",
+    "expectation": "saya menginginkan 8 rim pengganti tanpa biaya tambahan.",
+    "tone": "kesal tetapi tetap rasional.",
+    "follow_up": "Verifikasi tanda terima dan pemilahan 8 rim rusak; koordinasikan penggantian dan pemeriksaan biaya.",
+    "initial_message": "Selamat pagi. saya memesan 20 rim kertas foto dengan nomor . Pada 15 Desember 2026 paket tiba dengan kardus basah dan penyok, lalu 8 rim di dalamnya lembap dan bergelombang.",
+    "evidence": [
+      {
+        "title": "Tanda terima paket",
+        "content": "TRK-107 | 15 Des 2026 10.10; Penerima: Galih Wicaksono; Referensi: ORD-107; Jumlah paket: 2 kardus; Kondisi luar: Basah dan penyok; Catatan penerima: Isi akan diperiksa; Paraf kurir: Ada",
+        "path": "res://art/case_evidence/ADMIX-23/bukti_1.png"
+      },
+      {
+        "title": "Hasil pemilahan barang",
+        "content": "ORD-107 | 15 Des 2026 10.40; Barang dipesan: 20 rim kertas foto; Kondisi baik: 12 rim; Lembap dan bergelombang: 8 rim; Kekurangan jumlah: Tidak ada",
+        "path": "res://art/case_evidence/ADMIX-23/bukti_2.png"
+      }
+    ],
+    "catalog_version": "excel-30-20261227",
+    "identification_version": 2,
+    "source_workbook": "Data lengkap 30 kasus ADMIX.xlsx",
+    "source_sha256": "6d7bbe615b22b38750ad55f04b93b376f570b33701c13345aca4972069ab326b"
+  },
+  {
+    "case_code": "ADMIX-24",
+    "category": "TRANSAKSI",
+    "title": "Voucher diskon tidak terpotong",
+    "customer_name": "Putri Maharani Dewi",
+    "age": 26,
+    "organization": "Sanggar Belajar Cendekia",
+    "occupation": "pengelola Sanggar Belajar Cendekia",
+    "correspondence_address": "Jl. Sawo No. 42, RT 06/RW 06, Kel. Harapan Baru, Kec. Danakerta, Kota Nusaraya 61104",
+    "customer_context": "Anda berperan sebagai Putri Maharani Dewi, berusia 26 tahun, pengelola Sanggar Belajar Cendekia. Anda membeli perlengkapan belajar senilai Rp800.000 dengan nomor ORD-108 dan memasukkan voucher HEMAT10 yang menjanjikan potongan 10 persen untuk belanja minimal Rp500.000. Halaman pembayaran menampilkan voucher diterima, tetapi Anda tetap ditagih Rp800.000. Anda memiliki ketentuan voucher dan bukti pembayaran. Anda meminta selisih Rp80.000 dikembalikan setelah diverifikasi. Bersikaplah kritis dan ramah.",
+    "phone_number": "",
+    "order_code": "ORD-108",
+    "reference_label": "nomor pesanan",
+    "accepted_references": [
+      "ORD-108"
+    ],
+    "product": "Perlengkapan belajar Rp800.000",
+    "order_date": "Tidak disebutkan secara eksplisit; lihat bukti terlampir.",
+    "delivery_estimate": "Belum tersedia dalam soal.",
+    "simulation_date": "Mengikuti waktu kejadian pada ilustrasi dan bukti; tidak ada tanggal simulasi terpisah.",
+    "complaint": "saya membeli perlengkapan belajar senilai Rp800.000 dengan nomor ORD-108 dan memasukkan voucher HEMAT10 yang menjanjikan potongan 10 persen untuk belanja minimal Rp500.000. Halaman pembayaran menampilkan voucher diterima, tetapi saya tetap ditagih Rp800.000. saya memiliki ketentuan voucher dan bukti pembayaran. saya meminta selisih Rp80.000 dikembalikan setelah diverifikasi.",
+    "shipping_status": "HEMAT10 | 1-31 Des 2026; Potongan: 10 persen; Minimal belanja: Rp500.000; Potongan maksimal: Rp100.000; Berlaku: 1-31 Desember 2026; Pemakaian: 1 kali per pelanggan | ORD-108 | 15 Des 2026; Pelanggan: Sanggar Belajar Cendekia; Subtotal: Rp800.000; Kode voucher: HEMAT10 - diterima; Potongan: Rp0; Total dibayar: Rp800.000; Status: Lunas",
+    "cause": "Penyebab internal belum terverifikasi; jangan menyimpulkan di luar ilustrasi dan bukti.",
+    "expectation": "saya meminta selisih Rp80.000 dikembalikan setelah diverifikasi.",
+    "tone": "kritis dan ramah.",
+    "follow_up": "Verifikasi ketentuan voucher serta pembayaran; ajukan koreksi dan pengembalian selisih Rp80.000 jika memenuhi syarat.",
+    "initial_message": "Selamat pagi. saya membeli perlengkapan belajar senilai Rp800.000 dengan nomor dan memasukkan voucher HEMAT10 yang menjanjikan potongan 10 persen untuk belanja minimal Rp500.000. Halaman pembayaran menampilkan voucher diterima, tetapi saya tetap ditagih Rp800.000.",
+    "evidence": [
+      {
+        "title": "Ketentuan voucher",
+        "content": "HEMAT10 | 1-31 Des 2026; Potongan: 10 persen; Minimal belanja: Rp500.000; Potongan maksimal: Rp100.000; Berlaku: 1-31 Desember 2026; Pemakaian: 1 kali per pelanggan",
+        "path": "res://art/case_evidence/ADMIX-24/bukti_1.png"
+      },
+      {
+        "title": "Bukti pembayaran",
+        "content": "ORD-108 | 15 Des 2026; Pelanggan: Sanggar Belajar Cendekia; Subtotal: Rp800.000; Kode voucher: HEMAT10 - diterima; Potongan: Rp0; Total dibayar: Rp800.000; Status: Lunas",
+        "path": "res://art/case_evidence/ADMIX-24/bukti_2.png"
+      }
+    ],
+    "catalog_version": "excel-30-20261227",
+    "identification_version": 2,
+    "source_workbook": "Data lengkap 30 kasus ADMIX.xlsx",
+    "source_sha256": "6d7bbe615b22b38750ad55f04b93b376f570b33701c13345aca4972069ab326b"
+  },
+  {
+    "case_code": "ADMIX-25",
+    "category": "ADMINISTRASI",
+    "title": "Penagihan ulang atas tagihan lunas",
+    "customer_name": "Anton Wijaya",
+    "age": 41,
+    "organization": "PT Harmoni Logistik",
+    "occupation": "staf keuangan PT Harmoni Logistik",
+    "correspondence_address": "Jl. Nusa Indah No. 55, RT 01/RW 01, Kel. Sumber Rejo, Kec. Eka Praja, Kota Nusaraya 61105",
+    "customer_context": "Anda berperan sebagai Anton Wijaya, berusia 41 tahun, staf keuangan PT Harmoni Logistik. Anda telah melunasi faktur INV-109 sebesar Rp1.275.000 pada 10 Desember 2026. Namun, pada 16 Desember Anda menerima surat pengingat yang menyatakan faktur tersebut belum dibayar dan akun pembelian akan ditahan. Anda memiliki bukti pembayaran dan surat pengingat. Anda menginginkan status tagihan diperbarui, penahanan akun dibatalkan, dan konfirmasi tertulis. Bersikaplah tegas dan profesional.",
+    "phone_number": "",
+    "order_code": "INV-109",
+    "reference_label": "nomor faktur",
+    "accepted_references": [
+      "INV-109"
+    ],
+    "product": "Faktur INV-109 Rp1.275.000",
+    "order_date": "Tidak disebutkan secara eksplisit; lihat bukti terlampir.",
+    "delivery_estimate": "Belum tersedia dalam soal.",
+    "simulation_date": "Mengikuti waktu kejadian pada ilustrasi dan bukti; tidak ada tanggal simulasi terpisah.",
+    "complaint": "saya telah melunasi faktur INV-109 sebesar Rp1.275.000 pada 10 Desember 2026. Namun, pada 16 Desember saya menerima surat pengingat yang menyatakan faktur tersebut belum dibayar dan akun pembelian akan ditahan. saya memiliki bukti pembayaran dan surat pengingat. saya menginginkan status tagihan diperbarui, penahanan akun dibatalkan, dan konfirmasi tertulis.",
+    "shipping_status": "PAY-109 | 10 Des 2026 14.05; Pembayar: PT Harmoni Logistik; Untuk faktur: INV-109; Nominal: Rp1.275.000; Metode: Transfer (simulasi); Status: Diterima | REM-109 | 16 Des 2026; Kepada: PT Harmoni Logistik; Faktur: INV-109; Nominal: Rp1.275.000; Status tercatat: Belum dibayar; Peringatan: Akun ditahan 18 Des",
+    "cause": "Penyebab internal belum terverifikasi; jangan menyimpulkan di luar ilustrasi dan bukti.",
+    "expectation": "saya menginginkan status tagihan diperbarui, penahanan akun dibatalkan, dan konfirmasi tertulis.",
+    "tone": "tegas dan profesional.",
+    "follow_up": "Rekonsiliasi bukti pembayaran dengan faktur; koreksi status penagihan dan rencana penahanan akun; berikan konfirmasi tertulis setelah verifikasi.",
+    "initial_message": "Selamat pagi. saya telah melunasi faktur sebesar Rp1.275.000 pada 10 Desember 2026. Namun, pada 16 Desember saya menerima surat pengingat yang menyatakan faktur tersebut belum dibayar dan akun pembelian akan ditahan.",
+    "evidence": [
+      {
+        "title": "Bukti pelunasan",
+        "content": "PAY-109 | 10 Des 2026 14.05; Pembayar: PT Harmoni Logistik; Untuk faktur: INV-109; Nominal: Rp1.275.000; Metode: Transfer (simulasi); Status: Diterima",
+        "path": "res://art/case_evidence/ADMIX-25/bukti_1.png"
+      },
+      {
+        "title": "Surat pengingat tagihan",
+        "content": "REM-109 | 16 Des 2026; Kepada: PT Harmoni Logistik; Faktur: INV-109; Nominal: Rp1.275.000; Status tercatat: Belum dibayar; Peringatan: Akun ditahan 18 Des",
+        "path": "res://art/case_evidence/ADMIX-25/bukti_2.png"
+      }
+    ],
+    "catalog_version": "excel-30-20261227",
+    "identification_version": 2,
+    "source_workbook": "Data lengkap 30 kasus ADMIX.xlsx",
+    "source_sha256": "6d7bbe615b22b38750ad55f04b93b376f570b33701c13345aca4972069ab326b"
+  },
+  {
+    "case_code": "ADMIX-26",
+    "category": "KEAMANAN DATA",
+    "title": "Menerima dokumen milik pelanggan lain",
+    "customer_name": "Sekar Arum",
+    "age": 29,
+    "organization": "Klinik Hewan Satwa Ceria",
+    "occupation": "staf administrasi Klinik Hewan Satwa Ceria",
+    "correspondence_address": "Jl. Alamanda No. 68, RT 02/RW 04, Kel. Sukamaju, Kec. Arunika, Kota Nusaraya 61101",
+    "customer_context": "Anda berperan sebagai Sekar Arum, berusia 29 tahun, staf administrasi Klinik Hewan Satwa Ceria. Anda meminta salinan faktur pesanan ORD-110 melalui layanan pelanggan. Berkas yang dikirim pada 16 Desember 2026 ternyata faktur milik pelanggan lain dan memuat nama serta alamatnya, sedangkan faktur Anda belum diterima. Anda tidak meneruskan berkas tersebut kepada siapa pun. Anda memiliki riwayat permintaan dan pratinjau berkas yang datanya sudah disamarkan. Anda menginginkan faktur yang benar serta kepastian bahwa data Anda aman. Bersikaplah khawatir dan serius.",
+    "phone_number": "",
+    "order_code": "ORD-110",
+    "reference_label": "nomor pesanan",
+    "accepted_references": [
+      "ORD-110",
+      "REQ-110"
+    ],
+    "product": "Permintaan salinan faktur ORD-110",
+    "order_date": "Tidak disebutkan secara eksplisit; lihat bukti terlampir.",
+    "delivery_estimate": "Belum tersedia dalam soal.",
+    "simulation_date": "Mengikuti waktu kejadian pada ilustrasi dan bukti; tidak ada tanggal simulasi terpisah.",
+    "complaint": "saya meminta salinan faktur pesanan ORD-110 melalui layanan pelanggan. Berkas yang dikirim pada 16 Desember 2026 ternyata faktur milik pelanggan lain dan memuat nama serta alamatnya, sedangkan faktur saya belum diterima. saya tidak meneruskan berkas tersebut kepada siapa pun. saya memiliki riwayat permintaan dan pratinjau berkas yang datanya sudah disamarkan. saya menginginkan faktur yang benar serta kepastian bahwa data saya aman.",
+    "shipping_status": "REQ-110 | 16 Des 2026; Pemohon: Klinik Hewan Satwa Ceria; Dokumen diminta: Faktur ORD-110; Dikirim: 16 Des 2026 11.02; Berkas terkirim: INV-077.pdf; Status sistem: Selesai | INV-077 | data disamarkan; Ditagihkan kepada: ████████████; Alamat: ████████████████; Referensi pesanan: ORD-077; Cocok dengan pemohon: Tidak",
+    "cause": "Penyebab internal belum terverifikasi; jangan menyimpulkan di luar ilustrasi dan bukti.",
+    "expectation": "saya meminta salinan faktur pesanan ORD-110 melalui layanan pelanggan. saya menginginkan faktur yang benar serta kepastian bahwa data saya aman.",
+    "tone": "khawatir dan serius.",
+    "follow_up": "Verifikasi permintaan faktur dan ketidaksesuaian berkas; eskalasi insiden data; koordinasikan pengiriman faktur benar dan penanganan berkas salah tanpa menjamin keamanan sebelum pemeriksaan.",
+    "initial_message": "Selamat pagi. saya meminta salinan faktur pesanan melalui layanan pelanggan. Berkas yang dikirim pada 16 Desember 2026 ternyata faktur milik pelanggan lain dan memuat nama serta alamatnya, sedangkan faktur saya belum diterima.",
+    "evidence": [
+      {
+        "title": "Riwayat permintaan faktur",
+        "content": "REQ-110 | 16 Des 2026; Pemohon: Klinik Hewan Satwa Ceria; Dokumen diminta: Faktur ORD-110; Dikirim: 16 Des 2026 11.02; Berkas terkirim: INV-077.pdf; Status sistem: Selesai",
+        "path": "res://art/case_evidence/ADMIX-26/bukti_1.png"
+      },
+      {
+        "title": "Pratinjau berkas (disamarkan)",
+        "content": "INV-077 | data disamarkan; Ditagihkan kepada: ████████████; Alamat: ████████████████; Referensi pesanan: ORD-077; Cocok dengan pemohon: Tidak",
+        "path": "res://art/case_evidence/ADMIX-26/bukti_2.png"
+      }
+    ],
+    "catalog_version": "excel-30-20261227",
+    "identification_version": 2,
+    "source_workbook": "Data lengkap 30 kasus ADMIX.xlsx",
+    "source_sha256": "6d7bbe615b22b38750ad55f04b93b376f570b33701c13345aca4972069ab326b"
+  },
+  {
+    "case_code": "ADMIX-27",
+    "category": "LAYANAN TEKNIS",
+    "title": "Kerusakan berulang setelah servis",
+    "customer_name": "Rizky Ananda",
+    "age": 33,
+    "organization": "CV Delta Kreasi",
+    "occupation": "staf operasional CV Delta Kreasi",
+    "correspondence_address": "Jl. Sakura No. 81, RT 03/RW 07, Kel. Mekarsari, Kec. Bentala, Kota Nusaraya 61102",
+    "customer_context": "Anda berperan sebagai Rizky Ananda, berusia 33 tahun, staf operasional CV Delta Kreasi. Printer kantor Anda diservis dengan nomor SERV-111 pada 10 Desember 2026 karena kertas sering tersangkut, dengan garansi servis 30 hari. Pada 16 Desember masalah yang sama muncul kembali sebanyak tiga kali. Anda memiliki laporan servis dan catatan kejadian. Anda meminta pemeriksaan ulang tanpa biaya dan jadwal teknisi yang pasti karena laporan bulanan harus segera dicetak. Bersikaplah kecewa tetapi kooperatif.",
+    "phone_number": "",
+    "order_code": "SERV-111",
+    "reference_label": "nomor layanan servis",
+    "accepted_references": [
+      "SERV-111"
+    ],
+    "product": "Servis printer karena kertas tersangkut",
+    "order_date": "Servis 10 Desember 2026",
+    "delivery_estimate": "Belum tersedia dalam soal.",
+    "simulation_date": "Mengikuti waktu kejadian pada ilustrasi dan bukti; tidak ada tanggal simulasi terpisah.",
+    "complaint": "Printer kantor saya diservis dengan nomor SERV-111 pada 10 Desember 2026 karena kertas sering tersangkut, dengan garansi servis 30 hari. Pada 16 Desember masalah yang sama muncul kembali sebanyak tiga kali. saya memiliki laporan servis dan catatan kejadian. saya meminta pemeriksaan ulang tanpa biaya dan jadwal teknisi yang pasti karena laporan bulanan harus segera dicetak.",
+    "shipping_status": "SERV-111 | 10 Des 2026; Pelanggan: CV Delta Kreasi; Keluhan: Kertas tersangkut; Tindakan: Pembersihan rol penarik; Biaya: Rp175.000 - lunas; Garansi servis: 30 hari | SERV-111 | 16 Des 2026; 08.15: Kertas tersangkut; 09.40: Kertas tersangkut; 11.05: Kertas tersangkut; Jenis kertas: A4 80 gsm; Jarak dari servis: 6 hari",
+    "cause": "Penyebab internal belum terverifikasi; jangan menyimpulkan di luar ilustrasi dan bukti.",
+    "expectation": "saya meminta pemeriksaan ulang tanpa biaya dan jadwal teknisi yang pasti karena laporan bulanan harus segera dicetak.",
+    "tone": "kecewa tetapi kooperatif.",
+    "follow_up": "Verifikasi laporan servis, garansi 30 hari dan kejadian berulang; koordinasikan pemeriksaan ulang serta jadwal teknisi.",
+    "initial_message": "Selamat pagi. Printer kantor saya diservis dengan nomor pada 10 Desember 2026 karena kertas sering tersangkut, dengan garansi servis 30 hari. Pada 16 Desember masalah yang sama muncul kembali sebanyak tiga kali.",
+    "evidence": [
+      {
+        "title": "Laporan servis",
+        "content": "SERV-111 | 10 Des 2026; Pelanggan: CV Delta Kreasi; Keluhan: Kertas tersangkut; Tindakan: Pembersihan rol penarik; Biaya: Rp175.000 - lunas; Garansi servis: 30 hari",
+        "path": "res://art/case_evidence/ADMIX-27/bukti_1.png"
+      },
+      {
+        "title": "Catatan kejadian berulang",
+        "content": "SERV-111 | 16 Des 2026; 08.15: Kertas tersangkut; 09.40: Kertas tersangkut; 11.05: Kertas tersangkut; Jenis kertas: A4 80 gsm; Jarak dari servis: 6 hari",
+        "path": "res://art/case_evidence/ADMIX-27/bukti_2.png"
+      }
+    ],
+    "catalog_version": "excel-30-20261227",
+    "identification_version": 2,
+    "source_workbook": "Data lengkap 30 kasus ADMIX.xlsx",
+    "source_sha256": "6d7bbe615b22b38750ad55f04b93b376f570b33701c13345aca4972069ab326b"
+  },
+  {
+    "case_code": "ADMIX-28",
+    "category": "PURNAJUAL",
+    "title": "Kelengkapan unit hilang setelah servis",
+    "customer_name": "Wulan Sari",
+    "age": 45,
+    "organization": "Kantor Notaris Wulan Sari",
+    "occupation": "pemilik Kantor Notaris Wulan Sari",
+    "correspondence_address": "Jl. Lavender No. 94, RT 04/RW 02, Kel. Tirtajaya, Kec. Candrika, Kota Nusaraya 61103",
+    "customer_context": "Anda berperan sebagai Wulan Sari, berusia 45 tahun, pemilik Kantor Notaris Wulan Sari. Anda menyerahkan satu laptop untuk diperbaiki dengan nomor SERV-112 lengkap dengan adaptor daya dan tas. Ketika unit dikembalikan pada 17 Desember 2026, laptop sudah berfungsi tetapi adaptor daya tidak ada. Anda memiliki tanda terima penyerahan dan berita acara pengembalian. Anda menginginkan adaptor asli ditemukan atau diganti yang setara. Bersikaplah tegas dan teliti, tanpa menuduh petugas.",
+    "phone_number": "",
+    "order_code": "SERV-112",
+    "reference_label": "nomor layanan servis",
+    "accepted_references": [
+      "SERV-112"
+    ],
+    "product": "Servis laptop beserta adaptor dan tas",
+    "order_date": "Penyerahan 11 Desember 2026",
+    "delivery_estimate": "Belum tersedia dalam soal.",
+    "simulation_date": "Mengikuti waktu kejadian pada ilustrasi dan bukti; tidak ada tanggal simulasi terpisah.",
+    "complaint": "saya menyerahkan satu laptop untuk diperbaiki dengan nomor SERV-112 lengkap dengan adaptor daya dan tas. Ketika unit dikembalikan pada 17 Desember 2026, laptop sudah berfungsi tetapi adaptor daya tidak ada. saya memiliki tanda terima penyerahan dan berita acara pengembalian. saya menginginkan adaptor asli ditemukan atau diganti yang setara.",
+    "shipping_status": "SERV-112 | 11 Des 2026; Pemilik: Wulan Sari; Unit: Laptop kantor; Adaptor daya: Diterima; Tas laptop: Diterima; Petugas penerima: Sudah paraf | SERV-112 | 17 Des 2026; Laptop: Dikembalikan; Tas laptop: Dikembalikan; Adaptor daya: Tidak tercantum; Hasil servis: Berfungsi; Catatan pemilik: Adaptor belum ada",
+    "cause": "Penyebab internal belum terverifikasi; jangan menyimpulkan di luar ilustrasi dan bukti.",
+    "expectation": "saya menginginkan adaptor asli ditemukan atau diganti yang setara.",
+    "tone": "tegas dan teliti, tanpa menuduh petugas.",
+    "follow_up": "Cocokkan kelengkapan saat penyerahan dan pengembalian; telusuri adaptor serta koordinasikan penggantian setara jika diperlukan.",
+    "initial_message": "Selamat pagi. saya menyerahkan satu laptop untuk diperbaiki dengan nomor lengkap dengan adaptor daya dan tas. Ketika unit dikembalikan pada 17 Desember 2026, laptop sudah berfungsi tetapi adaptor daya tidak ada.",
+    "evidence": [
+      {
+        "title": "Tanda terima penyerahan",
+        "content": "SERV-112 | 11 Des 2026; Pemilik: Wulan Sari; Unit: Laptop kantor; Adaptor daya: Diterima; Tas laptop: Diterima; Petugas penerima: Sudah paraf",
+        "path": "res://art/case_evidence/ADMIX-28/bukti_1.png"
+      },
+      {
+        "title": "Berita acara pengembalian",
+        "content": "SERV-112 | 17 Des 2026; Laptop: Dikembalikan; Tas laptop: Dikembalikan; Adaptor daya: Tidak tercantum; Hasil servis: Berfungsi; Catatan pemilik: Adaptor belum ada",
+        "path": "res://art/case_evidence/ADMIX-28/bukti_2.png"
+      }
+    ],
+    "catalog_version": "excel-30-20261227",
+    "identification_version": 2,
+    "source_workbook": "Data lengkap 30 kasus ADMIX.xlsx",
+    "source_sha256": "6d7bbe615b22b38750ad55f04b93b376f570b33701c13345aca4972069ab326b"
+  },
+  {
+    "case_code": "ADMIX-29",
+    "category": "SEWA & LANGGANAN",
+    "title": "Tagihan sewa fotokopi tidak sesuai meteran",
+    "customer_name": "Eko Prasetyo",
+    "age": 39,
+    "organization": "Fotokopi Berkah Jaya",
+    "occupation": "pemilik Fotokopi Berkah Jaya",
+    "correspondence_address": "Jl. Wijaya Kusuma No. 19, RT 05/RW 05, Kel. Harapan Baru, Kec. Danakerta, Kota Nusaraya 61104",
+    "customer_context": "Anda berperan sebagai Eko Prasetyo, berusia 39 tahun, pemilik Fotokopi Berkah Jaya. Anda menyewa satu mesin fotokopi dengan biaya pokok Rp900.000 per bulan termasuk 5.000 lembar, lalu Rp100 untuk setiap lembar tambahan. Pada periode November 2026 meteran menunjukkan pemakaian 5.600 lembar, tetapi tagihan mencantumkan 6.600 lembar sehingga Anda ditagih Rp1.060.000, bukan Rp960.000. Anda memiliki catatan meteran dan tagihan. Anda meminta verifikasi dan koreksi sebelum jatuh tempo. Bersikaplah kritis dan berbasis angka.",
+    "phone_number": "",
+    "order_code": "SEWA-113",
+    "reference_label": "nomor sewa",
+    "accepted_references": [
+      "SEWA-113"
+    ],
+    "product": "Sewa mesin fotokopi periode November 2026",
+    "order_date": "Periode sewa November 2026",
+    "delivery_estimate": "Belum tersedia dalam soal.",
+    "simulation_date": "Mengikuti waktu kejadian pada ilustrasi dan bukti; tidak ada tanggal simulasi terpisah.",
+    "complaint": "saya menyewa satu mesin fotokopi dengan biaya pokok Rp900.000 per bulan termasuk 5.000 lembar, lalu Rp100 untuk setiap lembar tambahan. Pada periode November 2026 meteran menunjukkan pemakaian 5.600 lembar, tetapi tagihan mencantumkan 6.600 lembar sehingga saya ditagih Rp1.060.000, bukan Rp960.000. saya memiliki catatan meteran dan tagihan. saya meminta verifikasi dan koreksi sebelum jatuh tempo.",
+    "shipping_status": "SEWA-113 | November 2026; Meter 1 Nov: 42.150; Meter 30 Nov: 47.750; Pemakaian: 5.600 lembar; Kuota paket: 5.000 lembar; Lembar tambahan: 600 lembar | INV-113 | 1 Des 2026; Pelanggan: Fotokopi Berkah Jaya; Pemakaian ditagih: 6.600 lembar; Biaya pokok: Rp900.000; Tambahan 1.600 x Rp100: Rp160.000; Total tagihan: Rp1.060.000; Jatuh tempo: 20 Des 2026",
+    "cause": "Penyebab internal belum terverifikasi; jangan menyimpulkan di luar ilustrasi dan bukti.",
+    "expectation": "saya meminta verifikasi dan koreksi sebelum jatuh tempo.",
+    "tone": "kritis dan berbasis angka.",
+    "follow_up": "Cocokkan meter awal dan akhir dengan paket sewa; verifikasi 5.600 lembar dan koreksi tagihan menjadi Rp960.000 jika hasil pemeriksaan sesuai bukti.",
+    "initial_message": "Selamat pagi. saya menyewa satu mesin fotokopi dengan biaya pokok Rp900.000 per bulan termasuk 5.000 lembar, lalu Rp100 untuk setiap lembar tambahan. Pada periode November 2026 meteran menunjukkan pemakaian 5.600 lembar, tetapi tagihan mencantumkan 6.600 lembar sehingga saya ditagih Rp1.060.000, bukan Rp960.000.",
+    "evidence": [
+      {
+        "title": "Catatan meteran",
+        "content": "SEWA-113 | November 2026; Meter 1 Nov: 42.150; Meter 30 Nov: 47.750; Pemakaian: 5.600 lembar; Kuota paket: 5.000 lembar; Lembar tambahan: 600 lembar",
+        "path": "res://art/case_evidence/ADMIX-29/bukti_1.png"
+      },
+      {
+        "title": "Tagihan sewa",
+        "content": "INV-113 | 1 Des 2026; Pelanggan: Fotokopi Berkah Jaya; Pemakaian ditagih: 6.600 lembar; Biaya pokok: Rp900.000; Tambahan 1.600 x Rp100: Rp160.000; Total tagihan: Rp1.060.000; Jatuh tempo: 20 Des 2026",
+        "path": "res://art/case_evidence/ADMIX-29/bukti_2.png"
+      }
+    ],
+    "catalog_version": "excel-30-20261227",
+    "identification_version": 2,
+    "source_workbook": "Data lengkap 30 kasus ADMIX.xlsx",
+    "source_sha256": "6d7bbe615b22b38750ad55f04b93b376f570b33701c13345aca4972069ab326b"
+  },
+  {
+    "case_code": "ADMIX-30",
+    "category": "PELAYANAN",
+    "title": "Informasi kebijakan retur berbeda",
+    "customer_name": "Melati Kusuma",
+    "age": 27,
+    "organization": "Yayasan Pelita Harapan",
+    "occupation": "staf pengadaan Yayasan Pelita Harapan",
+    "correspondence_address": "Jl. Seroja No. 32, RT 06/RW 08, Kel. Sumber Rejo, Kec. Eka Praja, Kota Nusaraya 61105",
+    "customer_context": "Anda berperan sebagai Melati Kusuma, berusia 27 tahun, staf pengadaan Yayasan Pelita Harapan. Anda ingin menukar 4 kalkulator dari pesanan ORD-114 yang diterima pada 12 Desember 2026 dan masih tersegel. Petugas pertama menyatakan penukaran dapat dilakukan dalam 7 hari, tetapi petugas kedua pada 17 Desember menolaknya dengan alasan batas waktu hanya 3 hari. Anda memiliki riwayat kedua percakapan. Anda menginginkan satu kebijakan resmi yang tertulis dan keputusan penukaran yang adil. Bersikaplah bingung dan agak kecewa.",
+    "phone_number": "",
+    "order_code": "ORD-114",
+    "reference_label": "nomor pesanan",
+    "accepted_references": [
+      "ORD-114"
+    ],
+    "product": "Penukaran 4 kalkulator tersegel",
+    "order_date": "Tidak disebutkan secara eksplisit; lihat bukti terlampir.",
+    "delivery_estimate": "Belum tersedia dalam soal.",
+    "simulation_date": "Mengikuti waktu kejadian pada ilustrasi dan bukti; tidak ada tanggal simulasi terpisah.",
+    "complaint": "saya ingin menukar 4 kalkulator dari pesanan ORD-114 yang diterima pada 12 Desember 2026 dan masih tersegel. Petugas pertama menyatakan penukaran dapat dilakukan dalam 7 hari, tetapi petugas kedua pada 17 Desember menolaknya dengan alasan batas waktu hanya 3 hari. saya memiliki riwayat kedua percakapan. saya menginginkan satu kebijakan resmi yang tertulis dan keputusan penukaran yang adil.",
+    "shipping_status": "CHAT-114A | 13 Des 2026; Pelanggan: Bisakah kalkulator ditukar?; Petugas 1: Bisa, maksimal 7 hari.; Referensi: ORD-114; Status: Sesi selesai | CHAT-114B | 17 Des 2026; Pelanggan: Saya ingin menukar ORD-114.; Petugas 2: Ditolak, batasnya 3 hari.; Barang: 4 kalkulator, tersegel; Status: Ditolak",
+    "cause": "Penyebab internal belum terverifikasi; jangan menyimpulkan di luar ilustrasi dan bukti.",
+    "expectation": "saya ingin menukar 4 kalkulator dari pesanan ORD-114 yang diterima pada 12 Desember 2026 dan masih tersegel. saya menginginkan satu kebijakan resmi yang tertulis dan keputusan penukaran yang adil.",
+    "tone": "bingung dan agak kecewa.",
+    "follow_up": "Tinjau kedua percakapan dan kebijakan retur resmi; koordinasikan keputusan penukaran tertulis tanpa mengarang kebijakan 3 atau 7 hari.",
+    "initial_message": "Selamat pagi. saya ingin menukar 4 kalkulator dari pesanan yang diterima pada 12 Desember 2026 dan masih tersegel. Petugas pertama menyatakan penukaran dapat dilakukan dalam 7 hari, tetapi petugas kedua pada 17 Desember menolaknya dengan alasan batas waktu hanya 3 hari.",
+    "evidence": [
+      {
+        "title": "Percakapan petugas pertama",
+        "content": "CHAT-114A | 13 Des 2026; Pelanggan: Bisakah kalkulator ditukar?; Petugas 1: Bisa, maksimal 7 hari.; Referensi: ORD-114; Status: Sesi selesai",
+        "path": "res://art/case_evidence/ADMIX-30/bukti_1.png"
+      },
+      {
+        "title": "Percakapan petugas kedua",
+        "content": "CHAT-114B | 17 Des 2026; Pelanggan: Saya ingin menukar ORD-114.; Petugas 2: Ditolak, batasnya 3 hari.; Barang: 4 kalkulator, tersegel; Status: Ditolak",
+        "path": "res://art/case_evidence/ADMIX-30/bukti_2.png"
+      }
+    ],
+    "catalog_version": "excel-30-20261227",
+    "identification_version": 2,
+    "source_workbook": "Data lengkap 30 kasus ADMIX.xlsx",
+    "source_sha256": "6d7bbe615b22b38750ad55f04b93b376f570b33701c13345aca4972069ab326b"
+  }
+]

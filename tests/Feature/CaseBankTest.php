@@ -25,18 +25,18 @@ class CaseBankTest extends TestCase
         $this->withoutMiddleware(ThrottleRequests::class);
     }
 
-    public function test_twenty_unique_cases_and_idempotent_start(): void
+    public function test_thirty_unique_cases_and_idempotent_start(): void
     {
         Sanctum::actingAs(User::factory()->create(['role' => 'murid']));
         $bank = config('simulation_cases');
-        $this->assertCount(20, $bank);
-        foreach ($bank as $index => $case) {
-            $this->assertSame('nomor pesanan', $case['reference_label']);
-            $this->assertSame(sprintf('ORD-%03d', 85 + $index), $case['order_code']);
+        $this->assertCount(30, $bank);
+        foreach ($bank as $case) {
+            $this->assertNotEmpty($case['reference_label']);
+            $this->assertNotEmpty($case['order_code']);
         }
 
         $codes = [];
-        for ($i = 0; $i < 20; $i++) {
+        for ($i = 0; $i < 30; $i++) {
             $uuid = (string) Str::uuid();
             $state = $this->postJson('/api/simulation/start', ['request_id' => $uuid])->assertCreated()
                 ->assertJsonPath('state.order_details', null)->assertJsonPath('state.evidence', [])->json('state');
@@ -45,8 +45,8 @@ class CaseBankTest extends TestCase
                 ->assertJsonPath('state.session_id', $state['session_id']);
             $this->getJson('/api/simulation/'.$state['session_id'].'/status')->assertOk()->assertJsonPath('state.case_code', $state['case_code']);
         }
-        $this->assertCount(20, array_unique($codes));
-        $this->assertDatabaseCount('simulation_sessions', 20);
+        $this->assertCount(30, array_unique($codes));
+        $this->assertDatabaseCount('simulation_sessions', 30);
         $old = SimulationSession::first();
         $old->update(['status' => 'failed']);
         $this->postJson('/api/simulation/start', ['retry_of' => $old->id, 'request_id' => (string) Str::uuid()])
@@ -59,6 +59,7 @@ class CaseBankTest extends TestCase
     public function test_order_case_uses_same_snapshot_across_three_stages(): void
     {
         $case = collect(config('simulation_cases'))->firstWhere('case_code', 'ADMIX-18');
+        unset($case['identification_version']);
         config(['simulation_cases' => [$case]]);
         Sanctum::actingAs(User::factory()->create(['role' => 'murid']));
         Http::swap(new Factory);
@@ -67,8 +68,8 @@ class CaseBankTest extends TestCase
             ->assertCreated()->assertJsonPath('state.case_code', 'ADMIX-18')->json('state.session_id');
         for ($i = 0; $i < 8; $i++) {
             if ($i === 4) {
-                $this->postJson("/api/simulation/$id/order", ['code' => 'ORD-102', 'request_id' => (string) Str::uuid()])
-                    ->assertOk()->assertJsonPath('state.order_details.order_code', 'ORD-102')
+                $this->postJson("/api/simulation/$id/order", ['code' => 'CART-102', 'request_id' => (string) Str::uuid()])
+                    ->assertOk()->assertJsonPath('state.order_details.order_code', 'CART-102')
                     ->assertJsonCount(2, 'state.evidence');
             }
             $this->postJson("/api/simulation/$id/chat", ['message' => 'Kompetensi uji '.$i, 'request_id' => (string) Str::uuid()])->assertOk();
@@ -81,14 +82,14 @@ class CaseBankTest extends TestCase
             ['complaint_ok', 'inquiry_ok', 'alternative_1_ok', 'alternative_2_ok', 'distinct', 'comparison_ok'], true))]]]]]])]);
         $this->postJson("/api/simulation/$id/logbook", [
             'request_id' => $logId, 'customer_name' => $case['customer_name'], 'phone_number' => $case['phone_number'],
-            'order_code' => 'ORD-102', 'complaint' => 'Status pembayaran pesanan belum terverifikasi meskipun rekening telah terdebit.',
-            'inquiry_result' => 'ORD-102 berisi 12 stapler dengan subtotal Rp384.000; gateway masih pending, tetapi mutasi rekening menunjukkan debit Rp384.000 dan rekonsiliasi belum selesai.',
+            'order_code' => 'CART-102', 'complaint' => 'Pemesanan 12 stapler gagal dan belum ada pembayaran.',
+            'inquiry_result' => 'Keranjang CART-102 berisi 12 stapler dengan subtotal Rp384.000; error ORDER-503, belum ada pembayaran atau nomor pesanan.',
             'alternative_1' => 'Koordinasi tim digital untuk memeriksa log error.',
             'alternative_2' => 'Bantu pemesanan melalui kanal resmi alternatif.',
             'comparison' => 'Perbaikan sistem mengatasi gangguan tetapi perlu waktu; kanal alternatif membantu pemenuhan tetapi perlu konfirmasi.',
             'selected_alternative' => 1, 'follow_up_completed' => false,
         ])->assertOk()->assertJsonPath('stars', 3)->assertJsonPath('can_open_stage_3', true);
-        Http::assertSent(fn ($request) => str_contains($request['contents'][0]['parts'][0]['text'] ?? '', 'ORD-102'));
+        Http::assertSent(fn ($request) => str_contains($request['contents'][0]['parts'][0]['text'] ?? '', 'CART-102'));
         // Even a catalog edit must not alter the case already being played.
         config(['simulation_cases' => []]);
         Http::swap(new Factory);
@@ -104,7 +105,7 @@ class CaseBankTest extends TestCase
             'evaluation' => 'Pantau keberhasilan checkout tanpa pembayaran ganda; eskalasi bila belum pulih.',
             'closing' => 'Terima kasih atas kesabaran Anda.', 'preview_opened_after_last_edit' => true,
         ])->assertOk()->assertJsonPath('completed', true);
-        Http::assertSent(fn ($request) => str_contains($request['contents'][0]['parts'][0]['text'] ?? '', 'ORD-102')
+        Http::assertSent(fn ($request) => str_contains($request['contents'][0]['parts'][0]['text'] ?? '', 'CART-102')
             && str_contains($request['contents'][0]['parts'][0]['text'] ?? '', 'Koordinasi tim digital'));
     }
 }

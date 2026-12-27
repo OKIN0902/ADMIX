@@ -13,12 +13,12 @@ use Throwable;
 class EvaluateStageOneCustomer extends Command
 {
     protected $signature = 'admix:evaluate-customer
-        {--limit=1 : Number of cases (1-20), four API requests per case}
+        {--limit=1 : Number of cases (1-30), four API requests per case}
         {--offset=0 : Skip cases in case-code order}
         {--delay-ms=1000 : Delay between requests}
         {--dry-run : Preview without API calls or reports}';
 
-    protected $description = 'Test contextual Claude customer replies using the 20 live Stage 1 case snapshots, without creating game sessions.';
+    protected $description = 'Test contextual Claude customer replies using the 30 live Stage 1 case snapshots, without creating game sessions.';
 
     private const QUESTIONS = [
         'ADMIX-01' => 'Berapa jumlah kertas yang dipesan dan berapa yang diterima?',
@@ -58,9 +58,9 @@ class EvaluateStageOneCustomer extends Command
         $limit = filter_var($this->option('limit'), FILTER_VALIDATE_INT);
         $offset = filter_var($this->option('offset'), FILTER_VALIDATE_INT);
         $delay = filter_var($this->option('delay-ms'), FILTER_VALIDATE_INT);
-        if ($limit === false || $limit < 1 || $limit > 20 || $offset === false || $offset < 0 || $offset > 19
+        if ($limit === false || $limit < 1 || $limit > 30 || $offset === false || $offset < 0 || $offset > 29
             || $delay === false || $delay < 0 || $delay > 60000) {
-            $this->error('Options invalid: limit 1-20, offset 0-19, delay-ms 0-60000.');
+            $this->error('Options invalid: limit 1-30, offset 0-29, delay-ms 0-60000.');
 
             return self::FAILURE;
         }

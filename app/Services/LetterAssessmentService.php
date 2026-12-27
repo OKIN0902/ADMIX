@@ -28,7 +28,7 @@ class LetterAssessmentService
         return DB::transaction(function () use ($userId, $sessionId, $requestId, $input, $encoded) {
             $session = SimulationSession::where('user_id', $userId)->lockForUpdate()->findOrFail($sessionId);
             abort_unless($session->status === 'passed' && $session->stars === 3
-                && $session->current_step === 8 && $session->order_found, 409, 'Selesaikan Stage 1 terlebih dahulu.');
+                && $session->current_step === (($session->case_snapshot['identification_version'] ?? 1) === 2 ? 11 : 8) && $session->order_found, 409, 'Selesaikan Stage 1 terlebih dahulu.');
 
             $existing = $session->messages()->where('request_id', $requestId)->first();
             if ($existing) {

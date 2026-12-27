@@ -191,7 +191,7 @@ class SimulationService
             // must never disclose the next fact or consume a mistake.
             if ($step === 3 && $this->isStandaloneContactRepeat($message)) {
                 $label = 'incomplete';
-                $reply = 'Tentu, nomor telepon saya '.$case['phone_number'].'.';
+                $reply = $case['phone_number'] !== '' ? 'Tentu, nomor telepon saya '.$case['phone_number'].'.' : 'Nomor telepon belum dicantumkan dalam data kasus ini.';
             }
 
             // Keep the data-lookup prerequisite, but do not silence the
@@ -256,7 +256,7 @@ class SimulationService
             if ($session->current_step < 4) {
                 return ['evaluation' => 'incomplete', 'feedback' => 'Tanyakan nomor referensi kepada pelanggan dahulu.'];
             }
-            if ($code !== $this->caseFor($session)['order_code']) {
+            if (! in_array($code, $this->caseFor($session)['accepted_references'] ?? [$this->caseFor($session)['order_code']], true)) {
                 $session->mistakes = min(3, $session->mistakes + 1);
                 $this->finishIfNeeded($session);
 
@@ -287,7 +287,7 @@ class SimulationService
         return DB::transaction(function () use ($userId, $id, $requestId, $input, $encoded) {
             $session = SimulationSession::where('user_id', $userId)->lockForUpdate()->findOrFail($id);
             abort_unless($session->status === 'passed' && $session->stars === 3
-                && $session->current_step === 8 && $session->order_found, 409, 'Selesaikan Stage 1 terlebih dahulu.');
+                && $session->current_step === count($this->rules($this->caseFor($session))) && $session->order_found, 409, 'Selesaikan Stage 1 terlebih dahulu.');
             $existing = $session->messages()->where('request_id', $requestId)->first();
             if ($existing) {
                 abort_unless($existing->kind === 'logbook' && $existing->input === $encoded, 409, 'Request ID telah digunakan.');
@@ -308,8 +308,10 @@ class SimulationService
             $phone = fn (string $v) => preg_replace('/[\s().-]+/u', '', $v);
             $notes = [
                 'name' => $normal($input['customer_name']) === $normal($case['customer_name']),
-                'phone' => $phone($input['phone_number']) === $phone($case['phone_number']),
-                'code' => $normal($input['order_code']) === $normal($case['order_code']),
+                'phone' => $case['phone_number'] === ''
+                    ? in_array($normal($input['phone_number']), ['', 'tidak tersedia', 'tidak dicantumkan', 'tidak disebutkan dalam soal'], true)
+                    : $phone($input['phone_number']) === $phone($case['phone_number']),
+                'code' => in_array(mb_strtoupper(trim($input['order_code'])), $case['accepted_references'] ?? [$case['order_code']], true),
                 'status' => ! $input['follow_up_completed'],
             ];
             $ai = array_fill_keys(['complaint_ok', 'inquiry_ok', 'alternative_1_ok', 'alternative_2_ok', 'distinct', 'comparison_ok'], false);
@@ -317,7 +319,7 @@ class SimulationService
             if (! in_array(false, $notes, true) && $input['complaint'] !== '' && $input['inquiry_result'] !== '') {
                 $history = $session->messages()->where('kind', 'chat')->orderBy('id')->get()
                     ->filter(fn ($turn) => ($turn->result['evaluation'] ?? '') === 'passed')
-                    ->take(8)->map(fn ($turn) => [
+                    ->take(11)->map(fn ($turn) => [
                         'siswa' => mb_substr($turn->input, 0, 220),
                         'pelanggan' => mb_substr((string) ($turn->result['customer_reply'] ?? ''), 0, 220),
                     ])->values()->all();
@@ -452,7 +454,8 @@ class SimulationService
             'max_mistakes' => 3,
             'order_found' => $session->order_found,
             'case_code' => $this->caseFor($session)['case_code'],
-            'order_details' => $session->order_found ? array_diff_key($this->caseFor($session), array_flip(['initial_message', 'tone', 'expectation', 'age', 'follow_up', 'evidence'])) + ['follow_up' => 'Tindak lanjut sesuai kasus'] : null,
+            'reference_label' => $this->caseFor($session)['reference_label'],
+            'order_details' => $session->order_found ? array_diff_key($this->caseFor($session), array_flip(['initial_message', 'tone', 'expectation', 'age', 'follow_up', 'evidence', 'customer_context'])) + ['follow_up' => 'Tindak lanjut sesuai kasus'] : null,
             'evidence' => $session->current_step >= 4 ? ($this->caseFor($session)['evidence'] ?? []) : [],
             'status' => $session->status,
             'stars' => $session->stars,

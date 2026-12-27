@@ -22,8 +22,8 @@ class EvaluateStageOneConversation extends Command
         $limit = filter_var($this->option('limit'), FILTER_VALIDATE_INT);
         $offset = filter_var($this->option('offset'), FILTER_VALIDATE_INT);
         $delay = filter_var($this->option('delay-ms'), FILTER_VALIDATE_INT);
-        if ($limit === false || $limit < 1 || $limit > 20 || $offset === false || $offset < 0 || $offset > 19 || $delay === false || $delay < 0 || $delay > 60000) {
-            $this->error('Invalid options: limit 1-20, offset 0-19, delay-ms 0-60000.');
+        if ($limit === false || $limit < 1 || $limit > 30 || $offset === false || $offset < 0 || $offset > 29 || $delay === false || $delay < 0 || $delay > 60000) {
+            $this->error('Invalid options: limit 1-30, offset 0-29, delay-ms 0-60000.');
 
             return self::FAILURE;
         }

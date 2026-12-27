@@ -11,14 +11,14 @@ class EvaluateStageOneCustomerTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_dry_run_lists_all_twenty_cases_without_api_requests(): void
+    public function test_dry_run_lists_all_thirty_cases_without_api_requests(): void
     {
         Http::preventStrayRequests();
 
-        $this->artisan('admix:evaluate-customer', ['--limit' => 20, '--dry-run' => true])
-            ->expectsOutputToContain('Selected 20 / 20 active cases; 80 planned requests.')
+        $this->artisan('admix:evaluate-customer', ['--limit' => 30, '--dry-run' => true])
+            ->expectsOutputToContain('Selected 30 / 30 active cases; 120 planned requests.')
             ->expectsOutputToContain('ADMIX-01')
-            ->expectsOutputToContain('ADMIX-20')
+            ->expectsOutputToContain('ADMIX-30')
             ->assertSuccessful();
 
         Http::assertNothingSent();
