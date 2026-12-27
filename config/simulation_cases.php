@@ -104,7 +104,7 @@ return [[
 'cause' => 'Keterlambatan terverifikasi; alasan pusat sortir belum diketahui.',
 'expectation' => 'Lokasi dan estimasi kedatangan yang dapat diandalkan',
 'tone' => 'Cemas, kecewa',
-'follow_up' => 'Koordinasi ekspedisi untuk status/estimasi terverifikasi atau eskalasi pemenuhan kebutuhan seminar.',
+'follow_up' => 'Koordinasi dengan ekspedisi untuk memverifikasi lokasi paket dan estimasi terbaru; eskalasi keterlambatan untuk pemenuhan pesanan buku agenda.',
 'initial_message' => 'Selamat pagi. Buku agenda dijanjikan tiba sebelum pukul 10.00, tetapi hingga pukul 15.00 belum sampai.',
 'evidence' => [[
 'title' => 'Konfirmasi pengiriman',

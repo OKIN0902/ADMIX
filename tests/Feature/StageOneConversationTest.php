@@ -21,6 +21,13 @@ class StageOneConversationTest extends TestCase
             $question = $data['pesan_siswa'];
             if (isset($data['fakta_pelanggan'])) {
                 $this->assertSame(str_starts_with($question, 'Kami akan menghubungi'), $data['penutupan_diterima']);
+                $purpose = match (true) {
+                    str_starts_with($question, 'Hasil pemeriksaan') => 'explanation',
+                    str_starts_with($question, 'Kami mohon maaf') => 'empathy',
+                    str_starts_with($question, 'Kami akan melakukan') => 'follow_up',
+                    default => 'conversation',
+                };
+                $this->assertSame($purpose, $data['tanggapan_diterima']);
                 $this->assertArrayNotHasKey('follow_up', $data['fakta_pelanggan']);
                 $this->assertArrayNotHasKey('cause', $data['fakta_pelanggan']);
                 $this->assertArrayNotHasKey('shipping_status', $data['fakta_pelanggan']);
