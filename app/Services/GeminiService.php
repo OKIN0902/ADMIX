@@ -124,7 +124,10 @@ PROMPT;
         $answer = $this->client->evaluate($system, json_encode([
             'fakta_pelanggan' => $facts,
             'penutupan_diterima' => $closingAccepted,
-            'bukti_pelanggan' => array_column($case['evidence'] ?? [], 'title'),
+            'bukti_pelanggan' => array_map(
+                fn (string $title): string => trim(str_ireplace($hidden, '', $title)),
+                array_column($case['evidence'] ?? [], 'title')
+            ),
             'riwayat' => $history, 'pesan_siswa' => $message,
         ], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), [
             'type' => 'object', 'properties' => ['customer_reply' => ['type' => 'string']],

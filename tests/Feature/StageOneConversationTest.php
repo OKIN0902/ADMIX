@@ -82,4 +82,36 @@ class StageOneConversationTest extends TestCase
         $this->assertStringContainsString('belum mengetahui estimasi', $answer['customer_reply']);
         Http::assertSentCount(2);
     }
+
+    public function test_order_reference_in_evidence_is_hidden_until_requested(): void
+    {
+        config(['ai.provider' => 'claude', 'claude.api_key' => 'test-only']);
+        $case = collect(config('simulation_cases'))->firstWhere('case_code', 'ADMIX-18');
+        Http::preventStrayRequests();
+        Http::fake(function ($request) {
+            $data = json_decode($request['messages'][0]['content'], true);
+            if (isset($data['fakta_pelanggan'])) {
+                $requested = str_contains($data['pesan_siswa'], 'nomor pesanan');
+                if ($requested) {
+                    $this->assertSame('ORD-102', $data['fakta_pelanggan']['order_code']);
+                    $this->assertContains('Rincian pesanan ORD-102', $data['bukti_pelanggan']);
+                    $result = ['customer_reply' => 'Nomor pesanan saya ORD-102.'];
+                } else {
+                    $this->assertStringNotContainsString('ORD-102', $request['messages'][0]['content']);
+                    $this->assertContains('Rincian pesanan', $data['bukti_pelanggan']);
+                    $result = ['customer_reply' => 'Saya memiliki rincian pesanan dan status pembayaran pada situs.'];
+                }
+            } else {
+                $result = ['evaluation' => 'incomplete', 'variant' => 0, 'customer_reply' => 'Unused'];
+            }
+
+            return Http::response(['stop_reason' => 'end_turn', 'content' => [['type' => 'text', 'text' => json_encode($result)]]]);
+        });
+        $service = app(GeminiService::class);
+        $answer = $service->evaluate('Meminta nomor kontak', 'Apa bukti yang Anda miliki?', [], $case);
+        $this->assertStringNotContainsString('ORD-102', $answer['customer_reply']);
+        $answer = $service->evaluate('Meminta referensi', 'Boleh tahu nomor pesanan Anda?', [], $case);
+        $this->assertStringContainsString('ORD-102', $answer['customer_reply']);
+        Http::assertSentCount(4);
+    }
 }
