@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\SimulationSession;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -70,11 +71,12 @@ class SimulationService
     public function start(int $userId, ?string $requestId = null, ?int $retryOf = null): array
     {
         return DB::transaction(function () use ($userId, $requestId, $retryOf) {
-            \App\Models\User::whereKey($userId)->lockForUpdate()->firstOrFail();
+            User::whereKey($userId)->lockForUpdate()->firstOrFail();
             if ($requestId) {
                 $existing = SimulationSession::where('user_id', $userId)->where('start_request_id', $requestId)->first();
                 if ($existing) {
                     abort_unless($existing->retry_of === $retryOf, 409, 'Request ID telah digunakan.');
+
                     return ['state' => $this->state($existing), 'customer_reply' => $this->caseFor($existing)['initial_message']];
                 }
             }
@@ -98,13 +100,16 @@ class SimulationService
                 'case_code' => $case['case_code'], 'case_snapshot' => $case,
                 'start_request_id' => $requestId, 'retry_of' => $retryOf,
             ]);
+
             return ['state' => $this->state($session), 'customer_reply' => $case['initial_message']];
         });
     }
 
     private function rules(array $case): array
     {
-        if ($case['case_code'] === 'LEGACY') return self::STEPS;
+        if ($case['case_code'] === 'LEGACY') {
+            return self::STEPS;
+        }
         $rules = self::STEPS;
         $rules[0][2] = [$case['complaint'], $case['complaint'].' Mohon bantuannya.'];
         $rules[1][2] = ['Nama saya '.$case['customer_name'].'.', 'Saya '.$case['customer_name'].'.'];
@@ -116,6 +121,7 @@ class SimulationService
         $rules[5][1] = 'Menyampaikan permintaan maaf atau empati yang jelas atas kendala pelanggan tanpa menyalahkannya.';
         $rules[6] = ['Menyampaikan tindak lanjut', 'Tawarkan tindakan konkret, realistis dan relevan dengan kasus. Contoh tindakan yang dapat diterima: '.$case['follow_up'].'. Tidak wajib memakai contoh tersebut; jangan menjamin hasil, biaya atau waktu yang belum terverifikasi.',
             ['Baik. Bagaimana saya mengetahui perkembangan penanganannya?', 'Bagaimana saya mendapat kabar selanjutnya?'], 'Sampaikan tindak lanjut yang realistis sesuai kasus.'];
+
         return $rules;
     }
 
@@ -144,7 +150,7 @@ class SimulationService
         return $this->mutate($userId, $id, $requestId, 'chat', $message, function (SimulationSession $session) use ($message) {
             $step = $session->current_step;
             $case = $this->caseFor($session);
-            if ($step === 4 && !$session->order_found) {
+            if ($step === 4 && ! $session->order_found) {
                 return [
                     'evaluation' => 'incomplete',
                     'customer_reply' => 'Tolong periksa data keluhan saya terlebih dahulu.',
@@ -161,8 +167,8 @@ class SimulationService
             try {
                 $evaluation = $this->gemini->evaluate($rule[1], $message, $history, $case);
             } catch (HttpException $e) {
-                    throw $e;
-                } catch (Throwable $e) {
+                throw $e;
+            } catch (Throwable $e) {
                 // Do not save a message, advance progress or count an AI failure.
                 // Do not send exception details or student messages to the client.
                 throw new HttpException(503, 'AI belum tersedia. Silakan kirim ulang pesan.');
@@ -212,6 +218,7 @@ class SimulationService
     private function isStandaloneContactRepeat(string $message): bool
     {
         $normalized = trim(preg_replace('/[\s,.!?]+/u', ' ', mb_strtolower($message)) ?? '');
+
         // Full-message patterns only. Never accept a substring of an unrelated,
         // abusive or instruction-manipulating message as a harmless repetition.
         return preg_match(
@@ -226,6 +233,7 @@ class SimulationService
     private function isGenericAcknowledgment(string $message): bool
     {
         $normalized = preg_replace('/[\s,.!?]+/u', ' ', mb_strtolower($message));
+
         return in_array(trim($normalized ?? ''), [
             'baik', 'baik pak', 'baik bu', 'baik bapak', 'baik ibu',
             'baik pak saya akan membantu', 'baik bu saya akan membantu',
@@ -251,15 +259,16 @@ class SimulationService
             if ($code !== $this->caseFor($session)['order_code']) {
                 $session->mistakes = min(3, $session->mistakes + 1);
                 $this->finishIfNeeded($session);
+
                 return ['evaluation' => 'failed', 'feedback' => 'Nomor referensi tidak ditemukan.'];
             }
 
             $session->order_found = true;
             $this->finishIfNeeded($session);
+
             return ['evaluation' => 'passed', 'feedback' => 'Data kasus ditemukan.'];
         });
     }
-
 
     public function logbook(int $userId, int $id, string $requestId, array $answers): array
     {
@@ -282,6 +291,7 @@ class SimulationService
             $existing = $session->messages()->where('request_id', $requestId)->first();
             if ($existing) {
                 abort_unless($existing->kind === 'logbook' && $existing->input === $encoded, 409, 'Request ID telah digunakan.');
+
                 return $existing->result;
             }
 
@@ -300,11 +310,11 @@ class SimulationService
                 'name' => $normal($input['customer_name']) === $normal($case['customer_name']),
                 'phone' => $phone($input['phone_number']) === $phone($case['phone_number']),
                 'code' => $normal($input['order_code']) === $normal($case['order_code']),
-                'status' => !$input['follow_up_completed'],
+                'status' => ! $input['follow_up_completed'],
             ];
             $ai = array_fill_keys(['complaint_ok', 'inquiry_ok', 'alternative_1_ok', 'alternative_2_ok', 'distinct', 'comparison_ok'], false);
             // Do not call AI until the objective fields and both notes are present.
-            if (!in_array(false, $notes, true) && $input['complaint'] !== '' && $input['inquiry_result'] !== '') {
+            if (! in_array(false, $notes, true) && $input['complaint'] !== '' && $input['inquiry_result'] !== '') {
                 $history = $session->messages()->where('kind', 'chat')->orderBy('id')->get()
                     ->filter(fn ($turn) => ($turn->result['evaluation'] ?? '') === 'passed')
                     ->take(8)->map(fn ($turn) => [
@@ -322,7 +332,7 @@ class SimulationService
             }
             $notes['complaint'] = $input['complaint'] !== '' && $ai['complaint_ok'];
             $notes['result'] = $input['inquiry_result'] !== '' && $ai['inquiry_ok'];
-            $notesValid = !in_array(false, $notes, true);
+            $notesValid = ! in_array(false, $notes, true);
             $a = $input['alternative_1'] !== '' && $ai['alternative_1_ok'];
             $b = $input['alternative_2'] !== '' && $ai['alternative_2_ok'];
             $distinct = $a && $b && $ai['distinct']
@@ -330,24 +340,33 @@ class SimulationService
             $comparison = $distinct && $input['comparison'] !== '' && $ai['comparison_ok'];
             $choice = ($input['selected_alternative'] === 1 && $a)
                 || ($input['selected_alternative'] === 2 && $b);
-            $stars = !$notesValid ? 0 : (($a || $b) ? 1 : 0) + (int) $distinct + (int) ($comparison && $choice);
+            $stars = ! $notesValid ? 0 : (($a || $b) ? 1 : 0) + (int) $distinct + (int) ($comparison && $choice);
             $feedback = [];
-            if (!$notesValid) {
-                if (!$notes['name'] || !$notes['phone'] || !$notes['code']) {
+            if (! $notesValid) {
+                if (! $notes['name'] || ! $notes['phone'] || ! $notes['code']) {
                     $feedback[] = 'Periksa kembali identitas penelpon dan nomor referensi.';
                 }
-                if (!$notes['status']) {
+                if (! $notes['status']) {
                     $feedback[] = 'Periksa kembali status penyelesaian keluhan.';
                 }
-                if (!$notes['complaint'] || !$notes['result']) {
+                if (! $notes['complaint'] || ! $notes['result']) {
                     $feedback[] = 'Periksa ringkasan keluhan dan hasil pemeriksaan sesuai percakapan.';
                 }
             } else {
-                if (!$a || !$b) $feedback[] = 'Susun dua tindakan penanganan yang konkret dan realistis sesuai kasus.';
-                elseif (!$distinct) $feedback[] = 'Gunakan dua alternatif yang berbeda secara substansial.';
-                if (!$comparison) $feedback[] = 'Bandingkan manfaat dan keterbatasan masing-masing alternatif.';
-                if (!$choice) $feedback[] = 'Pilih alternatif yang valid sebagai tindak lanjut.';
-                if ($stars === 3) $feedback[] = 'Catatan akurat, dua alternatif realistis dan perbandingan tepat. Silakan lanjut ke Stage 3.';
+                if (! $a || ! $b) {
+                    $feedback[] = 'Susun dua tindakan penanganan yang konkret dan realistis sesuai kasus.';
+                } elseif (! $distinct) {
+                    $feedback[] = 'Gunakan dua alternatif yang berbeda secara substansial.';
+                }
+                if (! $comparison) {
+                    $feedback[] = 'Bandingkan manfaat dan keterbatasan masing-masing alternatif.';
+                }
+                if (! $choice) {
+                    $feedback[] = 'Pilih alternatif yang valid sebagai tindak lanjut.';
+                }
+                if ($stars === 3) {
+                    $feedback[] = 'Catatan akurat, dua alternatif realistis dan perbandingan tepat. Silakan lanjut ke Stage 3.';
+                }
             }
             $result = [
                 'session_id' => $session->id, 'notes_valid' => $notesValid,
@@ -357,11 +376,12 @@ class SimulationService
                 'feedback' => implode("\n", $feedback),
                 'can_open_stage_3' => $stars === 3,
                 'selected_follow_up' => $choice ? $input['alternative_'.$input['selected_alternative']] : '',
-                'assessment_mode' => 'gemini_contextual',
+                'assessment_mode' => config('ai.provider').'_contextual',
             ];
             $session->messages()->create([
                 'request_id' => $requestId, 'kind' => 'logbook', 'input' => $encoded, 'result' => $result,
             ]);
+
             return $result;
         });
     }
@@ -375,6 +395,7 @@ class SimulationService
             $existing = $session->messages()->where('request_id', $requestId)->first();
             if ($existing) {
                 abort_unless($existing->kind === $kind && $existing->input === $input, 409, 'Request ID telah digunakan.');
+
                 return $existing->result;
             }
             abort_unless($session->status === 'active', 409, 'Simulasi sudah berakhir.');

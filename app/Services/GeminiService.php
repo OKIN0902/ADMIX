@@ -6,7 +6,7 @@ use RuntimeException;
 
 class GeminiService
 {
-    public function __construct(private GeminiClient $client) {}
+    public function __construct(private AssessmentClient $client) {}
 
     /**
      * The model classifies one current competency and selects an approved
@@ -51,10 +51,10 @@ PROMPT;
         $result = $this->client->evaluate($system."\nKompetensi aktif: ".$rubric, json_encode([
             'kasus' => array_diff_key($case, array_flip(['evidence'])), 'riwayat' => $history, 'pesan_siswa' => $message,
         ], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), $schema);
-        if (!is_array($result) || count($result) !== 2
-            || !in_array($result['evaluation'] ?? null, ['passed', 'incomplete', 'failed'], true)
-            || !in_array($result['variant'] ?? null, [0, 1], true)) {
-            throw new RuntimeException('Invalid Gemini evaluation.');
+        if (! is_array($result) || count($result) !== 2
+            || ! in_array($result['evaluation'] ?? null, ['passed', 'incomplete', 'failed'], true)
+            || ! in_array($result['variant'] ?? null, [0, 1], true)) {
+            throw new RuntimeException('Invalid AI evaluation.');
         }
 
         return $result;
@@ -89,12 +89,12 @@ PROMPT;
         $result = $this->client->evaluate($system, json_encode([
             'kasus' => $case, 'riwayat' => $history, 'jawaban_siswa' => $answers,
         ], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), $schema);
-        if (!is_array($result) || count($result) !== count($keys)) {
-            throw new RuntimeException('Invalid Gemini logbook evaluation.');
+        if (! is_array($result) || count($result) !== count($keys)) {
+            throw new RuntimeException('Invalid AI logbook evaluation.');
         }
         foreach ($keys as $key) {
-            if (!array_key_exists($key, $result) || !is_bool($result[$key])) {
-                throw new RuntimeException('Invalid Gemini logbook criterion.');
+            if (! array_key_exists($key, $result) || ! is_bool($result[$key])) {
+                throw new RuntimeException('Invalid AI logbook criterion.');
             }
         }
 
