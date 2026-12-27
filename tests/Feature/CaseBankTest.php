@@ -1,8 +1,13 @@
 <?php
+
 namespace Tests\Feature;
-use App\Models\User;
+
 use App\Models\SimulationSession;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Factory;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -16,7 +21,7 @@ class CaseBankTest extends TestCase
         parent::setUp();
         // This test intentionally starts 20 sessions and repeats requests to
         // verify idempotency. The rate limiter is not what this test measures.
-        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
+        $this->withoutMiddleware(ThrottleRequests::class);
     }
 
     public function test_twenty_unique_cases_and_idempotent_start(): void
@@ -55,8 +60,8 @@ class CaseBankTest extends TestCase
         $case = collect(config('simulation_cases'))->firstWhere('case_code', 'ADMIX-18');
         config(['simulation_cases' => [$case]]);
         Sanctum::actingAs(User::factory()->create(['role' => 'murid']));
-        \Illuminate\Support\Facades\Http::swap(new \Illuminate\Http\Client\Factory());
-        \Illuminate\Support\Facades\Http::fake(['*:generateContent' => \Illuminate\Support\Facades\Http::response(['candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => '{"evaluation":"passed","variant":0}']] ]] ]])]);
+        Http::swap(new Factory);
+        Http::fake(['*:generateContent' => Http::response(['candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => '{"evaluation":"passed","variant":0,"customer_reply":"Baik, terima kasih."}']]]]]])]);
         $id = $this->postJson('/api/simulation/start', ['request_id' => (string) Str::uuid()])
             ->assertCreated()->assertJsonPath('state.case_code', 'ADMIX-18')->json('state.session_id');
         for ($i = 0; $i < 8; $i++) {
@@ -70,9 +75,9 @@ class CaseBankTest extends TestCase
         $this->getJson("/api/simulation/$id/status")->assertOk()->assertJsonPath('state.status', 'passed');
         $this->assertSame('ADMIX-18', SimulationSession::findOrFail($id)->case_snapshot['case_code']);
         $logId = (string) Str::uuid();
-        \Illuminate\Support\Facades\Http::swap(new \Illuminate\Http\Client\Factory());
-        \Illuminate\Support\Facades\Http::fake(['*:generateContent' => \Illuminate\Support\Facades\Http::response(['candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => json_encode(array_fill_keys(
-                ['complaint_ok', 'inquiry_ok', 'alternative_1_ok', 'alternative_2_ok', 'distinct', 'comparison_ok'], true))]] ]] ]])]);
+        Http::swap(new Factory);
+        Http::fake(['*:generateContent' => Http::response(['candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => json_encode(array_fill_keys(
+            ['complaint_ok', 'inquiry_ok', 'alternative_1_ok', 'alternative_2_ok', 'distinct', 'comparison_ok'], true))]]]]]])]);
         $this->postJson("/api/simulation/$id/logbook", [
             'request_id' => $logId, 'customer_name' => $case['customer_name'], 'phone_number' => $case['phone_number'],
             'order_code' => 'ORD-102', 'complaint' => 'Status pembayaran pesanan belum terverifikasi meskipun rekening telah terdebit.',
@@ -82,14 +87,13 @@ class CaseBankTest extends TestCase
             'comparison' => 'Perbaikan sistem mengatasi gangguan tetapi perlu waktu; kanal alternatif membantu pemenuhan tetapi perlu konfirmasi.',
             'selected_alternative' => 1, 'follow_up_completed' => false,
         ])->assertOk()->assertJsonPath('stars', 3)->assertJsonPath('can_open_stage_3', true);
-        \Illuminate\Support\Facades\Http::assertSent(fn ($request) =>
-            str_contains($request['contents'][0]['parts'][0]['text'] ?? '', 'ORD-102'));
+        Http::assertSent(fn ($request) => str_contains($request['contents'][0]['parts'][0]['text'] ?? '', 'ORD-102'));
         // Even a catalog edit must not alter the case already being played.
         config(['simulation_cases' => []]);
-        \Illuminate\Support\Facades\Http::swap(new \Illuminate\Http\Client\Factory());
-        \Illuminate\Support\Facades\Http::fake(['*:generateContent' => \Illuminate\Support\Facades\Http::response(['candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => json_encode(array_fill_keys(
-                ['opening_ok', 'problem_ok', 'closing_ok', 'implementation_present', 'implementation_relevant',
-                 'implementation_consequences', 'evaluation_present', 'evaluation_monitoring', 'evaluation_follow_up'], true))]] ]] ]])]);
+        Http::swap(new Factory);
+        Http::fake(['*:generateContent' => Http::response(['candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => json_encode(array_fill_keys(
+            ['opening_ok', 'problem_ok', 'closing_ok', 'implementation_present', 'implementation_relevant',
+                'implementation_consequences', 'evaluation_present', 'evaluation_monitoring', 'evaluation_follow_up'], true))]]]]]])]);
         $this->postJson("/api/simulation/$id/letter", [
             'request_id' => (string) Str::uuid(), 'logbook_request_id' => $logId, 'recipient' => 'Bagas Firmansyah',
             'opening' => 'Kami mohon maaf atas kendala pemesanan.',
@@ -99,8 +103,7 @@ class CaseBankTest extends TestCase
             'evaluation' => 'Pantau keberhasilan checkout tanpa pembayaran ganda; eskalasi bila belum pulih.',
             'closing' => 'Terima kasih atas kesabaran Anda.', 'preview_opened_after_last_edit' => true,
         ])->assertOk()->assertJsonPath('completed', true);
-        \Illuminate\Support\Facades\Http::assertSent(fn ($request) =>
-            str_contains($request['contents'][0]['parts'][0]['text'] ?? '', 'ORD-102')
+        Http::assertSent(fn ($request) => str_contains($request['contents'][0]['parts'][0]['text'] ?? '', 'ORD-102')
             && str_contains($request['contents'][0]['parts'][0]['text'] ?? '', 'Koordinasi tim digital'));
     }
 }

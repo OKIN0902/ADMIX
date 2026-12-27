@@ -4,7 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\SimulationSession;
 use App\Models\User;
+use App\Services\SimulationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Factory;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
@@ -19,15 +22,15 @@ class LogbookAssessmentTest extends TestCase
         parent::setUp();
         // These feature tests validate simulation/assessment behavior, not production rate limits.
         // Keep route throttling covered separately; do not let shared test IP/user keys cause 429s.
-        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
-        config(['simulation_cases' => [\App\Services\SimulationService::legacyCase()]]);
+        $this->withoutMiddleware(ThrottleRequests::class);
+        config(['simulation_cases' => [SimulationService::legacyCase()]]);
     }
 
     private function createPassedSession(): int
     {
         Sanctum::actingAs(User::factory()->create(['role' => 'murid']));
-        Http::swap(new \Illuminate\Http\Client\Factory());
-        Http::fake(['*:generateContent' => Http::response(['candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => '{"evaluation":"passed","variant":0}']] ]] ]])]);
+        Http::swap(new Factory);
+        Http::fake(['*:generateContent' => Http::response(['candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => '{"evaluation":"passed","variant":0,"customer_reply":"Baik, terima kasih."}']]]]]])]);
         $id = $this->postJson('/api/simulation/start')->assertCreated()->json('state.session_id');
         for ($i = 0; $i < 8; $i++) {
             if ($i === 4) {
@@ -35,6 +38,7 @@ class LogbookAssessmentTest extends TestCase
             }
             $this->postJson("/api/simulation/$id/chat", ['message' => 'Pesan uji kompetensi '.$i, 'request_id' => (string) Str::uuid()])->assertOk();
         }
+
         return $id;
     }
 
@@ -52,9 +56,9 @@ class LogbookAssessmentTest extends TestCase
 
     private function ai(array $overrides = []): void
     {
-        Http::swap(new \Illuminate\Http\Client\Factory());
+        Http::swap(new Factory);
         Http::fake(['*:generateContent' => Http::response(['candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => json_encode(array_replace(array_fill_keys(
-                ['complaint_ok', 'inquiry_ok', 'alternative_1_ok', 'alternative_2_ok', 'distinct', 'comparison_ok'], true), $overrides))]] ]] ]])]);
+            ['complaint_ok', 'inquiry_ok', 'alternative_1_ok', 'alternative_2_ok', 'distinct', 'comparison_ok'], true), $overrides))]]]]]])]);
     }
 
     public function test_contextual_result_and_idempotent_retry(): void
@@ -88,7 +92,7 @@ class LogbookAssessmentTest extends TestCase
     public function test_ai_error_does_not_record_attempt_and_other_user_is_denied(): void
     {
         $id = $this->createPassedSession();
-        Http::swap(new \Illuminate\Http\Client\Factory());
+        Http::swap(new Factory);
         Http::fake(['*:generateContent' => Http::response([], 503)]);
         $this->postJson("/api/simulation/$id/logbook", $this->answers())->assertServiceUnavailable();
         $this->assertSame(0, SimulationSession::findOrFail($id)->messages()->where('kind', 'logbook')->count());

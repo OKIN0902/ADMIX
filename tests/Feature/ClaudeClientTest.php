@@ -55,7 +55,7 @@ class ClaudeClientTest extends TestCase
     {
         $responses = Http::sequence();
         for ($i = 0; $i < 8; $i++) {
-            $responses->push($this->response(['evaluation' => 'passed', 'variant' => 0]));
+            $responses->push($this->response(['evaluation' => 'passed', 'variant' => 0, 'customer_reply' => 'Baik, terima kasih.']));
         }
         $responses->push($this->response(array_fill_keys([
             'complaint_ok', 'inquiry_ok', 'alternative_1_ok', 'alternative_2_ok', 'distinct', 'comparison_ok',
@@ -106,6 +106,51 @@ class ClaudeClientTest extends TestCase
             && str_contains($request['messages'][0]['content'], 'Kompetensi uji 0'));
     }
 
+    public function test_customer_answers_multiple_questions_without_skipping_competencies(): void
+    {
+        $reply = 'Nama saya Budi Santoso. Saya memesan Printer Canon PIXMA pada 14 September 2026.';
+        $followup = 'Maaf, saya tidak mengetahui penyebab keterlambatannya. Mohon diperiksa.';
+        Http::fake([self::ENDPOINT => Http::sequence()
+            ->push($this->response(['evaluation' => 'incomplete', 'variant' => 0, 'customer_reply' => $reply]))
+            ->push($this->response(['evaluation' => 'incomplete', 'variant' => 0, 'customer_reply' => $followup]))]);
+        $id = $this->start();
+
+        $this->chat($id, 'Siapa nama Bapak, produk apa yang dipesan, dan kapan memesannya?')
+            ->assertOk()->assertJsonPath('customer_reply', $reply)
+            ->assertJsonPath('state.current_step', 0)->assertJsonPath('state.mistakes', 0);
+        $this->chat($id, 'Apakah Bapak mengetahui penyebab keterlambatannya?')
+            ->assertOk()->assertJsonPath('customer_reply', $followup)
+            ->assertJsonPath('state.current_step', 0)->assertJsonPath('state.order_details', null);
+
+        $this->getJson("/api/simulation/{$id}/status")->assertOk()
+            ->assertJsonPath('history.0.customer_reply', $reply)
+            ->assertJsonPath('history.1.customer_reply', $followup);
+        Http::assertSentCount(2);
+        Http::assertSent(fn ($request) => str_contains($request['system'], 'Jawab SEMUA pertanyaan relevan')
+            && str_contains($request['messages'][0]['content'], $reply)
+            && str_contains($request['messages'][0]['content'], 'Apakah Bapak mengetahui penyebab keterlambatannya?'));
+    }
+
+    public function test_customer_still_answers_before_data_lookup_without_advancing(): void
+    {
+        $reply = 'Saya memesan Printer Canon PIXMA. Sampai sekarang barangnya belum saya terima.';
+        Http::fake([self::ENDPOINT => Http::response($this->response([
+            'evaluation' => 'passed', 'variant' => 0, 'customer_reply' => $reply,
+        ]))]);
+        $id = $this->start();
+        SimulationSession::findOrFail($id)->update(['current_step' => 4]);
+
+        $this->chat($id, 'Boleh konfirmasi barang yang belum Bapak terima?')->assertOk()
+            ->assertJsonPath('customer_reply', $reply)
+            ->assertJsonPath('evaluation', 'incomplete')
+            ->assertJsonPath('state.current_step', 4)
+            ->assertJsonPath('state.order_found', false)
+            ->assertJsonPath('state.mistakes', 0)
+            ->assertJsonPath('feedback', 'Gunakan Cek Data sebelum menjelaskan hasil pemeriksaan.');
+        Http::assertSentCount(1);
+        Http::assertSent(fn ($request) => json_decode($request['messages'][0]['content'], true)['cek_data_selesai'] === false);
+    }
+
     #[DataProvider('failedResponses')]
     public function test_failed_ai_response_returns_503_without_advancing_or_retrying(int $status, array $body): void
     {
@@ -126,7 +171,9 @@ class ClaudeClientTest extends TestCase
             'insufficient balance' => [402, []],
             'truncated' => [200, ['stop_reason' => 'max_tokens', 'content' => [['type' => 'text', 'text' => '{"evaluation":"passed","variant":0}']]]],
             'not valid JSON' => [200, ['stop_reason' => 'end_turn', 'content' => [['type' => 'text', 'text' => 'not JSON']]]],
-            'invalid variant' => [200, ['stop_reason' => 'end_turn', 'content' => [['type' => 'text', 'text' => '{"evaluation":"passed","variant":7}']]]],
+            'missing customer reply' => [200, ['stop_reason' => 'end_turn', 'content' => [['type' => 'text', 'text' => '{"evaluation":"passed","variant":0}']]]],
+            'empty customer reply' => [200, ['stop_reason' => 'end_turn', 'content' => [['type' => 'text', 'text' => '{"evaluation":"passed","variant":0,"customer_reply":"   "}']]]],
+            'invalid variant' => [200, ['stop_reason' => 'end_turn', 'content' => [['type' => 'text', 'text' => '{"evaluation":"passed","variant":7,"customer_reply":"Baik."}']]]],
         ];
     }
 

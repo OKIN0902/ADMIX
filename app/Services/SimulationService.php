@@ -29,28 +29,20 @@ class SimulationService
 
     private const STEPS = [
         ['Membuka komunikasi', 'Menyapa pelanggan dan menunjukkan kesiapan membantu keluhannya dengan sopan. Tidak wajib memakai kata tertentu.',
-            ['Saya ingin menyampaikan keluhan. Pesanan saya belum juga datang.', 'Bisa bantu saya? Pesanan saya belum diterima.'],
             'Silakan sapa pelanggan dan tawarkan bantuan.'],
         ['Meminta identitas pelanggan', 'Menanyakan nama atau identitas pelanggan secara sopan.',
-            ['Nama saya Budi Santoso.', 'Saya Budi Santoso.'],
             'Silakan tanyakan identitas pelanggan.'],
         ['Meminta nomor telepon', 'Meminta nomor telepon atau nomor kontak yang dapat dihubungi secara sopan. Konfirmasi seperti baik Pak atau tawaran bantuan tanpa meminta kontak adalah incomplete, bukan failed.',
-            ['Nomor telepon saya 0812-0000-1234.', 'Bisa hubungi saya di 0812-0000-1234.'],
             'Silakan tanyakan nomor kontak pelanggan.'],
         ['Meminta kode pesanan', 'Meminta identitas transaksi secara jelas, misalnya nomor pesanan, kode order, nomor pemesanan, nomor transaksi, atau referensi pembelian. Jangan samakan nomor telepon dengan nomor pesanan. Permintaan nomor pelanggan kembali setelah nomor telepon diberikan adalah incomplete. Nomor tanpa referen transaksi yang jelas juga incomplete. Contoh: Maaf apakah boleh mengetahui nomor Bapak kembali? => incomplete, variant 1 (ulang nomor telepon). Bisa ulangi nomor HP Bapak? => incomplete, variant 1. Boleh tahu nomornya? => incomplete, variant 0 (klarifikasi). Boleh minta nomor pemesanan agar dapat kami cek? => passed. Untuk incomplete, variant 1 hanya jika siswa meminta ulang atau mengonfirmasi kontak telepon; variant 0 jika ambigu atau belum meminta identitas transaksi.',
-            ['Kode pesanan saya ADM-260914. Tolong diperiksa, ya.', 'Nomor pesanan saya ADM-260914.'],
             'Silakan tanyakan kode pesanan.'],
         ['Menjelaskan status pesanan', 'Menjelaskan secara benar bahwa pesanan tertahan pada proses sortir atau penyortiran di Surabaya. Kedua fakta harus disampaikan. Paket belum diterima.',
-            ['Oh begitu. Tetapi mengapa paket saya sampai terlambat?', 'Baik, saya mengerti. Mengapa ada keterlambatan?'],
             'Gunakan informasi status pengiriman yang telah diperiksa.'],
         ['Memberikan empati', 'Menyampaikan permintaan maaf atau empati yang jelas atas keterlambatan atau ketidaknyamanan pelanggan, tanpa menyalahkan pelanggan.',
-            ['Baik. Lalu apa solusi yang akan dilakukan perusahaan?', 'Terima kasih. Apa tindak lanjutnya?'],
             'Tunjukkan empati atas kendala pelanggan.'],
         ['Menyampaikan tindak lanjut', 'Menawarkan pemeriksaan atau koordinasi dengan logistik, kurir, atau bagian pengiriman. Jangan menjanjikan waktu tiba atau kompensasi yang tidak diketahui.',
-            ['Baik. Bagaimana saya mengetahui perkembangan penanganannya?', 'Lalu bagaimana saya mendapatkan kabar selanjutnya?'],
             'Sampaikan tindak lanjut yang realistis dengan pihak pengiriman.'],
         ['Menutup komunikasi', 'Menjelaskan bahwa pelanggan akan diberi kabar perkembangan dan menutup komunikasi secara sopan.',
-            ['Baik, terima kasih atas bantuan dan informasinya.', 'Terima kasih, saya menunggu kabar selanjutnya.'],
             'Jelaskan cara tindak lanjut informasi dan tutup percakapan dengan sopan.'],
     ];
 
@@ -111,16 +103,13 @@ class SimulationService
             return self::STEPS;
         }
         $rules = self::STEPS;
-        $rules[0][2] = [$case['complaint'], $case['complaint'].' Mohon bantuannya.'];
-        $rules[1][2] = ['Nama saya '.$case['customer_name'].'.', 'Saya '.$case['customer_name'].'.'];
-        $rules[2][2] = ['Nomor telepon saya '.$case['phone_number'].'.', 'Bisa hubungi saya di '.$case['phone_number'].'.'];
         $rules[3] = ['Meminta nomor referensi', 'Meminta referensi yang jelas untuk memeriksa kasus, sesuai jenis referensi '.$case['reference_label'].'. Jangan samakan dengan nomor telepon. Nomor ambigu incomplete variant 0; permintaan ulang nomor kontak incomplete variant 1. Terima permintaan referensi kasus yang jelas meskipun siswa belum mengetahui jenisnya; untuk kasus tanpa pesanan jangan menuntut nomor pesanan.',
-            ['Referensi saya '.$case['order_code'].'. Saya memiliki bukti pendukung.', 'Ini '.$case['reference_label'].' saya: '.$case['order_code'].'. Saya memiliki bukti pendukung.'], 'Tanyakan nomor referensi kasus kepada pelanggan.'];
+            'Tanyakan nomor referensi kasus kepada pelanggan.'];
         $rules[4] = ['Menjelaskan hasil pemeriksaan', 'Jelaskan fakta inti hasil pemeriksaan secara tepat sesuai shipping_status dan cause. Jangan mengarang penyebab yang belum diketahui.',
-            ['Baik, saya mengerti. Saya berharap masalah ini ditangani.', 'Saya mengerti hasil pemeriksaannya. Mohon dibantu.'], 'Gunakan hasil Cek Data yang telah diperiksa.'];
+            'Gunakan hasil Cek Data yang telah diperiksa.'];
         $rules[5][1] = 'Menyampaikan permintaan maaf atau empati yang jelas atas kendala pelanggan tanpa menyalahkannya.';
         $rules[6] = ['Menyampaikan tindak lanjut', 'Tawarkan tindakan konkret, realistis dan relevan dengan kasus. Contoh tindakan yang dapat diterima: '.$case['follow_up'].'. Tidak wajib memakai contoh tersebut; jangan menjamin hasil, biaya atau waktu yang belum terverifikasi.',
-            ['Baik. Bagaimana saya mengetahui perkembangan penanganannya?', 'Bagaimana saya mendapat kabar selanjutnya?'], 'Sampaikan tindak lanjut yang realistis sesuai kasus.'];
+            'Sampaikan tindak lanjut yang realistis sesuai kasus.'];
 
         return $rules;
     }
@@ -150,22 +139,14 @@ class SimulationService
         return $this->mutate($userId, $id, $requestId, 'chat', $message, function (SimulationSession $session) use ($message) {
             $step = $session->current_step;
             $case = $this->caseFor($session);
-            if ($step === 4 && ! $session->order_found) {
-                return [
-                    'evaluation' => 'incomplete',
-                    'customer_reply' => 'Tolong periksa data keluhan saya terlebih dahulu.',
-                    'feedback' => 'Gunakan Cek Data sebelum menjelaskan hasil pemeriksaan.',
-                ];
-            }
-
             $rule = $this->rules($case)[$step];
-            $history = $session->messages()->where('kind', 'chat')->latest('id')->limit(4)->get()->reverse()
+            $history = $session->messages()->where('kind', 'chat')->latest('id')->limit(12)->get()->reverse()
                 ->map(fn ($turn) => [
                     'siswa' => $turn->input, 'pelanggan' => $turn->result['customer_reply'] ?? '',
                 ])->values()->all();
 
             try {
-                $evaluation = $this->gemini->evaluate($rule[1], $message, $history, $case);
+                $evaluation = $this->gemini->evaluate($rule[1], $message, $history, $case, $session->order_found);
             } catch (HttpException $e) {
                 throw $e;
             } catch (Throwable $e) {
@@ -175,38 +156,36 @@ class SimulationService
             }
 
             $label = $evaluation['evaluation'];
-            $variant = $evaluation['variant'];
+            $reply = $evaluation['customer_reply'];
 
             // Narrow deterministic safeguard: common standalone acknowledgments
             // are relevant but cannot complete any later competency. Match the
             // entire normalized message, never a substring with other content.
             if ($step > 0 && $this->isGenericAcknowledgment($message)) {
                 $label = 'incomplete';
+                $reply = 'Baik, saya menunggu bantuan Anda.';
             }
 
             // A standalone request to repeat the already-disclosed phone number
             // must never disclose the next fact or consume a mistake.
             if ($step === 3 && $this->isStandaloneContactRepeat($message)) {
                 $label = 'incomplete';
-                $variant = 1;
+                $reply = 'Tentu, nomor telepon saya '.$case['phone_number'].'.';
             }
 
-            if ($label === 'passed') {
+            // Keep the data-lookup prerequisite, but do not silence the
+            // customer when the player asks a question before checking data.
+            if ($step === 4 && ! $session->order_found) {
+                $label = 'incomplete';
+                $feedback = 'Gunakan Cek Data sebelum menjelaskan hasil pemeriksaan.';
+            } elseif ($label === 'passed') {
                 $session->current_step++;
-                $reply = $rule[2][$variant];
                 $feedback = 'Kompetensi terpenuhi: '.$rule[0].'.';
             } elseif ($label === 'incomplete') {
-                $reply = ['Baik, apakah ada informasi lain yang Anda perlukan?', 'Saya masih membutuhkan bantuan untuk keluhan saya.'][$variant];
-                $feedback = $rule[3];
-                if ($step === 3) {
-                    $reply = $variant === 1
-                        ? 'Tentu, nomor telepon saya '.$case['phone_number'].'.'
-                        : ($case['case_code'] === 'LEGACY' ? 'Nomor yang Anda maksud nomor telepon saya atau nomor pesanan?' : 'Nomor yang Anda maksud nomor telepon atau referensi kasus?');
-                }
+                $feedback = $rule[2];
             } else {
                 $session->mistakes = min(3, $session->mistakes + 1);
-                $reply = ['Mohon fokus pada keluhan saya.', 'Saya berharap Anda dapat membantu menyelesaikan masalah saya.'][$variant];
-                $feedback = 'Jawaban belum sesuai konteks atau standar komunikasi. '.$rule[3];
+                $feedback = 'Jawaban belum sesuai konteks atau standar komunikasi. '.$rule[2];
             }
 
             $this->finishIfNeeded($session);

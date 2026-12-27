@@ -4,7 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\SimulationSession;
 use App\Models\User;
+use App\Services\SimulationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Factory;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
@@ -19,15 +22,15 @@ class LetterAssessmentTest extends TestCase
         parent::setUp();
         // These feature tests validate simulation/assessment behavior, not production rate limits.
         // Keep route throttling covered separately; do not let shared test IP/user keys cause 429s.
-        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
-        config(['simulation_cases' => [\App\Services\SimulationService::legacyCase()]]);
+        $this->withoutMiddleware(ThrottleRequests::class);
+        config(['simulation_cases' => [SimulationService::legacyCase()]]);
     }
 
     private function context(): array
     {
         Sanctum::actingAs(User::factory()->create(['role' => 'murid']));
-        Http::swap(new \Illuminate\Http\Client\Factory());
-        Http::fake(['*:generateContent' => Http::response(['candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => '{"evaluation":"passed","variant":0}']] ]] ]])]);
+        Http::swap(new Factory);
+        Http::fake(['*:generateContent' => Http::response(['candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => '{"evaluation":"passed","variant":0,"customer_reply":"Baik, terima kasih."}']]]]]])]);
         $id = $this->postJson('/api/simulation/start')->assertCreated()->json('state.session_id');
         for ($i = 0; $i < 8; $i++) {
             if ($i === 4) {
@@ -36,10 +39,10 @@ class LetterAssessmentTest extends TestCase
             $this->postJson("/api/simulation/$id/chat", ['message' => 'Kompetensi uji '.$i, 'request_id' => (string) Str::uuid()])->assertOk();
         }
         $logId = (string) Str::uuid();
-        Http::swap(new \Illuminate\Http\Client\Factory());
+        Http::swap(new Factory);
         Http::fake(['*:generateContent' => Http::response(['candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => json_encode(array_fill_keys(
             ['complaint_ok', 'inquiry_ok', 'alternative_1_ok', 'alternative_2_ok', 'distinct', 'comparison_ok'], true
-        ))]] ]] ]])]);
+        ))]]]]]])]);
         $this->postJson("/api/simulation/$id/logbook", [
             'request_id' => $logId, 'customer_name' => 'Budi Santoso', 'phone_number' => '081200001234',
             'order_code' => 'ADM-260914', 'complaint' => 'Terlambat tiga hari, belum diterima.',
@@ -47,6 +50,7 @@ class LetterAssessmentTest extends TestCase
             'alternative_2' => 'Eskalasi ke supervisor.', 'comparison' => 'Logistik menelusuri posisi tetapi butuh waktu; eskalasi mempercepat koordinasi namun belum menjamin tiba.',
             'selected_alternative' => 1, 'follow_up_completed' => false,
         ])->assertOk()->assertJsonPath('can_open_stage_3', true);
+
         return [$id, $logId];
     }
 
@@ -63,10 +67,10 @@ class LetterAssessmentTest extends TestCase
 
     private function ai(array $overrides = []): void
     {
-        Http::swap(new \Illuminate\Http\Client\Factory());
+        Http::swap(new Factory);
         Http::fake(['*:generateContent' => Http::response(['candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => json_encode(array_replace(array_fill_keys(
             ['opening_ok', 'problem_ok', 'closing_ok', 'implementation_present', 'implementation_relevant', 'implementation_consequences', 'evaluation_present', 'evaluation_monitoring', 'evaluation_follow_up'], true
-        ), $overrides))]] ]] ]])]);
+        ), $overrides))]]]]]])]);
     }
 
     public function test_context_score_and_idempotency(): void
@@ -98,7 +102,7 @@ class LetterAssessmentTest extends TestCase
     public function test_outage_does_not_record_and_ownership_is_enforced(): void
     {
         [$id, $logId] = $this->context();
-        Http::swap(new \Illuminate\Http\Client\Factory());
+        Http::swap(new Factory);
         Http::fake(['*:generateContent' => Http::response([], 503)]);
         $this->postJson("/api/simulation/$id/letter", $this->answer($logId))->assertServiceUnavailable();
         $this->assertSame(0, SimulationSession::findOrFail($id)->messages()->where('kind', 'letter')->count());

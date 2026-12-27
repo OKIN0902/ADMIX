@@ -4,7 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\SimulationSession;
 use App\Models\User;
+use App\Services\SimulationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Factory;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
@@ -19,23 +22,24 @@ class SimulationTest extends TestCase
         parent::setUp();
         // These feature tests validate simulation/assessment behavior, not production rate limits.
         // Keep route throttling covered separately; do not let shared test IP/user keys cause 429s.
-        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
-        config(['simulation_cases' => [\App\Services\SimulationService::legacyCase()]]);
+        $this->withoutMiddleware(ThrottleRequests::class);
+        config(['simulation_cases' => [SimulationService::legacyCase()]]);
     }
 
     private function createSimulationSession(): int
     {
         Sanctum::actingAs(User::factory()->create(['role' => 'murid']));
+
         return $this->postJson('/api/simulation/start')->assertCreated()
             ->assertJsonPath('state.progress', 1)
             ->assertJsonPath('state.mistakes', 0)
             ->json('state.session_id');
     }
 
-    private function fakeEvaluation(string $label): void
+    private function fakeEvaluation(string $label, string $reply = 'Baik, saya masih membutuhkan bantuan.'): void
     {
-        Http::swap(new \Illuminate\Http\Client\Factory());
-        Http::fake(['*:generateContent' => Http::response(['candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => json_encode(['evaluation' => $label, 'variant' => 0])]] ]] ]])]);
+        Http::swap(new Factory);
+        Http::fake(['*:generateContent' => Http::response(['candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => json_encode(['evaluation' => $label, 'variant' => 0, 'customer_reply' => $reply])]]]]]])]);
     }
 
     private function sendChat(int $id, string $message = 'Pesan uji', ?string $requestId = null)
@@ -146,7 +150,7 @@ class SimulationTest extends TestCase
                 ->assertJsonPath('state.order_details', null);
         }
 
-        $this->fakeEvaluation('incomplete');
+        $this->fakeEvaluation('incomplete', 'Nomor yang Anda maksud nomor telepon saya atau nomor pesanan?');
         $this->sendChat($id, 'Boleh tahu nomornya?')->assertOk()
             ->assertJsonPath('customer_reply', 'Nomor yang Anda maksud nomor telepon saya atau nomor pesanan?')
             ->assertJsonPath('state.current_step', 3);
@@ -164,7 +168,7 @@ class SimulationTest extends TestCase
 
     public function test_ai_unavailable_leaves_state_unchanged(): void
     {
-        Http::swap(new \Illuminate\Http\Client\Factory());
+        Http::swap(new Factory);
         Http::fake(['*:generateContent' => Http::response([], 503)]);
         $id = $this->createSimulationSession();
         $this->sendChat($id)->assertServiceUnavailable();
@@ -175,8 +179,8 @@ class SimulationTest extends TestCase
 
     public function test_invalid_ai_output_does_not_advance(): void
     {
-        Http::swap(new \Illuminate\Http\Client\Factory());
-        Http::fake(['*:generateContent' => Http::response(['candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => '{"evaluation":"passed","variant":7}']] ]] ]])]);
+        Http::swap(new Factory);
+        Http::fake(['*:generateContent' => Http::response(['candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => '{"evaluation":"passed","variant":7}']]]]]])]);
         $id = $this->createSimulationSession();
         $this->sendChat($id)->assertServiceUnavailable();
         $this->assertDatabaseCount('simulation_messages', 0);

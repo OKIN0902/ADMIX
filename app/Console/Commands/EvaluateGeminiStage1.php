@@ -121,7 +121,7 @@ class EvaluateGeminiStage1 extends Command
             return self::FAILURE;
         }
 
-        fputcsv($file, ['id', 'step', 'expected', 'actual', 'result', 'variant', 'duration_ms', 'error', 'message']);
+        fputcsv($file, ['id', 'step', 'expected', 'actual', 'result', 'variant', 'duration_ms', 'error', 'message', 'customer_reply'], ',', '"', '');
         $correct = 0;
         $valid = 0;
         $errors = 0;
@@ -139,13 +139,15 @@ class EvaluateGeminiStage1 extends Command
                 $start = microtime(true);
                 $actual = '';
                 $variant = '';
+                $reply = '';
                 $error = '';
                 $result = 'ERROR';
                 try {
                     $answer = $gemini->evaluate($steps[$item['step'] - 1][1],
-                        $item['message'], $item['history'], $case);
+                        $item['message'], $item['history'], $case, $item['step'] >= 5);
                     $actual = $answer['evaluation'];
                     $variant = $answer['variant'];
+                    $reply = $answer['customer_reply'];
                     $valid++;
                     $result = $actual === $item['expected'] ? 'MATCH' : 'MISMATCH';
                     $correct += (int) ($result === 'MATCH');
@@ -163,7 +165,7 @@ class EvaluateGeminiStage1 extends Command
                 $attempted++;
                 $elapsed = (int) round((microtime(true) - $start) * 1000);
                 fputcsv($file, [$item['id'], $item['step'], $item['expected'], $actual,
-                    $result, $variant, $elapsed, $error, $item['message']]);
+                    $result, $variant, $elapsed, $error, $item['message'], $reply], ',', '"', '');
                 fflush($file);
                 $this->line($item['id'].' '.$result.' expected='.$item['expected']
                     .' actual='.($actual ?: '-').' duration='.$elapsed.'ms'
