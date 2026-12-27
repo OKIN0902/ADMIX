@@ -33,7 +33,7 @@ class EvaluateStageOneConversation extends Command
 
             return self::FAILURE;
         }
-        $this->info(count($cases).' cases; up to '.(count($cases) * 22).' API requests (11 messages per case, 2 calls per message). No automatic retries.');
+        $this->info(count($cases).' cases; up to '.(count($cases) * 28).' API requests (14 messages per case, 2 calls per message). No automatic retries.');
         if ($this->option('dry-run')) {
             foreach ($cases as $case) {
                 $this->line($case['case_code'].' | '.$case['title']);
@@ -63,6 +63,7 @@ class EvaluateStageOneConversation extends Command
         $stop = false;
         try {
             foreach ($cases as $case) {
+                $case['identification_version'] = 2;
                 DB::beginTransaction();
                 try {
                     $user = User::create(['name' => 'ADMIX conversation test', 'email' => Str::uuid().'@example.invalid', 'password' => Str::random(40), 'role' => 'murid']);
@@ -81,9 +82,20 @@ class EvaluateStageOneConversation extends Command
                         [6, 'passed', 'Kami akan melakukan tindak lanjut berikut: '.$case['follow_up']],
                         [7, 'passed', 'Kami akan menghubungi Anda melalui nomor telepon yang dicatat untuk memberikan kabar perkembangan setelah ada hasil verifikasi. Terima kasih telah menghubungi kami. Selamat pagi.'],
                     ];
+                    foreach ($turns as &$turn) {
+                        if ($turn[0] >= 4) {
+                            $turn[0] += 3;
+                        }
+                    }
+                    unset($turn);
+                    array_splice($turns, 7, 0, [
+                        [4, 'passed', 'Bisa jelaskan kembali kendala utama yang Anda alami dan bagian kejadian yang perlu kami periksa?'],
+                        [5, 'passed', 'Saya rangkum keluhan Anda: '.$case['complaint'].' Apakah pemahaman saya tersebut sudah benar?'],
+                        [6, 'passed', 'Penyelesaian seperti apa yang Anda harapkan dari penanganan keluhan ini?'],
+                    ]);
                     $reference = null;
                     foreach ($turns as $i => [$step, $expected, $message]) {
-                        if ($step === 4) {
+                        if ($step === 7) {
                             if ($reference === null) {
                                 throw new \RuntimeException('Customer did not disclose the expected order reference; lookup skipped.');
                             }
@@ -114,7 +126,7 @@ class EvaluateStageOneConversation extends Command
                         }
                     }
                     $session->refresh();
-                    $completed += (int) ($session->status === 'passed' && $session->current_step === 8);
+                    $completed += (int) ($session->status === 'passed' && $session->current_step === 11);
                 } catch (Throwable $e) {
                     $errors++;
                     $error = $e instanceof \RuntimeException ? $e->getMessage() : get_class($e);

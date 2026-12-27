@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
 use App\Services\GeminiService;
+use App\Services\SimulationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class StageOneConversationTest extends TestCase
@@ -60,7 +63,7 @@ class StageOneConversationTest extends TestCase
         $this->assertDatabaseCount('users', 0);
         $this->assertDatabaseCount('simulation_sessions', 0);
         $this->assertDatabaseCount('simulation_messages', 0);
-        Http::assertSentCount(22);
+        Http::assertSentCount(28);
     }
 
     public function test_legacy_promotion_dates_are_not_sent_as_delivery_estimates(): void
@@ -120,5 +123,47 @@ class StageOneConversationTest extends TestCase
         $answer = $service->evaluate('Meminta referensi', 'Boleh tahu nomor pesanan Anda?', [], $case);
         $this->assertStringContainsString('ORD-102', $answer['customer_reply']);
         Http::assertSentCount(4);
+    }
+
+    public function test_new_identification_flow_requires_all_three_new_checks_and_data_lookup(): void
+    {
+        $case = config('simulation_cases')[0];
+        config(['simulation_cases' => [$case]]);
+        $label = 'passed';
+        $mock = \Mockery::mock(GeminiService::class);
+        $mock->shouldReceive('evaluate')->andReturnUsing(function () use (&$label) {
+            return ['evaluation' => $label, 'variant' => 0, 'customer_reply' => 'Balasan pelanggan uji.'];
+        });
+        $service = new SimulationService($mock);
+        $user = User::factory()->create(['role' => 'murid']);
+        $state = $service->start($user->id)['state'];
+        $id = $state['session_id'];
+        $this->assertSame(11, $state['total_steps']);
+        $this->assertSame(2, $state['identification_version']);
+        $send = fn () => $service->chat($user->id, $id, (string) Str::uuid(), 'Pesan penilaian uji');
+        for ($i = 0; $i < 4; $i++) {
+            $state = $send()['state'];
+        }
+        foreach ([4 => 2, 5 => 3, 6 => 4] as $step => $progress) {
+            $this->assertSame($step, $state['current_step']);
+            $this->assertSame($progress, $state['progress']);
+            $this->assertFalse($state['can_open_stage_2']);
+            $label = 'incomplete';
+            $state = $send()['state'];
+            $this->assertSame($step, $state['current_step']);
+            $this->assertSame(0, $state['mistakes']);
+            $label = 'passed';
+            $state = $send()['state'];
+        }
+        $this->assertSame(5, $state['progress']);
+        $this->assertSame(7, $send()['state']['current_step']);
+        $service->order($user->id, $id, (string) Str::uuid(), $case['order_code']);
+        for ($i = 0; $i < 4; $i++) {
+            $state = $send()['state'];
+        }
+        $this->assertSame('passed', $state['status']);
+        $this->assertSame(11, $state['current_step']);
+        $this->assertSame(3, $state['stars']);
+        $this->assertTrue($state['can_open_stage_2']);
     }
 }

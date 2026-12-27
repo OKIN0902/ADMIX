@@ -86,6 +86,9 @@ class SimulationService
                 $pool = array_values(array_filter($bank, fn ($v) => (int) ($counts[$v['case_code']] ?? 0) === $min));
                 $case = $pool[random_int(0, count($pool) - 1)];
             }
+            if (! isset($case['identification_version'])) {
+                $case['identification_version'] = (int) config('ai.identification_version', $case['case_code'] === 'LEGACY' ? 1 : 2);
+            }
             $session = SimulationSession::create([
                 'user_id' => $userId, 'current_step' => 0, 'mistakes' => 0,
                 'order_found' => false, 'status' => 'active', 'stars' => 0,
@@ -104,7 +107,7 @@ class SimulationService
 
     private function rules(array $case): array
     {
-        if ($case['case_code'] === 'LEGACY') {
+        if ($case['case_code'] === 'LEGACY' && ($case['identification_version'] ?? 1) === 1) {
             return self::STEPS;
         }
         $rules = self::STEPS;
@@ -115,6 +118,14 @@ class SimulationService
         $rules[5][1] = 'Menyampaikan permintaan maaf atau empati yang jelas atas kendala pelanggan tanpa menyalahkannya.';
         $rules[6] = ['Menyampaikan tindak lanjut', 'Tawarkan tindakan konkret, realistis dan relevan dengan kasus. Contoh tindakan yang dapat diterima: '.$case['follow_up'].'. Tidak wajib memakai contoh tersebut; jangan menjamin hasil, biaya atau waktu yang belum terverifikasi.',
             'Sampaikan tindak lanjut yang realistis sesuai kasus.'];
+
+        if (($case['identification_version'] ?? 1) === 2) {
+            array_splice($rules, 4, 0, [
+                ['Menggali inti keluhan', 'Ajukan pertanyaan relevan untuk menggali atau memperjelas fakta inti keluhan, kejadian, dampak, atau bagian yang belum jelas berdasarkan complaint kasus. Pertanyaan identitas, kontak, nomor pesanan, sapaan, pertanyaan umum ada yang bisa dibantu, dan hanya menawarkan solusi belum memenuhi tujuan ini. Pertanyaan spesifik untuk memeriksa ulang fakta yang telah disebut pelanggan boleh diterima. Jangan mewajibkan pelanggan memiliki informasi internal.', 'Gali fakta inti keluhan melalui pertanyaan yang relevan.'],
+                ['Merangkum dan mengonfirmasi masalah', 'Pesan terbaru harus memuat ringkasan akurat inti keluhan sesuai complaint kasus DAN pertanyaan eksplisit untuk memastikan ringkasan itu benar kepada pelanggan. Contoh pola: Jadi kendalanya ... Apakah pemahaman saya benar? Jangan mewajibkan kata tertentu. Hanya meminta konfirmasi tanpa ringkasan, hanya menyalin hasil internal, atau ringkasan tanpa meminta konfirmasi adalah incomplete. Ringkasan bertentangan fakta penting adalah failed. Jangan menganggap masalah sudah selesai.', 'Rangkum inti masalah dengan kata-kata sendiri dan mintalah konfirmasi pelanggan.'],
+                ['Mengetahui harapan pelanggan', 'Tanyakan secara eksplisit hasil penanganan atau penyelesaian yang diharapkan pelanggan, atau konfirmasikan harapan yang sudah disampaikan. Harus pertanyaan yang memberi pelanggan kesempatan menyatakan atau mengonfirmasi harapannya. Menawarkan solusi sepihak, sekadar empati atau bertanya nama tidak cukup. Nilai keterampilan menggali harapan, bukan menuntut siswa menebak jawaban persis expectation.', 'Tanyakan atau konfirmasikan penyelesaian yang diharapkan pelanggan.'],
+            ]);
+        }
 
         return $rules;
     }
@@ -144,15 +155,18 @@ class SimulationService
         return $this->mutate($userId, $id, $requestId, 'chat', $message, function (SimulationSession $session) use ($message) {
             $step = $session->current_step;
             $case = $this->caseFor($session);
-            $rule = $this->rules($case)[$step];
+            $rules = $this->rules($case);
+            $total = count($rules);
+            $explanationStep = $total - 4;
+            $rule = $rules[$step];
             $history = $session->messages()->where('kind', 'chat')->latest('id')->limit(12)->get()->reverse()
                 ->map(fn ($turn) => [
                     'siswa' => $turn->input, 'pelanggan' => $turn->result['customer_reply'] ?? '',
                 ])->values()->all();
 
             try {
-                $evaluation = $this->gemini->evaluate($rule[1], $message, $history, $case, $session->order_found, $step === 7 && ! $this->isGenericAcknowledgment($message), match ($step) {
-                    4 => 'explanation', 5 => 'empathy', 6 => 'follow_up', default => 'conversation',
+                $evaluation = $this->gemini->evaluate($rule[1], $message, $history, $case, $session->order_found, $step === $total - 1 && ! $this->isGenericAcknowledgment($message), match ($step) {
+                    $explanationStep => 'explanation', $explanationStep + 1 => 'empathy', $explanationStep + 2 => 'follow_up', default => 'conversation',
                 });
             } catch (HttpException $e) {
                 throw $e;
@@ -182,7 +196,7 @@ class SimulationService
 
             // Keep the data-lookup prerequisite, but do not silence the
             // customer when the player asks a question before checking data.
-            if ($step === 4 && ! $session->order_found) {
+            if ($step === $explanationStep && ! $session->order_found) {
                 $label = 'incomplete';
                 $feedback = 'Gunakan Cek Data sebelum menjelaskan hasil pemeriksaan.';
             } elseif ($label === 'passed') {
@@ -399,24 +413,41 @@ class SimulationService
 
     private function finishIfNeeded(SimulationSession $session): void
     {
-        $session->stars = (int) ($session->current_step >= 4)
-            + (int) ($session->order_found && $session->current_step >= 5)
-            + (int) ($session->current_step >= 8 && $session->mistakes < 3);
+        $total = count($this->rules($this->caseFor($session)));
+        $session->stars = (int) ($session->current_step >= ($total === 11 ? 7 : 4))
+            + (int) ($session->order_found && $session->current_step >= $total - 3)
+            + (int) ($session->current_step >= $total && $session->mistakes < 3);
 
         if ($session->mistakes >= 3) {
             $session->status = 'failed';
-        } elseif ($session->current_step >= 8 && $session->stars === 3) {
+        } elseif ($session->current_step >= $total && $session->stars === 3) {
             $session->status = 'passed';
         }
     }
 
     private function state(SimulationSession $session): array
     {
+        $rules = $this->rules($this->caseFor($session));
+        $total = count($rules);
+        $progress = $total === 11 ? match (true) {
+            $session->current_step < 4 => 1,
+            $session->current_step === 4 => 2,
+            $session->current_step === 5 => 3,
+            $session->current_step === 6 => 4,
+            default => 5,
+        } : min(5, intdiv($session->current_step, 2) + 1);
+
         return [
             'session_id' => $session->id,
             'current_step' => $session->current_step,
-            'total_steps' => 8,
-            'progress' => min(5, intdiv($session->current_step, 2) + 1),
+            'total_steps' => $total,
+            'progress' => $progress,
+            'identification_version' => $total === 11 ? 2 : 1,
+            'identification_stage' => $total === 11 ? [
+                'Pembukaan dan identitas', 'Menggali inti keluhan', 'Merangkum dan mengonfirmasi masalah',
+                'Mengetahui harapan pelanggan', 'Verifikasi dan penutupan penanganan',
+            ][$progress - 1] : null,
+            'active_competency' => $rules[$session->current_step][0] ?? 'Selesai',
             'mistakes' => $session->mistakes,
             'max_mistakes' => 3,
             'order_found' => $session->order_found,

@@ -19,6 +19,7 @@ class CaseBankTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        config(['ai.identification_version' => 1]);
         // This test intentionally starts 20 sessions and repeats requests to
         // verify idempotency. The rate limiter is not what this test measures.
         $this->withoutMiddleware(ThrottleRequests::class);
