@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Services\GeminiService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Http;
@@ -19,6 +20,7 @@ class StageOneConversationTest extends TestCase
             $data = json_decode($request['messages'][0]['content'], true);
             $question = $data['pesan_siswa'];
             if (isset($data['fakta_pelanggan'])) {
+                $this->assertSame(str_starts_with($question, 'Kami akan menghubungi'), $data['penutupan_diterima']);
                 $this->assertArrayNotHasKey('follow_up', $data['fakta_pelanggan']);
                 $this->assertArrayNotHasKey('cause', $data['fakta_pelanggan']);
                 $this->assertArrayNotHasKey('shipping_status', $data['fakta_pelanggan']);
@@ -52,5 +54,32 @@ class StageOneConversationTest extends TestCase
         $this->assertDatabaseCount('simulation_sessions', 0);
         $this->assertDatabaseCount('simulation_messages', 0);
         Http::assertSentCount(22);
+    }
+
+    public function test_legacy_promotion_dates_are_not_sent_as_delivery_estimates(): void
+    {
+        config(['ai.provider' => 'claude', 'claude.api_key' => 'test-only']);
+        $case = collect(config('simulation_cases'))->firstWhere('case_code', 'ADMIX-08');
+        $this->assertSame('10–15 Desember 2026', $case['promotion_period']);
+        $this->assertSame('Belum tersedia', $case['delivery_estimate']);
+        $case['delivery_estimate'] = 'Promo 10–15 Desember 2026';
+        unset($case['promotion_period']);
+        Http::preventStrayRequests();
+        Http::fake(function ($request) {
+            $data = json_decode($request['messages'][0]['content'], true);
+            if (isset($data['fakta_pelanggan'])) {
+                $this->assertSame('Belum tersedia', $data['fakta_pelanggan']['delivery_estimate']);
+                $this->assertSame('Promo 10–15 Desember 2026', $data['fakta_pelanggan']['promotion_period']);
+                $this->assertFalse($data['penutupan_diterima']);
+                $result = ['customer_reply' => 'Promo berlaku 10–15 Desember. Saya belum mengetahui estimasi pengiriman bonusnya.'];
+            } else {
+                $result = ['evaluation' => 'incomplete', 'variant' => 0, 'customer_reply' => 'Unused'];
+            }
+
+            return Http::response(['stop_reason' => 'end_turn', 'content' => [['type' => 'text', 'text' => json_encode($result)]]]);
+        });
+        $answer = app(GeminiService::class)->evaluate('Meminta identitas pelanggan', 'Kapan periode promo dan kapan bonus akan dikirim?', [], $case);
+        $this->assertStringContainsString('belum mengetahui estimasi', $answer['customer_reply']);
+        Http::assertSentCount(2);
     }
 }

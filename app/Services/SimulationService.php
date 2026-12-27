@@ -151,7 +151,7 @@ class SimulationService
                 ])->values()->all();
 
             try {
-                $evaluation = $this->gemini->evaluate($rule[1], $message, $history, $case, $session->order_found);
+                $evaluation = $this->gemini->evaluate($rule[1], $message, $history, $case, $session->order_found, $step === 7 && ! $this->isGenericAcknowledgment($message));
             } catch (HttpException $e) {
                 throw $e;
             } catch (Throwable $e) {
