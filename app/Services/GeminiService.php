@@ -95,7 +95,7 @@ PROMPT;
         $requests = [
             'customer_name' => '/nama|identitas|siapa/u',
             'phone_number' => '/telepon|telpon|kontak|ponsel|nomor\s*(?:telepon|hp|kontak|ponsel)|\bhp\b|hubungi/u',
-            'order_code' => '/(?:nomor|kode)\s+(?:pesanan|pemesanan|order|transaksi|kasus|tiket|antrean|antrian|reservasi|faktur|layanan(?:\s+servis)?|servis|sesi\s+chat|keranjang|sewa|kartu\s+garansi)|nomor\s+referensi|referensi\s+kasus|'.$referenceLabelPattern.'/iu',
+            'order_code' => '/'.$referenceLabelPattern.'|nomor\s+referensi(?:\s+kasus)?|kode\s+referensi(?:\s+kasus)?|referensi\s+kasus|kode\s+kasus/iu',
         ];
         $hidden = [];
         foreach ($requests as $key => $pattern) {
