@@ -102,11 +102,11 @@ class StageOneConversationTest extends TestCase
         Http::fake(function ($request) {
             $data = json_decode($request['messages'][0]['content'], true);
             if (isset($data['fakta_pelanggan'])) {
-                $requested = str_contains($data['pesan_siswa'], 'nomor pesanan');
+                $requested = str_contains(mb_strtolower($data['pesan_siswa']), 'referensi keranjang');
                 if ($requested) {
                     $this->assertSame('CART-102', $data['fakta_pelanggan']['order_code']);
                     $this->assertContains('Keranjang pembelian CART-102', $data['bukti_pelanggan']);
-                    $result = ['customer_reply' => 'Nomor pesanan saya CART-102.'];
+                    $result = ['customer_reply' => 'Referensi keranjang saya CART-102.'];
                 } else {
                     $this->assertStringNotContainsString('CART-102', $request['messages'][0]['content']);
                     $this->assertContains('Keranjang pembelian', $data['bukti_pelanggan']);
@@ -121,7 +121,7 @@ class StageOneConversationTest extends TestCase
         $service = app(GeminiService::class);
         $answer = $service->evaluate('Meminta nomor kontak', 'Apa bukti yang Anda miliki?', [], $case);
         $this->assertStringNotContainsString('CART-102', $answer['customer_reply']);
-        $answer = $service->evaluate('Meminta referensi', 'Boleh tahu nomor pesanan Anda?', [], $case);
+        $answer = $service->evaluate('Meminta referensi kasus', 'Boleh tahu referensi keranjang Anda?', [], $case);
         $this->assertStringContainsString('CART-102', $answer['customer_reply']);
         Http::assertSentCount(4);
     }
