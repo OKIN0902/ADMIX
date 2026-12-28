@@ -167,4 +167,40 @@ class StageOneConversationTest extends TestCase
         $this->assertSame(3, $state['stars']);
         $this->assertTrue($state['can_open_stage_2']);
     }
+
+    public function test_case_specific_reference_labels_are_disclosed_when_requested(): void
+    {
+        config(['ai.provider' => 'claude', 'claude.api_key' => 'test-only']);
+        $prompts = [
+            ['ADMIX-07', 'Boleh saya mengetahui nomor sesi chat Anda?', 'CHAT-091'],
+            ['ADMIX-10', 'Boleh saya mengetahui nomor layanan servis Anda?', 'SERV-025'],
+            ['ADMIX-14', 'Boleh saya mengetahui nomor kartu garansi Anda?', 'GAR-098'],
+            ['ADMIX-15', 'Boleh saya mengetahui nomor tiket bantuan Anda?', 'TIK-099C'],
+            ['ADMIX-17', 'Boleh saya mengetahui nomor reservasi Anda?', 'RSV-101'],
+            ['ADMIX-19', 'Boleh saya mengetahui nomor antrean Anda?', 'A-017'],
+            ['ADMIX-29', 'Boleh saya mengetahui nomor sewa Anda?', 'SEWA-113'],
+        ];
+
+        Http::preventStrayRequests();
+        Http::fake(function ($request) {
+            $data = json_decode($request['messages'][0]['content'], true);
+            if (isset($data['fakta_pelanggan'])) {
+                $reference = $data['fakta_pelanggan']['order_code'] ?? '';
+                $result = ['customer_reply' => $reference !== '' ? 'Referensi saya '.$reference.'.' : 'Saya belum mengetahui referensinya.'];
+            } else {
+                $result = ['evaluation' => 'incomplete', 'variant' => 0, 'customer_reply' => 'Unused'];
+            }
+
+            return Http::response(['stop_reason' => 'end_turn', 'content' => [['type' => 'text', 'text' => json_encode($result)]]]);
+        });
+
+        foreach ($prompts as [$caseCode, $question, $expected]) {
+            $case = collect(config('simulation_cases'))->firstWhere('case_code', $caseCode);
+            $answer = app(GeminiService::class)->evaluate('Meminta referensi kasus', $question, [], $case);
+            $this->assertStringContainsString($expected, $answer['customer_reply'], $caseCode);
+        }
+
+        Http::assertSentCount(count($prompts) * 2);
+    }
+
 }
