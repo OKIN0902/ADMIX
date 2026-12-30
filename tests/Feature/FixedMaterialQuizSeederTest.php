@@ -1,13 +1,13 @@
 <?php
 
-namespace Tests\\Feature;
+namespace Tests\Feature;
 
-use App\\Models\\LearningMaterial;
-use App\\Models\\Quiz;
-use App\\Models\\User;
-use Database\\Seeders\\FixedMaterialQuizSeeder;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Tests\\TestCase;
+use App\Models\LearningMaterial;
+use App\Models\Quiz;
+use App\Models\User;
+use Database\Seeders\FixedMaterialQuizSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 class FixedMaterialQuizSeederTest extends TestCase
 {
@@ -57,6 +57,6 @@ class FixedMaterialQuizSeederTest extends TestCase
         // Re-running the seeder updates the same three quizzes instead of duplicating them.
         $this->seed(FixedMaterialQuizSeeder::class);
         $this->assertSame(3, Quiz::whereNotNull('learning_material_id')->count());
-        $this->assertSame(60, \\App\\Models\\QuizQuestion::count());
+        $this->assertSame(60, \App\Models\QuizQuestion::count());
     }
 }
